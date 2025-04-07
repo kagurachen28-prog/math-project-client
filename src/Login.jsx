@@ -28,20 +28,20 @@ const Login = ({ onLogin }) => {
           localStorage.setItem('authToken', token);
           onLogin(values.username);
         } else {
-          message.error({
-            content: '登录失败: 无效的令牌',
-            duration: 3,
-            style: {
-              marginTop: '50vh',
-            },
-          });
+        message.error({
+          content: '登录失败: 无效的令牌',
+          duration: 3,
+          style: {
+            marginTop: '20vh',
+          },
+        });
         }
       } else {
         message.error({
           content: response.data?.message || '用户名或密码错误',
           duration: 3,
           style: {
-            marginTop: '50vh',
+            marginTop: '20vh',
           },
         });
       }
@@ -51,7 +51,7 @@ const Login = ({ onLogin }) => {
         content: error.response?.data?.message || '登录服务不可用',
         duration: 3,
         style: {
-          marginTop: '50vh',
+          marginTop: '20vh',
         },
       });
     } finally {

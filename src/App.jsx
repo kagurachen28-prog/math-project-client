@@ -4,6 +4,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './Login';
 import MainPage from './MainPage';
 import LandingPage from './LandingPage';
+import ForbiddenPage from './components/ErrorPages/403';
+import NotFoundPage from './components/ErrorPages/404';
+import ServerErrorPage from './components/ErrorPages/500';
 import 'antd/dist/reset.css';
 
 const App = () => {
@@ -60,6 +63,10 @@ const App = () => {
             />
           ) : <Navigate to="/" replace />}
         />
+        <Route path="/403" element={<ForbiddenPage />} />
+        <Route path="/404" element={<NotFoundPage />} />
+        <Route path="/500" element={<ServerErrorPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
   );

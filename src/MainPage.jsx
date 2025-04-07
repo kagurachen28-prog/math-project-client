@@ -240,10 +240,11 @@ const MainPage = ({ username, onLogout }) => {
               path: '/',
               routes: routes.routes
             }}
+            title="Math++"
             location={{ pathname }}
             avatarProps={{
               src: 'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
-              size: 'small',
+              size: 'medium',
               title: username,
               render: (_, dom) => (
                 <Dropdown
@@ -265,7 +266,6 @@ const MainPage = ({ username, onLogout }) => {
             actionsRender={() => [
               <SearchFormulas key="search" />,
               <QuestionCircleOutlined key="help" />,
-              <UserOutlined key="user" />,
             ]}
             menuItemRender={(item, dom) => (
               <div onClick={() => {
