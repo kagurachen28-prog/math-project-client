@@ -1,0 +1,112 @@
+import axios from 'axios';
+
+const API_BASE = 'http://localhost:8888/api';
+
+// Create axios instance with auth
+const apiClient = axios.create({
+  baseURL: API_BASE
+});
+
+// Add auth interceptor
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('authToken');
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+    console.log('Attached token to request:', token.substring(0, 20) + '...');
+  } else {
+    console.error('No auth token found in localStorage');
+  }
+  return config;
+});
+
+// Add response interceptor for error handling
+apiClient.interceptors.response.use(
+  response => response,
+  error => {
+    console.error('API Error:', error.response?.status, error.response?.data);
+    if (error.response?.status === 401) {
+      localStorage.removeItem('authToken');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+// Knowledge APIs
+export const getKnowledgeCategoryCount = async () => {
+  const response = await apiClient.get(`/knowledge/category/count`);
+  return response.data.count;
+};
+
+export const getKnowledgeCategoryList = async () => {
+  const response = await apiClient.get(`/knowledge/category/list`);
+  return response.data;
+};
+
+export const getKnowledgeSubcategoryCount = async (category) => {
+  const response = await apiClient.get(`/knowledge/category/subcategory/count`, {
+    params: { category }
+  });
+  return response.data.count;
+};
+
+export const getKnowledgeSubcategoryList = async (category) => {
+  const response = await apiClient.get(`/knowledge/category/subcategory/list`, {
+    params: { category }
+  });
+  return response.data;
+};
+
+export const getFormulaCount = async (category) => {
+  const response = await apiClient.get(`/knowledge/category/formula/count`, {
+    params: { category }
+  });
+  return response.data.count;
+};
+
+export const getFormulaList = async (category, from = 0, to = 100) => {
+  const response = await apiClient.get(`/knowledge/category/formula/list`, {
+    params: { category, from, to }
+  });
+  return response.data;
+};
+
+// Problem APIs
+export const getProblemCategoryCount = async () => {
+  const response = await apiClient.get(`/problems/category/count`);
+  return response.data.count;
+};
+
+export const getProblemCategoryList = async () => {
+  const response = await apiClient.get(`/problems/category/list`);
+  return response.data;
+};
+
+export const getProblemCountByCategory = async (category) => {
+  const response = await apiClient.get(`/problems/category/problem/count`, {
+    params: { category }
+  });
+  return response.data.count;
+};
+
+export const getProblemsByCategory = async (category) => {
+  const response = await apiClient.get(`/problems/category/problem/list`, {
+    params: { category }
+  });
+  return response.data;
+};
+
+export const getPaginatedProblemsByCategory = async (category, from = 0, to = 100) => {
+  const response = await apiClient.get(`/problems/category/problem/list`, {
+    params: { category, from, to }
+  });
+  return response.data;
+};
+
+// Exam APIs
+export const getRandomExamQuestions = async (count) => {
+  const response = await apiClient.get(`/exam/random`, {
+    params: { count }
+  });
+  return response.data;
+};

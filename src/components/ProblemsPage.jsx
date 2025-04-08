@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Row, Col, Menu, Button, Typography, message } from 'antd';
-import { getProblemCategoriesList, getProblemsByCategory } from '../api/problemsService';
+import { Row, Col, Button, Typography } from 'antd';
+import { getProblemsByCategory } from '../api/mathService';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';
 
-const { Text } = Typography;
 
 const ProblemsPage = () => {
   const location = useLocation();
@@ -18,7 +17,6 @@ const ProblemsPage = () => {
     const pathParts = location.pathname.split('/');
     return pathParts[pathParts.length - 1];
   };
-
 
   useEffect(() => {
     const fetchProblems = async () => {
@@ -33,7 +31,7 @@ const ProblemsPage = () => {
         // Pre-render formulas
         const rendered = {};
         for (const problem of problemsData) {
-          rendered[problem.id] = await renderFormula(problem.description);
+          rendered[problem.id] = await renderFormula(problem.question);
         }
         setRenderedProblems(rendered);
       } catch (error) {
@@ -102,7 +100,7 @@ const ProblemsPage = () => {
                         cursor: 'pointer'
                       }}
                     >
-                      <div dangerouslySetInnerHTML={{ __html: problem.question }} />
+                      <div dangerouslySetInnerHTML={{ __html: renderedProblems[problem.id] || problem.question }} />
                 { false &&
                       <div style={{ marginTop: 16 }}>
                         {Object.entries(problem.options).map(([key, value]) => {

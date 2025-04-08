@@ -3,7 +3,7 @@ import { List, Card, Typography, Collapse } from 'antd';
 import RcResizeObserver from 'rc-resize-observer';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as knowledgeService from './api/knowledgeService';
+import * as mathService from './api/mathService';
 
 const { Panel } = Collapse;
 const { Text } = Typography;
@@ -35,12 +35,12 @@ const LandingPage = () => {
         setLoading(true);
         
         // Get all categories
-        const categories = await knowledgeService.getCategoryList();
+        const categories = await mathService.getKnowledgeCategoryList();
         const countsData = {};
         
         // Get formula count for each category
         for (const category of categories) {
-          const count = await knowledgeService.getFormulaCount(category);
+          const count = await mathService.getFormulaCount(category);
           countsData[category] = count;
         }
         

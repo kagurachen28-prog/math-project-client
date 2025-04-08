@@ -15,10 +15,11 @@ import {
 } from '@ant-design/pro-components';
 import { App as AntdApp, ConfigProvider, Dropdown, message } from 'antd';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import * as knowledgeService from './api/knowledgeService';
+import * as knowledgeService from './api/mathService';
 import SummaryPage from './SummaryPage';
 import FormulaPage from './components/FormulaPage';
 import ProblemsPage from './components/ProblemsPage';
+import OnlineExam from './OnlineExam';
 import ForbiddenPage from './components/ErrorPages/403';
 import NotFoundPage from './components/ErrorPages/404';
 import ServerErrorPage from './components/ErrorPages/500';
@@ -94,6 +95,12 @@ const getProblemsRoutes = () => ({
   ],
 });
 
+const getOnlineExamRoutes = () => ({
+  path: '/online-exam',
+  name: '在线考试',
+  icon: <QuestionCircleOutlined />,
+});
+
 const getRoutes = () => ({
   path: '/',
   routes: [
@@ -105,6 +112,7 @@ const getRoutes = () => ({
     },
     getFormulaRoutes(),
     getProblemsRoutes(),
+    getOnlineExamRoutes(),
   ],
 });
 
@@ -208,6 +216,7 @@ const MainApp = ({ username, onLogout }) => {
             <Route path="/formulas/*" element={<FormulaPage />} />
             <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
             <Route path="/problems/*" element={<ProblemsPage />} />
+            <Route path="/online-exam" element={<OnlineExam />} />
             <Route path="/403" element={<ForbiddenPage />} />
             <Route path="/404" element={<NotFoundPage />} />
             <Route path="/500" element={<ServerErrorPage />} />

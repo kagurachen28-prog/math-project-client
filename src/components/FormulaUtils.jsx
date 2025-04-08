@@ -65,6 +65,11 @@ export const SearchFormulas = () => {
 };
 
 export const renderFormula = async (formulaText) => {
+  // Skip processing if content doesn't contain LaTeX
+  if (!formulaText.includes('$') && !formulaText.includes('\\[') && !formulaText.includes('\\(')) {
+    return formulaText;
+  }
+  
   try {
     // Handle both $$...$$ and \[...\] delimiters
     const processedText = formulaText

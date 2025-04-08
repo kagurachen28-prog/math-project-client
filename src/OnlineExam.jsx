@@ -9,8 +9,10 @@ import {
   Card, 
   Space,
   FloatButton,
-  Grid 
+  Grid,
+  message
 } from 'antd';
+import { getRandomExamQuestions } from './api/mathService';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -23,46 +25,64 @@ import './OnlineExam.css';
 const { useBreakpoint } = Grid;
 const { Header, Content, Sider } = Layout;
 
-const initialQuestions = Array.from({length: 25}, (_, i) => ({
-  id: i + 1,
-  content: `【第 ${i + 1} 题】已知集合 A = {x | x² < 9}，B = {x | x > 0}，则 A∩B = ?`,
-  options: [
-    { value: 'A', label: '(0, 3)' },
-    { value: 'B', label: '[-3, 3]' },
-    { value: 'C', label: '(0, +∞)' },
-    { value: 'D', label: '空集' }
-  ]
-}));
-
 const OnlineExamSystem = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState(Array(25).fill(null));
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState([]);
   const [timeLeft, setTimeLeft] = useState(75 * 60);
   const [visibleMobileNav, setVisibleMobileNav] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [examStarted, setExamStarted] = useState(false);
   const screens = useBreakpoint();
 
-  // 计时器控制
+  const handleStartExam = () => {
+    setExamStarted(true);
+  };
+
+  // Fetch exam questions on component mount
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if(prev <= 1) handleAutoSubmit();
-        return Math.max(0, prev - 1);
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+    const fetchQuestions = async () => {
+      try {
+        const examQuestions = await getRandomExamQuestions(25);
+        setQuestions(examQuestions);
+        setAnswers(Array(examQuestions.length).fill(null));
+      } catch (error) {
+        message.error('获取考试题目失败');
+        console.error('Error fetching exam questions:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQuestions();
   }, []);
 
-  // 自动保存机制
+  // Timer control - runs only when not loading and questions are loaded
   useEffect(() => {
-    const saveData = {
-      timestamp: new Date().getTime(),
-      answers,
-      remainingTime: timeLeft
-    };
-    localStorage.setItem('exam_autosave', JSON.stringify(saveData));
-  }, [answers, timeLeft]);
+    const timer = setInterval(() => {
+      if (!loading && questions.length > 0) {
+        setTimeLeft(prev => {
+          if(prev <= 1) handleAutoSubmit();
+          return Math.max(0, prev - 1);
+        });
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [loading, questions]);
 
-  // 页面关闭警告
+  // Auto-save mechanism - runs only when not loading and questions are loaded
+  useEffect(() => {
+    if (!loading && questions.length > 0) {
+      const saveData = {
+        timestamp: new Date().getTime(),
+        answers,
+        remainingTime: timeLeft
+      };
+      localStorage.setItem('exam_autosave', JSON.stringify(saveData));
+    }
+  }, [answers, timeLeft, loading, questions]);
+
+  // Page close warning - runs only when not loading and questions are loaded
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if(timeLeft > 0) {
@@ -70,17 +90,94 @@ const OnlineExamSystem = () => {
         e.returnValue = '考试尚未提交，确定离开吗？';
       }
     };
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    if (!loading && questions.length > 0) {
+      window.addEventListener('beforeunload', handleBeforeUnload);
+    }
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [timeLeft]);
+  }, [timeLeft, loading, questions]);
 
-  const handleAnswerChange = (value) => {
+  if (loading) {
+    return (
+      <Layout className="exam-container">
+        <Header className="exam-header">
+          <div className="header-content">
+            <h1 className="exam-title">数学能力认证考试</h1>
+          </div>
+        </Header>
+        <Layout className="main-content">
+          <div style={{ textAlign: 'center', padding: '50px' }}>
+            <Progress type="circle" percent={0} status="active" />
+            <p>正在加载考试题目...</p>
+          </div>
+        </Layout>
+      </Layout>
+    );
+  }
+
+  if (!examStarted) {
+    return (
+      <Layout className="exam-container">
+        <Header className="exam-header">
+          <div className="header-content">
+            <h1 className="exam-title">数学能力认证考试</h1>
+          </div>
+        </Header>
+        <Layout className="main-content">
+          <div style={{ 
+            textAlign: 'center', 
+            padding: '50px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <h2>考试说明</h2>
+            <p style={{ margin: '20px 0' }}>本次考试共25题，考试时间75分钟</p>
+            <p style={{ marginBottom: '30px' }}>请仔细阅读题目并选择正确答案</p>
+            <Button 
+              type="primary" 
+              size="large"
+              onClick={handleStartExam}
+            >
+              开始考试
+            </Button>
+          </div>
+        </Layout>
+      </Layout>
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <Layout className="exam-container">
+        <Header className="exam-header">
+          <div className="header-content">
+            <h1 className="exam-title">数学能力认证考试</h1>
+          </div>
+        </Header>
+        <Layout className="main-content">
+          <div style={{ textAlign: 'center', padding: '50px' }}>
+            <p>无法加载考试题目，请稍后再试</p>
+            <Button type="primary" onClick={() => window.location.reload()}>
+              重新加载
+            </Button>
+          </div>
+        </Layout>
+      </Layout>
+    );
+  }
+
+  const handleAnswerChange = (e) => {
     const newAnswers = [...answers];
-    newAnswers[currentIndex] = value;
+    newAnswers[currentIndex] = e.target.value;
     setAnswers(newAnswers);
   };
 
   const handleNavigation = (direction) => {
+    if (direction === 'next' && answers[currentIndex] === null) {
+      message.warning('请先选择答案再继续');
+      return;
+    }
     const newIndex = direction === 'prev' 
       ? Math.max(0, currentIndex - 1)
       : Math.min(24, currentIndex + 1);
@@ -187,23 +284,32 @@ const OnlineExamSystem = () => {
             ]}
           >
             <div className="question-content">
-              <h3>{initialQuestions[currentIndex].content}</h3>
-              <Radio.Group
-                value={answers[currentIndex]}
-                onChange={(e) => handleAnswerChange(e.target.value)}
-              >
-                <Space direction="vertical">
-                  {initialQuestions[currentIndex].options.map(opt => (
-                    <Radio.Button
-                      key={opt.value}
-                      value={opt.value}
-                      className="option-button"
-                    >
-                      {opt.label}
-                    </Radio.Button>
-                  ))}
-                </Space>
-              </Radio.Group>
+            <h3>{questions[currentIndex]?.question || '题目加载中...'}</h3>
+            <Radio.Group
+              value={answers[currentIndex]}
+              onChange={handleAnswerChange}
+              options={(() => {
+                const options = questions[currentIndex]?.options;
+                // Handle array options
+                if (Array.isArray(options)) {
+                  return options.map(opt => ({
+                    value: opt?.value || opt,
+                    label: opt?.label || opt,
+                    className: 'option-button'
+                  }));
+                }
+                // Handle object options
+                else if (options && typeof options === 'object') {
+                  return Object.entries(options).map(([key, value]) => ({
+                    value: key,
+                    label: value,
+                    className: 'option-button'
+                  }));
+                }
+                // Fallback empty array
+                return [];
+              })()}
+            />
             </div>
           </Card>
         </Content>

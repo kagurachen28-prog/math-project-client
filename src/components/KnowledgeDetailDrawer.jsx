@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Drawer, Space, Button, Tabs, Card } from 'antd';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkMath from 'remark-math';
-import remarkRehype from 'remark-rehype';
-import rehypeKatex from 'rehype-katex';
-import rehypeStringify from 'rehype-stringify';
+import { renderFormula } from './FormulaUtils';
 
 const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClose }) => {
   const [activeTab, setActiveTab] = useState('cn');
@@ -35,7 +30,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
       const newRenderedDescriptions = {};
       if (knowledgePoint.detailedDescription) {
         for (const desc of knowledgePoint.detailedDescription) {
-          const rendered = await renderLatex(desc.content);
+          const rendered = await renderFormula(desc.content);
           newRenderedDescriptions[desc.language] = rendered;
         }
       }
@@ -47,13 +42,13 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
         for (let i = 0; i < knowledgePoint.examples.length; i++) {
           const example = knowledgePoint.examples[i];
           newRenderedExamples[i] = {
-            question: await renderLatex(example.question),
+            question: await renderFormula(example.question),
             options: {},
-            solution: await renderLatex(example.solution)
+            solution: await renderFormula(example.solution)
           };
           // Render each option
           for (const [key, value] of Object.entries(example.options)) {
-            newRenderedExamples[i].options[key] = await renderLatex(value);
+            newRenderedExamples[i].options[key] = await renderFormula(value);
           }
         }
       }
@@ -64,34 +59,6 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
 
     renderAllContent();
   }, [knowledgePoint]);
-
-  const renderLatex = async (content) => {
-    // Skip processing if content doesn't contain LaTeX
-    if (!content.includes('$') && !content.includes('\\[') && !content.includes('\\(')) {
-      return content;
-    }
-
-    try {
-      const result = await unified()
-        .use(remarkParse)
-        .use(remarkMath)
-        .use(remarkRehype)
-        .use(rehypeKatex, {
-          strict: false,
-          output: 'mathml',
-          trust: true,
-          macros: {
-            "\\binom": "\\genfrac{(}{)}{0pt}{}{#1}{#2}"
-          }
-        })
-        .use(rehypeStringify)
-        .process(content);
-      return result.toString();
-    } catch (err) {
-      console.error('Error rendering LaTeX:', err);
-      return content;
-    }
-  };
 
   const renderDescription = () => {
     if (loading) return <div>Loading...</div>;

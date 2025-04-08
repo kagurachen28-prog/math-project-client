@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import KnowledgeDetailDrawer from './KnowledgeDetailDrawer';
-import { getCategoryList, getFormulaList } from '../api/knowledgeService';
+import { getKnowledgeCategoryList, getFormulaList } from '../api/mathService';
 import { Button, Row, Col } from 'antd';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';
