@@ -8,7 +8,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeStringify from 'rehype-stringify';
 
 const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClose }) => {
-  const [activeTab, setActiveTab] = useState('en');
+  const [activeTab, setActiveTab] = useState('cn');
   const [exampleActiveTab, setExampleActiveTab] = useState(0);
   const [renderedDescriptions, setRenderedDescriptions] = useState({});
   const [renderedExamples, setRenderedExamples] = useState({});

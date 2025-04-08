@@ -1,104 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import KnowledgeDetailDrawer from './KnowledgeDetailDrawer';
 import { getCategoryList, getFormulaList } from '../api/knowledgeService';
-import { CalculatorOutlined, SearchOutlined, PlusOutlined } from '@ant-design/icons';
-import { Input, Button, Menu, Row, Col } from 'antd';
+import { Button, Row, Col } from 'antd';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkMath from 'remark-math';
-import remarkRehype from 'remark-rehype';
-import rehypeKatex from 'rehype-katex';
-import rehypeStringify from 'rehype-stringify';
-import { theme } from 'antd';
-
-const { useToken } = theme;
-
-const FormulaItem = (props) => {
-  const { token } = useToken();
-  return (
-    <div
-      style={{
-        color: token.colorTextSecondary,
-        fontSize: 14,
-        cursor: 'pointer',
-        lineHeight: '22px',
-        marginBottom: 8,
-        width: '33.33%',
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.color = token.colorPrimary)}
-      onMouseLeave={(e) => (e.currentTarget.style.color = token.colorTextSecondary)}
-    >
-      {props.children}
-      <CalculatorOutlined style={{ marginLeft: 4 }} />
-    </div>
-  );
-};
-
-const SearchFormulas = () => {
-  const { token } = useToken();
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        marginRight: 24,
-      }}
-    >
-      <Input
-        style={{
-          borderRadius: 4,
-          marginRight: 12,
-          backgroundColor: token.colorBgTextHover,
-        }}
-        prefix={
-          <SearchOutlined style={{ color: token.colorTextLightSolid }} />
-        }
-        placeholder="搜索数学公式"
-        variant="borderless"
-      />
-      <PlusOutlined
-        style={{
-          color: token.colorPrimary,
-          fontSize: 24,
-        }}
-      />
-    </div>
-  );
-};
-
-const renderFormula = async (formulaText) => {
-  try {
-    // Handle both $$...$$ and \[...\] delimiters
-    const processedText = formulaText
-      .replace(/^\$\$(.*)\$\$$/, '$1')
-      .replace(/^\\\[(.*)\\\]$/, '$1');
-      
-    const result = await unified()
-      .use(remarkParse)
-      .use(remarkMath)
-      .use(remarkRehype)
-      .use(rehypeKatex, { 
-        strict: false,
-        output: 'mathml',
-        trust: true,
-        macros: {
-          "\\binom": "\\genfrac{(}{)}{0pt}{}{#1}{#2}"
-        }
-      })
-      .use(rehypeStringify)
-      .process(processedText);
-    return result.toString();
-  } catch (err) {
-    console.error('Error rendering LaTeX:', err);
-    return formulaText;
-  }
-};
+import { renderFormula } from './FormulaUtils';
 
 const FormulaPage = () => {
   const location = useLocation();
-  const params = useParams();
   const [formulas, setFormulas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [renderedFormulas, setRenderedFormulas] = useState({});
@@ -220,4 +129,3 @@ const FormulaPage = () => {
 };
 
 export default FormulaPage;
-export { FormulaItem, SearchFormulas, renderFormula };

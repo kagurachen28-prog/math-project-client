@@ -18,11 +18,11 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import * as knowledgeService from './api/knowledgeService';
 import SummaryPage from './SummaryPage';
 import FormulaPage from './components/FormulaPage';
-import ProblemsPage from './ProblemsPage';
+import ProblemsPage from './components/ProblemsPage';
 import ForbiddenPage from './components/ErrorPages/403';
 import NotFoundPage from './components/ErrorPages/404';
 import ServerErrorPage from './components/ErrorPages/500';
-import { SearchFormulas } from './components/FormulaPage';
+import { SearchFormulas } from './components/FormulaUtils';
 
 const getFormulaRoutes = () => ({
   path: '/formulas',

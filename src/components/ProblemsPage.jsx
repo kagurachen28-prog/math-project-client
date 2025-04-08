@@ -1,41 +1,41 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Row, Col, Menu, Button, Typography, message } from 'antd';
-import { getProblemCategoriesList, getProblemsByCategory } from './api/problemsService';
+import { getProblemCategoriesList, getProblemsByCategory } from '../api/problemsService';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
-import { theme } from 'antd';
+import { renderFormula } from './FormulaUtils';
 
-const { useToken } = theme;
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const ProblemsPage = () => {
-  const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [problems, setProblems] = useState([]);
+  const location = useLocation();
   const [loading, setLoading] = useState(false);
+  const [renderedProblems, setRenderedProblems] = useState({});
+  const [problems, setProblems] = useState([]);
+
+  // Extract category from path (e.g. /problem/algebra -> algebra)
+  const getCurrentCategory = () => {
+    const pathParts = location.pathname.split('/');
+    return pathParts[pathParts.length - 1];
+  };
+
 
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const categoryData = await getProblemCategoriesList();
-        setCategories(categoryData);
-        if (categoryData.length > 0) {
-          setSelectedCategory(categoryData[0]);
-        }
-      } catch (error) {
-        console.error('Error loading categories:', error);
-      }
-    };
-
-    fetchCategories();
-  }, []);
-
-  useEffect(() => {
-    const fetchProblemsWrapper = async () => {
-      if (!selectedCategory) return;
+    const fetchProblems = async () => {
+      const category = getCurrentCategory();
+      if (!category) return;
       
       try {
         setLoading(true);
-        await fetchProblems(selectedCategory);
+        const problemsData = await getProblemsByCategory(category);
+        setProblems(problemsData);
+
+        // Pre-render formulas
+        const rendered = {};
+        for (const problem of problemsData) {
+          rendered[problem.id] = await renderFormula(problem.description);
+        }
+        setRenderedProblems(rendered);
       } catch (error) {
         console.error('Error loading problems:', error);
       } finally {
@@ -43,40 +43,17 @@ const ProblemsPage = () => {
       }
     };
 
-    fetchProblemsWrapper();
-  }, [selectedCategory]);
+    fetchProblems();
+  }, [location.pathname]);
 
-
-  const fetchProblems = async (category) => {
-    setLoading(true);
-    try {
-      const problems = await getProblemsByCategory(category, 0, 100);
-      setProblems(problems);
-    } catch (error) {
-      message.error('Failed to load problems');
-    } finally {
-      setLoading(false);
-    }
-  };
+    const handleOptionChange = (e) => {
+      //TBD
+    };
 
   return (
     <>
       <div style={{ display: 'flex', height: '100%' }}>
-        {/* Left Sidebar */}
-        <div style={{ width: 200, borderRight: '1px solid #f0f0f0', padding: 16 }}>
-          <h3>Categories</h3>
-          <Menu
-            mode="inline"
-            selectedKeys={[selectedCategory]}
-            onClick={({ key }) => setSelectedCategory(key)}
-          >
-            {categories.map(category => (
-              <Menu.Item key={category}>{category}</Menu.Item>
-            ))}
-          </Menu>
-        </div>
-
-        {/* Main Content */}
+        {/* Main Content - full width since sidebar is handled by ProLayout */}
         <div style={{ flex: 1, padding: 16 }}>
           <PageContainer
             extra={[
@@ -91,7 +68,7 @@ const ProblemsPage = () => {
               </Button>,
             ]}
           >
-            <ProCard loading={loading}>
+            <ProCard loading={loading} title={`${getCurrentCategory()} Problems`}>
               <Row gutter={[16, 16]}>
                 {problems.map((problem) => (
                   <Col
@@ -103,13 +80,12 @@ const ProblemsPage = () => {
                   >
                     <ProCard
                       layout="center"
-                      title={`Problem ${problem.problem_index}`}
+                      title={`Difficulty: ${problem.difficulty}`}
                       hoverable
                       bordered
                       headerBordered
                       extra={
                         <>
-                          <Text type="secondary">Difficulty: {problem.difficulty}</Text>
                           <ProFormGroup>
                             <ProFormSwitch
                               name="Solved"
@@ -127,14 +103,28 @@ const ProblemsPage = () => {
                       }}
                     >
                       <div dangerouslySetInnerHTML={{ __html: problem.question }} />
+                { false &&
                       <div style={{ marginTop: 16 }}>
-                        {Object.entries(problem.options).map(([key, value]) => (
-                          <div key={key}>
-                            <Text strong>{key}: </Text>
-                            <span dangerouslySetInnerHTML={{ __html: value }} />
-                          </div>
-                        ))}
+                        {Object.entries(problem.options).map(([key, value]) => {
+                          const renderedValue = problem.options?.[key] || value;
+                          return (
+                            <div key={key} style={{ marginBottom: 8 }}>
+                              <input
+                                type="radio"
+                                id={`option-${key}`}
+                                name="problem-options"
+                                value={key}
+                                checked={false}//{selectedOption === key}
+                                onChange={handleOptionChange}
+                              />
+                              <label htmlFor={`option-${key}`} style={{ marginLeft: 8 }}>
+                                <span dangerouslySetInnerHTML={{ __html: renderedValue }} />
+                              </label>
+                            </div>
+                          );
+                        })}
                       </div>
+                }
                     </ProCard>
                   </Col>
                 ))}
