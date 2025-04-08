@@ -7,7 +7,7 @@ import remarkRehype from 'remark-rehype';
 import rehypeKatex from 'rehype-katex';
 import rehypeStringify from 'rehype-stringify';
 
-const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, onClose }) => {
+const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClose }) => {
   const [activeTab, setActiveTab] = useState('en');
   const [exampleActiveTab, setExampleActiveTab] = useState(0);
   const [renderedDescriptions, setRenderedDescriptions] = useState({});
@@ -19,13 +19,13 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, onClose }) =
   // Parse string props into JSON objects with useMemo
   const knowledgePoint = React.useMemo(() => ({
     ...rawKnowledgePoint,
-    detailedDescription: typeof rawKnowledgePoint.detailedDescription === 'string' 
+    detailedDescription: typeof rawKnowledgePoint.detailedDescription === 'string'
       ? JSON.parse(rawKnowledgePoint.detailedDescription)
       : rawKnowledgePoint.detailedDescription,
     examples: typeof rawKnowledgePoint.examples === 'string'
       ? JSON.parse(rawKnowledgePoint.examples)
       : rawKnowledgePoint.examples
-  }), [rawKnowledgePoint.detailedDescription, rawKnowledgePoint.examples]);
+  }), [rawKnowledgePoint]);
   
   useEffect(() => {
     const renderAllContent = async () => {
@@ -187,7 +187,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, onClose }) =
       placement="right"
       size="large"
       onClose={onClose}
-      open={true}
+      open={open}
       extra={
         <Space>
           <Button type="primary" onClick={onClose}>关闭</Button>

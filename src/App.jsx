@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { message } from 'antd';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { message } from 'antd';
 import Login from './Login';
-import MainPage from './MainPage';
-import LandingPage from './LandingPage';
-import ForbiddenPage from './components/ErrorPages/403';
-import NotFoundPage from './components/ErrorPages/404';
-import ServerErrorPage from './components/ErrorPages/500';
+import MainApp from './MainApp';
 import 'antd/dist/reset.css';
 
 const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState('');
+
+  const handleLogin = (username) => {
+    setIsLoggedIn(true);
+    setUsername(username);
+    message.success('登录成功');
+  };
 
   const handleLogout = () => {
     setIsLoggedIn(false);
@@ -20,53 +22,68 @@ const App = () => {
     message.success('已退出登录');
   };
 
+  const validateToken = async () => {
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+      setIsLoggedIn(false);
+      return false;
+    }
+    
+    // Here you would typically make an API call to validate the token
+    // For now we'll just check token existence and basic format
+    const isValid = token && token.length > 10; // Simple validation
+    
+    if (!isValid) {
+      localStorage.removeItem('authToken');
+      setIsLoggedIn(false);
+      message.warning('登录状态已过期，请重新登录');
+    }
+    return isValid;
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('authToken');
     if (token) {
-      setIsLoggedIn(true);
-      // You may want to decode the token to get username if it's stored there
-      setUsername('User'); // Default username or get from token
+      validateToken().then(valid => {
+        if (valid) {
+          setIsLoggedIn(true);
+          setUsername('User');
+        }
+      });
     }
-  }, []);
+
+    // Set up periodic token validation
+    const interval = setInterval(() => {
+      if (isLoggedIn) {
+        validateToken();
+      }
+    }, 300000); // Check every 5 minutes
+
+    return () => clearInterval(interval);
+  }, [isLoggedIn]);
 
   return (
     <Router>
       <Routes>
-        <Route
-          path="/"
-          element={
-            isLoggedIn ? (
-              <Navigate to="/formulas/geometry" replace />
-            ) : (
-              <Login onLogin={(username) => {
-                setIsLoggedIn(true);
-                setUsername(username);
-              }} />
-            )
-          }
-        />
-        <Route
-          path="/formulas/*"
-          element={isLoggedIn ? (
-            <MainPage 
-              username={username}
-              onLogout={handleLogout}
+        {!isLoggedIn ? (
+          <>
+            <Route
+              path="/"
+              element={<Login onLogin={handleLogin} />}
             />
-          ) : <Navigate to="/" replace />}
-        />
-        <Route
-          path="/welcome"
-          element={isLoggedIn ? (
-            <MainPage 
-              username={username}
-              onLogout={handleLogout}
-            />
-          ) : <Navigate to="/" replace />}
-        />
-        <Route path="/403" element={<ForbiddenPage />} />
-        <Route path="/404" element={<NotFoundPage />} />
-        <Route path="/500" element={<ServerErrorPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>
+        ) : (
+          <Route
+            path="/*"
+            element={
+              <MainApp 
+                username={username}
+                onLogout={handleLogout}
+              />
+            }
+          />
+        )}
       </Routes>
     </Router>
   );

@@ -19,37 +19,53 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// Add response interceptor for error logging
+// Add response interceptor for error handling
 apiClient.interceptors.response.use(
   response => response,
   error => {
     console.error('API Error:', error.response?.status, error.response?.data);
+    if (error.response?.status === 401) {
+      localStorage.removeItem('authToken');
+      window.location.href = '/login';
+    }
     return Promise.reject(error);
   }
 );
 
 export const getCategoryCount = async () => {
-  const response = await apiClient.get(`/categories/count`);
+  const response = await apiClient.get(`/category/count`);
   return response.data.count;
+};
+
+export const getCategoryList = async () => {
+  const response = await apiClient.get(`/category/list`);
+  return response.data;
 };
 
 export const getSubcategoryCount = async (category) => {
-  const response = await apiClient.get(`/subcategories/count`, {
+  const response = await apiClient.get(`/category/subcategory/count`, {
     params: { category }
   });
   return response.data.count;
 };
 
-export const getKnowledgePointsCount = async (category) => {
-  const response = await apiClient.get(`/category-points/count`, {
+export const getSubcategoryList = async (category) => {
+  const response = await apiClient.get(`/category/subcategory/list`, {
+    params: { category }
+  });
+  return response.data;
+};
+
+export const getFormulaCount = async (category) => {
+  const response = await apiClient.get(`/category/formula/count`, {
     params: { category }
   });
   return response.data.count;
 };
 
-export const getKnowledgePoints = async (category, subcategory, from = 0, to = 100) => {
-  const response = await apiClient.get(`/points`, {
-    params: subcategory ? { category, subcategory, from, to } : { category, from, to }
+export const getFormulaList = async (category, from = 0, to = 100) => {
+  const response = await apiClient.get(`/category/formula/list`, {
+    params: { category, from, to }
   });
   return response.data;
 };
