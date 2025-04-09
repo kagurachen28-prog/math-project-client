@@ -1,12 +1,10 @@
-import { StatisticCard } from '@ant-design/pro-components';
-import { List, Card, Typography, Collapse } from 'antd';
+import { StatisticCard, ProCard } from '@ant-design/pro-components';
+import { Collapse, Divider } from 'antd';
+import React from 'react';
 import RcResizeObserver from 'rc-resize-observer';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as mathService from './api/mathService';
-
-const { Panel } = Collapse;
-const { Text } = Typography;
 
 const imgStyle = {
   display: 'block',
@@ -16,8 +14,8 @@ const imgStyle = {
 
 const LandingPage = () => {
   const [responsive, setResponsive] = useState(false);
-  const [counts, setCounts] = useState({});
-  const [knowledgePoints, setKnowledgePoints] = useState({});
+  const [knowledgePointsCount, setKnowledgePointsCount] = useState({});
+  const [problemsCount, setProblemsCount] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const imageUrls = [
@@ -35,16 +33,26 @@ const LandingPage = () => {
         setLoading(true);
         
         // Get all categories
-        const categories = await mathService.getKnowledgeCategoryList();
-        const countsData = {};
+        const knowledgePointsCategories = await mathService.getKnowledgeCategoryList();
+        const knowledgePointsCountsData = {};
         
         // Get formula count for each category
-        for (const category of categories) {
-          const count = await mathService.getFormulaCount(category);
-          countsData[category] = count;
+        for (const category of knowledgePointsCategories) {
+          const count = await mathService.getFormulaCountByCategory(category);
+          knowledgePointsCountsData[category] = count;
+        }
+
+        const problemsCategories = await mathService.getProblemCategoryList();
+        const problemsCountsData = {};
+
+        // Get formula count for each category
+        for (const category of problemsCategories) {
+          const count = await mathService.getProblemCountByCategory(category);
+          problemsCountsData[category] = count;
         }
         
-        setCounts(countsData);
+        setKnowledgePointsCount(knowledgePointsCountsData);
+        setProblemsCount(problemsCountsData);
       } catch (error) {
         console.error('Failed to fetch knowledge data:', error);
       } finally {
@@ -61,31 +69,52 @@ const LandingPage = () => {
 
   return (
     <RcResizeObserver
+      key="resize-observer"
       onResize={(offset) => {
-        setResponsive(offset.width < 596);
+        setResponsive(offset.width < 800);
       }}
     >
-      <StatisticCard.Group direction={responsive ? 'column' : 'row'}>
-        {Object.keys(counts).map(category => (
-          <StatisticCard
-            key={category}
-            statistic={{
-              title: `${category} 知识点`,
-              value: counts[category] || 0,
-              icon: (
-                <img
-                  style={imgStyle}
-                  src={imageUrls[Math.floor(Math.random() * imageUrls.length)]}
-                  alt="icon"
-                />
-              ),
-            }}
-            onClick={() => handleCardClick(category)}
-          />
+      <ProCard.Group title="知识点统计" gutter={16} wrap>
+        {Object.keys(knowledgePointsCount).map(category => (
+          <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
+            <StatisticCard
+              statistic={{
+                title: `${category} 知识点`,
+                value: knowledgePointsCount[category] || 0,
+                icon: (
+                  <img
+                    style={imgStyle}
+                    src={imageUrls[Math.floor(Math.random() * imageUrls.length)]}
+                    alt="icon"
+                  />
+                ),
+              }}
+              onClick={() => handleCardClick(category)}
+            />
+          </ProCard>
         ))}
-      </StatisticCard.Group>
+      </ProCard.Group>
 
-      
+      <ProCard.Group title="题目统计" gutter={16} wrap style={{ marginTop: 16 }}>
+        {Object.keys(problemsCount).map(category => (
+          <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
+            <StatisticCard
+              statistic={{
+                title: `${category} 题目`,
+                value: problemsCount[category] || 0,
+                icon: (
+                  <img
+                    style={imgStyle}
+                    src={imageUrls[Math.floor(Math.random() * imageUrls.length)]}
+                    alt="icon"
+                  />
+                ),
+              }}
+              onClick={() => handleCardClick(category)}
+            />
+          </ProCard>
+        ))}
+      </ProCard.Group>
     </RcResizeObserver>
   );
 };

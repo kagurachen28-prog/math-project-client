@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Row, Col, Button, Typography } from 'antd';
+import { Row, Col, Button } from 'antd';
 import { getProblemsByCategory } from '../api/mathService';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';

@@ -57,7 +57,7 @@ export const getKnowledgeSubcategoryList = async (category) => {
   return response.data;
 };
 
-export const getFormulaCount = async (category) => {
+export const getFormulaCountByCategory = async (category) => {
   const response = await apiClient.get(`/knowledge/category/formula/count`, {
     params: { category }
   });

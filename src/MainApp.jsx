@@ -5,17 +5,14 @@ import {
   LogoutOutlined,
   ChromeFilled,
   CrownFilled,
-  SmileFilled,
-  TabletFilled,
 } from '@ant-design/icons';
 import {
   ProConfigProvider,
   ProLayout,
   SettingDrawer,
 } from '@ant-design/pro-components';
-import { App as AntdApp, ConfigProvider, Dropdown, message } from 'antd';
+import { App as AntdApp, ConfigProvider, Dropdown } from 'antd';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import * as knowledgeService from './api/mathService';
 import SummaryPage from './SummaryPage';
 import FormulaPage from './components/FormulaPage';
 import ProblemsPage from './components/ProblemsPage';
@@ -125,8 +122,6 @@ const MainApp = ({ username, onLogout }) => {
     layout: 'mix',
     splitMenus: true,
   });
-  const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     const handlePopState = () => {
       setPathname(location.pathname);
