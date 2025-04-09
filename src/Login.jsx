@@ -1,12 +1,29 @@
-import React, { useState } from 'react';
-import { Button, Form, Input, message } from 'antd';
-import { ProCard } from '@ant-design/pro-components';
+import {
+  AlipayCircleOutlined,
+  LockOutlined,
+  MobileOutlined,
+  TaobaoCircleOutlined,
+  UserOutlined,
+  WeiboCircleOutlined,
+} from '@ant-design/icons';
+import {
+  LoginForm,
+  ProConfigProvider,
+  ProFormCaptcha,
+  ProFormCheckbox,
+  ProFormText,
+  setAlpha,
+} from '@ant-design/pro-components';
+import { Space, Tabs, message, theme } from 'antd';
+import { useState } from 'react';
 import axios from 'axios';
 
 const Login = ({ onLogin }) => {
+  const { token } = theme.useToken();
+  const [loginType, setLoginType] = useState('account');
   const [loading, setLoading] = useState(false);
 
-  const onFinish = async (values) => {
+  const handleLogin = async (values) => {
     console.log('Login attempt with:', values);
     setLoading(true);
     try {
@@ -28,13 +45,13 @@ const Login = ({ onLogin }) => {
           localStorage.setItem('authToken', token);
           onLogin(values.username);
         } else {
-        message.error({
-          content: '登录失败: 无效的令牌',
-          duration: 3,
-          style: {
-            marginTop: '20vh',
-          },
-        });
+          message.error({
+            content: '登录失败: 无效的令牌',
+            duration: 3,
+            style: {
+              marginTop: '20vh',
+            },
+          });
         }
       } else {
         message.error({
@@ -59,30 +76,127 @@ const Login = ({ onLogin }) => {
     }
   };
 
+  const iconStyles = {
+    marginInlineStart: '16px',
+    color: setAlpha(token.colorTextBase, 0.2),
+    fontSize: '24px',
+    verticalAlign: 'middle',
+    cursor: 'pointer',
+  };
+
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-      <ProCard title="登录" style={{ width: 400 }}>
-        <Form onFinish={onFinish}>
-          <Form.Item
-            name="username"
-            rules={[{ required: true, message: '请输入用户名' }]}
+    <ProConfigProvider hashed={false}>
+      <div style={{ backgroundColor: token.colorBgContainer }}>
+        <LoginForm
+          logo="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
+          title="Math++"
+          subTitle="数学竞赛知识学习"
+          onFinish={handleLogin}
+          actions={
+            <Space>
+              其他登录方式
+              <AlipayCircleOutlined style={iconStyles} />
+              <WeiboCircleOutlined style={iconStyles} />
+            </Space>
+          }
+        >
+          <Tabs
+            centered
+            activeKey={loginType}
+            onChange={(activeKey) => setLoginType(activeKey)}
           >
-            <Input placeholder="用户名" />
-          </Form.Item>
-          <Form.Item
-            name="password"
-            rules={[{ required: true, message: '请输入密码' }]}
-          >
-            <Input.Password placeholder="密码" />
-          </Form.Item>
-          <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading} block>
-              登录
-            </Button>
-          </Form.Item>
-        </Form>
-      </ProCard>
-    </div>
+            <Tabs.TabPane key={'account'} tab={'账号密码登录'} />
+            <Tabs.TabPane key={'phone'} tab={'手机号登录'} />
+          </Tabs>
+          {loginType === 'account' && (
+            <>
+              <ProFormText
+                name="username"
+                fieldProps={{
+                  size: 'large',
+                  prefix: <UserOutlined className={'prefixIcon'} />,
+                }}
+                placeholder={'请输入用户名'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入用户名!',
+                  },
+                ]}
+              />
+              <ProFormText.Password
+                name="password"
+                fieldProps={{
+                  size: 'large',
+                  prefix: <LockOutlined className={'prefixIcon'} />,
+                }}
+                placeholder={'请输入密码'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入密码！',
+                  },
+                ]}
+              />
+            </>
+          )}
+          {loginType === 'phone' && (
+            <>
+              <ProFormText
+                fieldProps={{
+                  size: 'large',
+                  prefix: <MobileOutlined className={'prefixIcon'} />,
+                }}
+                name="mobile"
+                placeholder={'请输入手机号'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入手机号！',
+                  },
+                  {
+                    pattern: /^1\d{10}$/,
+                    message: '手机号格式错误！',
+                  },
+                ]}
+              />
+              <ProFormCaptcha
+                fieldProps={{
+                  size: 'large',
+                  prefix: <LockOutlined className={'prefixIcon'} />,
+                }}
+                captchaProps={{
+                  size: 'large',
+                }}
+                placeholder={'请输入验证码'}
+                captchaTextRender={(timing, count) => {
+                  if (timing) {
+                    return `${count} ${'秒后重新获取'}`;
+                  }
+                  return '获取验证码';
+                }}
+                name="captcha"
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入验证码！',
+                  },
+                ]}
+                onGetCaptcha={async () => {
+                  message.success('验证码已发送: 1234');
+                }}
+              />
+            </>
+          )}
+          <div style={{ marginBlockEnd: 24 }}>
+            <ProFormCheckbox noStyle name="autoLogin">
+              自动登录
+            </ProFormCheckbox>
+            <a style={{ float: 'right' }}>忘记密码</a>
+          </div>
+        </LoginForm>
+      </div>
+    </ProConfigProvider>
   );
 };
 
