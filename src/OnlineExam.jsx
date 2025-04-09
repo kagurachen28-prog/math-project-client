@@ -13,6 +13,7 @@ import {
   message
 } from 'antd';
 import { getRandomExamQuestions } from './api/mathService';
+import { renderFormula } from './components/FormulaUtils';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -44,7 +45,21 @@ const OnlineExamSystem = () => {
     const fetchQuestions = async () => {
       try {
         const examQuestions = await getRandomExamQuestions(25);
-        setQuestions(examQuestions);
+        // Only render formulas when content contains math expressions
+        const renderedQuestions = await Promise.all(examQuestions.map(async q => {
+          return {
+            ...q,
+            question: await renderFormula(q.question),
+            options: Array.isArray(q.options) 
+              ? await Promise.all(q.options.map(async opt => ({
+                  ...opt,
+                  label: await renderFormula(opt?.label || opt) 
+                })))
+              : q.options
+          };
+        }));
+
+        setQuestions(renderedQuestions);
         setAnswers(Array(examQuestions.length).fill(null));
       } catch (error) {
         message.error('获取考试题目失败');
@@ -82,19 +97,47 @@ const OnlineExamSystem = () => {
     }
   }, [answers, timeLeft, loading, questions]);
 
-  // Page close warning - runs only when not loading and questions are loaded
+  // Global navigation blocker - prevents accidental exam exit
   useEffect(() => {
+    const blocker = (tx) => {
+      if (examStarted && timeLeft > 0) {
+        Modal.confirm({
+          title: '离开确认',
+          content: '考试尚未提交，确定要离开当前页面吗？',
+          okText: '确定',
+          cancelText: '取消',
+          onOk: () => tx.retry(),
+        });
+        return false;
+      }
+      return true;
+    };
+
     const handleBeforeUnload = (e) => {
-      if(timeLeft > 0) {
+      if (examStarted && timeLeft > 0) {
         e.preventDefault();
         e.returnValue = '考试尚未提交，确定离开吗？';
+        return '考试尚未提交，确定离开吗？';
       }
     };
-    if (!loading && questions.length > 0) {
-      window.addEventListener('beforeunload', handleBeforeUnload);
+
+    if (examStarted) {
+      // Block all navigation attempts
+      window.blockNavigation = window.addEventListener('beforeunload', handleBeforeUnload);
+      
+      // For React Router or similar SPA navigation
+      if (window.history?.block) {
+        window.unblockNavigation = window.history.block(blocker);
+      }
     }
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [timeLeft, loading, questions]);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      if (window.unblockNavigation) {
+        window.unblockNavigation();
+      }
+    };
+  }, [examStarted, timeLeft]);
 
   if (loading) {
     return (
@@ -284,7 +327,7 @@ const OnlineExamSystem = () => {
             ]}
           >
             <div className="question-content">
-            <h3>{questions[currentIndex]?.question || '题目加载中...'}</h3>
+            <h3 dangerouslySetInnerHTML={{ __html: questions[currentIndex]?.question || '题目加载中...' }} />
             <Radio.Group
               value={answers[currentIndex]}
               onChange={handleAnswerChange}
@@ -294,7 +337,7 @@ const OnlineExamSystem = () => {
                 if (Array.isArray(options)) {
                   return options.map(opt => ({
                     value: opt?.value || opt,
-                    label: opt?.label || opt,
+                    label: <span dangerouslySetInnerHTML={{ __html: opt?.label || opt }} />,
                     className: 'option-button'
                   }));
                 }
@@ -302,7 +345,7 @@ const OnlineExamSystem = () => {
                 else if (options && typeof options === 'object') {
                   return Object.entries(options).map(([key, value]) => ({
                     value: key,
-                    label: value,
+                    label: <span dangerouslySetInnerHTML={{ __html: value }} />,
                     className: 'option-button'
                   }));
                 }
