@@ -3,6 +3,7 @@ import {
   BookOutlined,
   QuestionCircleOutlined,
   LogoutOutlined,
+  UserOutlined,
   ChromeFilled,
   CrownFilled,
 } from '@ant-design/icons';
@@ -17,10 +18,12 @@ import SummaryPage from './SummaryPage';
 import FormulaPage from './components/FormulaPage';
 import ProblemsPage from './components/ProblemsPage';
 import OnlineExam from './OnlineExam';
+import SignUpPage from './SignUpPage';
 import ForbiddenPage from './components/ErrorPages/403';
 import NotFoundPage from './components/ErrorPages/404';
 import ServerErrorPage from './components/ErrorPages/500';
 import { SearchFormulas } from './components/FormulaUtils';
+import PersonalSettingsPage from './components/PersonalSettingsPage';
 
 const getFormulaRoutes = () => ({
   path: '/formulas',
@@ -172,6 +175,12 @@ const MainApp = ({ username, onLogout }) => {
                     menu={{
                       items: [
                         {
+                          key: 'profile',
+                          icon: <UserOutlined />,
+                          label: 'User Profile',
+                          onClick: () => navigate('/settings/profile'),
+                        },
+                        {
                           key: 'logout',
                           icon: <LogoutOutlined />,
                           label: '退出登录',
@@ -212,9 +221,11 @@ const MainApp = ({ username, onLogout }) => {
             <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
             <Route path="/problems/*" element={<ProblemsPage />} />
             <Route path="/online-exam" element={<OnlineExam />} />
+            <Route path="/signup" element={<SignUpPage />} />
             <Route path="/403" element={<ForbiddenPage />} />
             <Route path="/404" element={<NotFoundPage />} />
             <Route path="/500" element={<ServerErrorPage />} />
+            <Route path="/settings/profile" element={<PersonalSettingsPage />} />
             <Route index element={<Navigate to="/welcome" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

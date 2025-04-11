@@ -14,7 +14,8 @@ import {
   ProFormText,
   setAlpha,
 } from '@ant-design/pro-components';
-import { Space, Tabs, message, theme } from 'antd';
+import { useNavigate } from 'react-router-dom';
+import { Space, Tabs, message, theme, Button } from 'antd';
 import { useState } from 'react';
 import axios from 'axios';
 
@@ -22,6 +23,7 @@ const Login = ({ onLogin }) => {
   const { token } = theme.useToken();
   const [loginType, setLoginType] = useState('account');
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async (values) => {
     console.log('Login attempt with:', values);
@@ -90,7 +92,40 @@ const Login = ({ onLogin }) => {
         <LoginForm
           logo="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
           title="Math++"
-          subTitle="数学竞赛知识学习"
+          subTitle="九章为舟，算法作桨"
+          submitter={{
+            searchConfig: {
+              submitText: '登录',
+              resetText: '重置',
+            },
+            submitButtonProps: {
+              loading,
+              size: 'large',
+              style: {
+                width: '100%',
+              },
+            },
+            render: (_, dom) => (
+              <div style={{ display: 'flex', gap: 16 }}>
+                <Button 
+                  size="large" 
+                  style={{ flex: 1 }}
+                  onClick={() => navigate('/signup')}
+                >
+                  注册
+                </Button>
+                <Button 
+                  type="primary" 
+                  size="large" 
+                  style={{ flex: 1 }}
+                  htmlType="submit"
+                  loading={loading}
+                >
+                  登录
+                </Button>
+              </div>
+            ),
+          }}
           onFinish={handleLogin}
           actions={
             <Space>

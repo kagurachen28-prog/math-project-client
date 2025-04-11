@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { message } from 'antd';
 import Login from './Login';
 import MainApp from './MainApp';
+import SignUpPage from './SignUpPage';
 import 'antd/dist/reset.css';
 
 const App = () => {
@@ -71,6 +72,7 @@ const App = () => {
               path="/"
               element={<Login onLogin={handleLogin} />}
             />
+            <Route path="/signup" element={<SignUpPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         ) : (
