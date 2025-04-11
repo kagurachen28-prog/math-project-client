@@ -103,6 +103,13 @@ export const getPaginatedProblemsByCategory = async (category, from = 0, to = 10
   return response.data;
 };
 
+export const getImage = async (name) => {
+  const response = await apiClient.get(`/api/images/${name}`, {
+    responseType: 'blob'
+  });
+  return URL.createObjectURL(response.data);
+};
+
 // Exam APIs
 export const getRandomExamQuestions = async (count) => {
   const response = await apiClient.get(`/exam/random`, {

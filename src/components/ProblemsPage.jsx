@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Row, Col, Button } from 'antd';
+import { Button, Dropdown, Tag, Drawer } from 'antd';
+import ProblemDetailDrawer from './ProblemDetailDrawer';
+import { ProTable } from '@ant-design/pro-components';
 import { getProblemsByCategory } from '../api/mathService';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';
+import {
+  EllipsisOutlined
+} from '@ant-design/icons';
 
 
 const ProblemsPage = () => {
@@ -11,6 +16,8 @@ const ProblemsPage = () => {
   const [loading, setLoading] = useState(false);
   const [renderedProblems, setRenderedProblems] = useState({});
   const [problems, setProblems] = useState([]);
+  const [selectedProblem, setSelectedProblem] = useState(null);
+  const [drawerVisible, setDrawerVisible] = useState(false);
 
   // Extract category from path (e.g. /problem/algebra -> algebra)
   const getCurrentCategory = () => {
@@ -53,84 +60,138 @@ const ProblemsPage = () => {
       <div style={{ display: 'flex', height: '100%' }}>
         {/* Main Content - full width since sidebar is handled by ProLayout */}
         <div style={{ flex: 1, padding: 16 }}>
-          <PageContainer
-            extra={[
-              <Button key="practice">练习</Button>,
-              <Button key="quiz" type="primary">测验</Button>,
-            ]}
-            subTitle="数学问题库"
-            footer={[
-              <Button key="reset">重置</Button>,
-              <Button key="submit" type="primary">
-                提交答案
-              </Button>,
-            ]}
-          >
-            <ProCard loading={loading} title={`${getCurrentCategory()} Problems`}>
-              <Row gutter={[16, 16]}>
-                {problems.map((problem) => (
-                  <Col
-                    key={problem.id}
-                    xs={24}
-                    sm={12}
-                    md={8}
-                    lg={8}
+          <PageContainer subTitle={`${getCurrentCategory()} Problems`}>
+            <ProCard loading={loading}>
+              <ProTable
+                rowKey="id"
+                dataSource={problems}
+                columns={[
+                  {
+                    title: '编号',
+                    dataIndex: 'problem_index',
+                    width: 80,
+                  },
+                  {
+                    title: '题目',
+                    dataIndex: 'question',
+                    render: (_, record) => (
+                      <div 
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => {
+                          setSelectedProblem(record);
+                          setDrawerVisible(true);
+                        }}
+                        dangerouslySetInnerHTML={{ __html: renderedProblems[record.id] || record.question }} 
+                      />
+                    ),
+                  },
+                  {
+                    title: '难度',
+                    dataIndex: 'difficulty',
+                    width: 120,
+                    sorter: (a, b) => a.difficulty - b.difficulty,
+                    render: (difficulty) => {
+                      // Predefined colors for every 0.25 step from 1 to 5
+                      const colors = [
+                        '#52c41a', // 1.00
+                        '#5acc33', // 1.25
+                        '#63d52d', // 1.50
+                        '#6bdd26', // 1.75
+                        '#73d13d', // 2.00
+                        '#7fd645', // 2.25
+                        '#8bdb4d', // 2.50
+                        '#97e055', // 2.75
+                        '#95de64', // 3.00
+                        '#a5e46c', // 3.25
+                        '#b5ea74', // 3.50
+                        '#c5f07c', // 3.75
+                        '#ffa940', // 4.00
+                        '#ff9a35', // 4.25
+                        '#ff8b2a', // 4.50
+                        '#ff7c1f', // 4.75
+                        '#ff4d4f'  // 5.00
+                      ];
+                      
+                      // Calculate index (0-16) based on difficulty (1-5)
+                      const index = Math.min(
+                        Math.max(0, Math.floor((difficulty - 1) * 4)),
+                        16
+                      );
+                      
+                      return (
+                        <Tag color={colors[index]}>
+                          {difficulty.toFixed(2)}
+                        </Tag>
+                      );
+                    },
+                  },
+                  {
+                    title: '操作',
+                    width: 120,
+                    render: () => (
+                      <ProFormGroup>
+                        <ProFormSwitch
+                          name="Solved"
+                          noStyle
+                          checkedChildren={'已解'}
+                          unCheckedChildren={'未解'}
+                        />
+                      </ProFormGroup>
+                    ),
+                  },
+                ]}
+                toolBarRender={() => [
+                  <Dropdown
+                    key="menu"
+                    menu={{
+                      items: [
+                        {
+                          label: '已经解决',
+                          key: 'solved',
+                        },
+                        {
+                          label: '尚未解决',
+                          key: 'unsolved',
+                        },
+                      ],
+                    }}
                   >
-                    <ProCard
-                      layout="center"
-                      title={`Difficulty: ${problem.difficulty}`}
-                      hoverable
-                      bordered
-                      headerBordered
-                      extra={
-                        <>
-                          <ProFormGroup>
-                            <ProFormSwitch
-                              name="Solved"
-                              noStyle
-                              checkedChildren={'已解'}
-                              unCheckedChildren={'未解'}
-                            />
-                          </ProFormGroup>
-                        </>
-                      }
-                      style={{
-                        width: '100%',
-                        backgroundColor: 'rgba(0, 0, 0, 0.01)',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <div dangerouslySetInnerHTML={{ __html: renderedProblems[problem.id] || problem.question }} />
-                { false &&
-                      <div style={{ marginTop: 16 }}>
-                        {Object.entries(problem.options).map(([key, value]) => {
-                          const renderedValue = problem.options?.[key] || value;
-                          return (
-                            <div key={key} style={{ marginBottom: 8 }}>
-                              <input
-                                type="radio"
-                                id={`option-${key}`}
-                                name="problem-options"
-                                value={key}
-                                checked={false}//{selectedOption === key}
-                                onChange={handleOptionChange}
-                              />
-                              <label htmlFor={`option-${key}`} style={{ marginLeft: 8 }}>
-                                <span dangerouslySetInnerHTML={{ __html: renderedValue }} />
-                              </label>
-                            </div>
-                          );
-                        })}
-                      </div>
-                }
-                    </ProCard>
-                  </Col>
-                ))}
-              </Row>
+                    <Button>
+                      <EllipsisOutlined />
+                    </Button>
+                  </Dropdown>,
+                ]}
+                search={false}
+                options={false}
+                pagination={{
+                  pageSize: 10,
+                }}
+                cardProps={{
+                  bodyStyle: {
+                    padding: 0,
+                  },
+                }}
+              />
             </ProCard>
           </PageContainer>
         </div>
       </div>
+
+      { drawerVisible &&
+      <Drawer
+        width={600}
+        visible={drawerVisible}
+        onClose={() => setDrawerVisible(false)}
+        destroyOnClose
+      >
+        {selectedProblem && (
+          <ProblemDetailDrawer 
+            problem={selectedProblem} 
+            onClose={() => setDrawerVisible(false)}
+          />
+        )}
+      </Drawer>
+      }
     </>
   );
 };
