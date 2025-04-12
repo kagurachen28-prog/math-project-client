@@ -22,7 +22,6 @@ import SignUpPage from './SignUpPage';
 import ForbiddenPage from './components/ErrorPages/403';
 import NotFoundPage from './components/ErrorPages/404';
 import ServerErrorPage from './components/ErrorPages/500';
-import { SearchFormulas } from './components/FormulaUtils';
 import PersonalSettingsPage from './components/PersonalSettingsPage';
 
 const getFormulaRoutes = () => ({
@@ -194,7 +193,6 @@ const MainApp = ({ username, onLogout }) => {
                 ),
               }}
               actionsRender={() => [
-                <SearchFormulas key="search" />,
                 <QuestionCircleOutlined key="help" />,
               ]}
               menuItemRender={(item, dom) => {

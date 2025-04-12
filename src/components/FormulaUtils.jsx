@@ -33,38 +33,6 @@ export const FormulaItem = (props) => {
   );
 };
 
-export const SearchFormulas = () => {
-  const { token } = useToken();
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        marginRight: 24,
-      }}
-    >
-      <Input
-        style={{
-          borderRadius: 4,
-          marginRight: 12,
-          backgroundColor: token.colorBgTextHover,
-        }}
-        prefix={
-          <SearchOutlined style={{ color: token.colorTextLightSolid }} />
-        }
-        placeholder="搜索数学公式"
-        variant="borderless"
-      />
-      <PlusOutlined
-        style={{
-          color: token.colorPrimary,
-          fontSize: 24,
-        }}
-      />
-    </div>
-  );
-};
-
 export const renderFormula = async (formulaText) => {
   // Skip processing if content doesn't contain LaTeX
   if (!formulaText.includes('$') && !formulaText.includes('\\[') && !formulaText.includes('\\(')) {
