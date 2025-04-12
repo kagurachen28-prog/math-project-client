@@ -1,14 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ProFormText,
   ProFormCaptcha,
   ProFormCheckbox,
   ProForm,
 } from '@ant-design/pro-components';
-import { message } from 'antd';
+import { message, Progress } from 'antd';
 import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons';
 
+const calculatePasswordStrength = (password) => {
+  let strength = 0;
+  
+  if (password.length >= 8) strength += 25;
+  if (/[A-Z]/.test(password)) strength += 25;
+  if (/[0-9]/.test(password)) strength += 25;
+  if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+  
+  return strength;
+};
+
 const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
+  const [passwordStrength, setPasswordStrength] = useState(0);
   return (
     <ProForm
       formRef={formRef}
@@ -40,6 +52,7 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         fieldProps={{
           size: 'large',
           prefix: <LockOutlined />,
+          onChange: (e) => setPasswordStrength(calculatePasswordStrength(e.target.value)),
         }}
         placeholder="请输入密码"
         rules={[
@@ -49,6 +62,25 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
           },
         ]}
       />
+      <Progress
+        percent={passwordStrength}
+        status={
+          passwordStrength >= 75 ? 'success' :
+          passwordStrength >= 50 ? 'normal' :
+          passwordStrength >= 25 ? 'exception' : 'exception'
+        }
+        showInfo={false}
+        strokeColor={
+          passwordStrength >= 75 ? '#52c41a' :
+          passwordStrength >= 50 ? '#1890ff' :
+          passwordStrength >= 25 ? '#faad14' : '#ff4d4f'
+        }
+      />
+      <div style={{ textAlign: 'center', marginBottom: 16 }}>
+        {passwordStrength >= 75 ? '强' :
+         passwordStrength >= 50 ? '中' :
+         passwordStrength > 0 ? '弱' : ''}
+      </div>
       <ProFormText.Password
         name="confirmPassword"
         fieldProps={{
