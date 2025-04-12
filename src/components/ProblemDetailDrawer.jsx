@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Radio, Space, Tag, Image, message } from 'antd';
-import { getImage } from '../api/mathService';
-import { renderFormula } from './FormulaUtils';
+import { renderProblemContent } from './ProblemRenderer';
 
 const ProblemDetailDrawer = ({ problem, onClose }) => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [renderedContent, setRenderedContent] = useState({
     question: '',
     options: {},
+    optionPages: {},
     images: []
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -19,31 +19,8 @@ const ProblemDetailDrawer = ({ problem, onClose }) => {
       setLoading(true);
       const cleanupUrls = [];
       
-      // Render question
-      const question = await renderFormula(problem.question);
-      
-      // Render options
-      const options = {};
-      if (problem.options) {
-        for (const [key, value] of Object.entries(problem.options)) {
-          options[key] = await renderFormula(`${key.toUpperCase()}: ${value}`);
-        }
-      }
-      
-      // Load images
-      const images = [];
-      for (const key of ['image_1', 'image_2', 'image_3']) {
-        if (problem[key]) {
-          try {
-            const url = await getImage(problem[key]);
-            cleanupUrls.push(url);
-            images.push({ key, url });
-          } catch (error) {
-            message.error(`Failed to load image ${key}`);
-          }
-        }
-      }
-      
+      const { question, options, images } = await renderProblemContent(problem);
+      images.forEach(img => cleanupUrls.push(img.url));
       setRenderedContent({ question, options, images });
       setLoading(false);
       

@@ -104,7 +104,7 @@ export const getPaginatedProblemsByCategory = async (category, from = 0, to = 10
 };
 
 export const getImage = async (name) => {
-  const response = await apiClient.get(`/api/images/${name}`, {
+  const response = await apiClient.get(`/images/${name}`, {
     responseType: 'blob'
   });
   return URL.createObjectURL(response.data);

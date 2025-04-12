@@ -13,7 +13,7 @@ import {
   message
 } from 'antd';
 import { getRandomExamQuestions } from './api/mathService';
-import { renderFormula } from './components/FormulaUtils';
+import { renderProblemContent } from './components/ProblemRenderer';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -47,15 +47,11 @@ const OnlineExamSystem = () => {
         const examQuestions = await getRandomExamQuestions(25);
         // Only render formulas when content contains math expressions
         const renderedQuestions = await Promise.all(examQuestions.map(async q => {
+          const { question, options } = await renderProblemContent(q);
           return {
             ...q,
-            question: await renderFormula(q.question),
-            options: Array.isArray(q.options) 
-              ? await Promise.all(q.options.map(async opt => ({
-                  ...opt,
-                  label: await renderFormula(opt?.label || opt) 
-                })))
-              : q.options
+            question,
+            options
           };
         }));
 
@@ -227,11 +223,54 @@ const OnlineExamSystem = () => {
     setCurrentIndex(newIndex);
   };
 
+  const handleSubmit = async () => {
+    try {
+      console.log('Submit button clicked - before Modal.destroyAll');
+      Modal.destroyAll(); // Clean up any existing modals
+      
+      console.log('Creating new confirm modal');
+      const modal = Modal.confirm({
+        title: '确认提交',
+        content: '确定要提交试卷吗？提交后将无法修改答案',
+        okText: '确定提交',
+        cancelText: '取消',
+        className: 'submit-confirm-modal',
+        zIndex: 2000,
+        maskClosable: false,
+        onOk: () => {
+          console.log('User confirmed submission');
+          const score = answers.filter(a => a !== null).length * 5;
+          window.location.href = `/examresult?score=${score}`;
+          return Promise.resolve();
+        },
+      });
+      
+      console.log('Modal instance:', modal);
+      console.log('Checking modal visibility:', document.querySelector('.ant-modal'));
+      
+      // Force update if needed
+      setTimeout(() => {
+        if (!document.querySelector('.ant-modal')) {
+          console.log('Modal not found in DOM, trying fallback');
+          const score = answers.filter(a => a !== null).length * 5;
+          window.location.href = `/examresult?score=${score}`;
+        }
+      }, 100);
+    } catch (error) {
+      console.error('Error showing confirmation modal:', error);
+      const score = answers.filter(a => a !== null).length * 5;
+      window.location.href = `/examresult?score=${score}`;
+    }
+  };
+
   const handleAutoSubmit = () => {
     Modal.info({
       title: '考试时间已到',
       content: '系统已自动提交试卷',
-      onOk: () => window.location.reload(),
+      onOk: () => {
+        const score = answers.filter(a => a !== null).length * 5;
+        window.location.href = `/examresult?score=${score}`;
+      },
     });
   };
 
@@ -242,7 +281,8 @@ const OnlineExamSystem = () => {
           key={index}
           type={currentIndex === index ? 'primary' : answer ? 'default' : 'dashed'}
           shape="circle"
-          onClick={() => setCurrentIndex(index)}
+          onClick={() => answer !== null && setCurrentIndex(index)}
+          disabled={answer === null && currentIndex !== index}
         >
           {index + 1}
         </Button>
@@ -289,7 +329,17 @@ const OnlineExamSystem = () => {
             <FloatButton
               type="primary"
               icon={currentIndex < 24 ? <RightOutlined /> : <CheckOutlined />}
-              onClick={() => currentIndex < 24 ? handleNavigation('next') : handleAutoSubmit()}
+              onClick={() => {
+                if (currentIndex < 24) {
+                  if (answers[currentIndex] === null) {
+                    message.warning('请先选择答案再继续');
+                  } else {
+                    handleNavigation('next');
+                  }
+                } else {
+                  handleAutoSubmit();
+                }
+              }}
             />
           </FloatButton.Group>
         )}
@@ -307,20 +357,26 @@ const OnlineExamSystem = () => {
                 上一题
               </Button>,
               currentIndex < 24 ? (
-                <Button
-                  type="primary"
-                  icon={<RightOutlined />}
-                  onClick={() => handleNavigation('next')}
-                >
-                  下一题
-                </Button>
+              <Button
+                type="primary"
+                icon={<RightOutlined />}
+                onClick={() => handleNavigation('next')}
+                disabled={answers[currentIndex] === null}
+              >
+                下一题
+              </Button>
               ) : (
-                <Button
-                  type="primary"
-                  danger
-                  icon={<CheckOutlined />}
-                  onClick={handleAutoSubmit}
-                >
+              <Button
+                type="primary"
+                danger
+                icon={<CheckOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  console.log('Submit button clicked');
+                  handleSubmit();
+                }}
+                style={{ zIndex: 1000 }}
+              >
                   提交试卷
                 </Button>
               )
