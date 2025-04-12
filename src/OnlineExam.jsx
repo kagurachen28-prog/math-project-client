@@ -19,7 +19,9 @@ import {
   UnorderedListOutlined,
   LeftOutlined,
   RightOutlined,
-  CheckOutlined 
+  CheckOutlined,
+  FullscreenOutlined,
+  FullscreenExitOutlined 
 } from '@ant-design/icons';
 import './OnlineExam.css';
 
@@ -34,7 +36,31 @@ const OnlineExamSystem = () => {
   const [visibleMobileNav, setVisibleMobileNav] = useState(false);
   const [loading, setLoading] = useState(true);
   const [examStarted, setExamStarted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const screens = useBreakpoint();
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => setIsFullscreen(true))
+        .catch(err => message.error('无法进入全屏模式: ' + err.message));
+    } else {
+      document.exitFullscreen()
+        .then(() => setIsFullscreen(false))
+        .catch(err => message.error('无法退出全屏模式: ' + err.message));
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   const handleStartExam = () => {
     setExamStarted(true);
@@ -295,11 +321,17 @@ const OnlineExamSystem = () => {
       <Header className="exam-header">
         <div className="header-content">
           <h1 className="exam-title">数学能力认证考试</h1>
-          <div className="timer-panel">
-            <ClockCircleOutlined className="timer-icon" />
-            <span className="time-display">
-              {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
-            </span>
+            <div className="timer-panel">
+              <ClockCircleOutlined className="timer-icon" />
+              <span className="time-display">
+                {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
+              </span>
+            <Button 
+              type="text" 
+              icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+              onClick={toggleFullscreen}
+              className="fullscreen-btn"
+            />
           </div>
         </div>
       </Header>
