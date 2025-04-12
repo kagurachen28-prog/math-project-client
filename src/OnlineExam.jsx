@@ -384,31 +384,61 @@ const OnlineExamSystem = () => {
           >
             <div className="question-content">
             <h3 dangerouslySetInnerHTML={{ __html: questions[currentIndex]?.question || '题目加载中...' }} />
-            <Radio.Group
-              value={answers[currentIndex]}
-              onChange={handleAnswerChange}
-              options={(() => {
-                const options = questions[currentIndex]?.options;
-                // Handle array options
-                if (Array.isArray(options)) {
-                  return options.map(opt => ({
-                    value: opt?.value || opt,
-                    label: <span dangerouslySetInnerHTML={{ __html: opt?.label || opt }} />,
-                    className: 'option-button'
-                  }));
-                }
-                // Handle object options
-                else if (options && typeof options === 'object') {
-                  return Object.entries(options).map(([key, value]) => ({
-                    value: key,
-                    label: <span dangerouslySetInnerHTML={{ __html: value }} />,
-                    className: 'option-button'
-                  }));
-                }
-                // Fallback empty array
-                return [];
-              })()}
-            />
+            <div className="radio-options-container">
+              <Radio.Group
+                value={answers[currentIndex]}
+                onChange={handleAnswerChange}
+                optionType="radio"
+                buttonStyle="solid"
+              >
+                {(() => {
+                  const options = questions[currentIndex]?.options;
+                  // Handle array options
+                  if (Array.isArray(options)) {
+                    return options.map(opt => (
+                      <Radio.Button 
+                        key={opt?.value || opt} 
+                        value={opt?.value || opt}
+                        className="option-button"
+                        style={{      
+                          display: 'inline-flex',
+                          alignItems: 'center', 
+                          margin: '4px 0',
+                          width: '100%' 
+                        }}
+                      >
+                        <span 
+                          dangerouslySetInnerHTML={{ __html: opt?.label || opt }} 
+                          style={{
+                            // 强制继承父容器对齐方式
+                            verticalAlign: 'middle',
+                            // 解决行高导致的偏移
+                            lineHeight: '1.2',
+                            // 处理 HTML 内容可能存在的块级元素
+                            display: 'inline-block'
+                          }}
+                        />
+                      </Radio.Button>
+                    ));
+                  }
+                  // Handle object options
+                  else if (options && typeof options === 'object') {
+                    return Object.entries(options).map(([key, value]) => (
+                      <Radio.Button 
+                        key={key} 
+                        value={key}
+                        className="option-button"
+                        style={{display: 'block', margin: '8px 0'}}
+                      >
+                        <span dangerouslySetInnerHTML={{ __html: value }} />
+                      </Radio.Button>
+                    ));
+                  }
+                  // Fallback empty array
+                  return [];
+                })()}
+              </Radio.Group>
+            </div>
             </div>
           </Card>
         </Content>
