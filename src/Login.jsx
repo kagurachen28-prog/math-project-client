@@ -139,7 +139,7 @@ const Login = ({ onLogin }) => {
             <Button 
               type="text" 
               icon={<InfoCircleOutlined />}
-              onClick={() => navigate('/competition-info')}
+              onClick={() => navigate('/competitions')}
             >
               竞赛介绍
             </Button>

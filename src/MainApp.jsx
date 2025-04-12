@@ -23,6 +23,8 @@ import ForbiddenPage from './components/ErrorPages/403';
 import NotFoundPage from './components/ErrorPages/404';
 import ServerErrorPage from './components/ErrorPages/500';
 import PersonalSettingsPage from './components/PersonalSettingsPage';
+import CompetitionInfo from './components/CompetitionInfo';
+import CompetitionInfoIndex from './components/CompetitionInfoIndex';
 
 const getFormulaRoutes = () => ({
   path: '/formulas',
@@ -100,6 +102,12 @@ const getOnlineExamRoutes = () => ({
   icon: <QuestionCircleOutlined />,
 });
 
+const getCompetitionsRoutes = () => ({
+  path: '/competitions',
+  name: '竞赛介绍',
+  icon: <BookOutlined />,
+});
+
 const getRoutes = () => ({
   path: '/',
   routes: [
@@ -112,6 +120,7 @@ const getRoutes = () => ({
     getFormulaRoutes(),
     getProblemsRoutes(),
     getOnlineExamRoutes(),
+    getCompetitionsRoutes(),
   ],
 });
 
@@ -234,6 +243,8 @@ const MainApp = ({ username, onLogout }) => {
             <Route path="/404" element={<NotFoundPage />} />
             <Route path="/500" element={<ServerErrorPage />} />
             <Route path="/settings/profile" element={<PersonalSettingsPage />} />
+            <Route path="/competitions" element={<CompetitionInfoIndex />} />
+            <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
             <Route index element={<Navigate to="/welcome" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

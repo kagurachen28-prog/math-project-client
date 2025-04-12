@@ -1,6 +1,5 @@
 import React from 'react';
-import { CalculatorOutlined, SearchOutlined, PlusOutlined } from '@ant-design/icons';
-import { Input } from 'antd';
+import { CalculatorOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';

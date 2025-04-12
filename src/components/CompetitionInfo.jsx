@@ -4,8 +4,9 @@ import hljs from 'highlight.js';
 import sanitizeHtml from 'sanitize-html';
 import 'highlight.js/styles/github-dark.min.css';
 import 'github-markdown-css/github-markdown.css';
-import { Card, Collapse, Tabs, Button, Input, Typography } from 'antd';
-import { EditOutlined, SaveOutlined, CloseOutlined } from '@ant-design/icons';
+import { Card, Tabs, Typography, message } from 'antd';
+import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 // 配置 Markdown 解析器
 marked.setOptions({
@@ -33,9 +34,7 @@ const sanitizeOptions = {
 };
 
 const { Title } = Typography;
-const { Panel } = Collapse;
 const { TabPane } = Tabs;
-const { TextArea } = Input;
 
 const MarkdownRenderer = ({ content }) => {
   const [processedHtml, setProcessedHtml] = useState('');
@@ -88,9 +87,113 @@ const MarkdownRenderer = ({ content }) => {
   );
 };
 
-const CompetitionInfo = ({ initialData, onSave }) => {
-  const [data, setData] = useState(initialData);
+const CompetitionInfo = ({ publicMode = false }) => {
+  const { abbreviation } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('en');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // 如果从导航过来，location.state会包含competition数据
+        if (location.state?.competition) {
+          setData({
+            title: {
+              en: location.state.competition.title_en,
+              cn: location.state.competition.title_cn
+            },
+            description: location.state.competition.description || {
+              en: "# Content not available\n\nDetailed information will be available soon.",
+              cn: "# 内容不可用\n\n详细信息即将推出。"
+            }
+          });
+          setLoading(false);
+          return;
+        }
+
+        if (publicMode) {
+          // 在公开模式下，尝试从样例数据中找到匹配的竞赛
+          const sampleCompetitions = [
+            {
+              abbreviation: "AMC",
+              title: {
+                en: "American Mathematics Competitions",
+                cn: "美国数学竞赛"
+              },
+              description: {
+                en: "# American Mathematics Competitions (AMC)\n\nThe American Mathematics Competitions (AMC) are a series of contests in secondary school mathematics organized by the Mathematical Association of America (MAA).",
+                cn: "# 美国数学竞赛 (AMC)\n\n美国数学竞赛(AMC)是由美国数学协会(MAA)组织的中学数学系列竞赛。"
+              }
+            },
+            {
+              abbreviation: "IMO",
+              title: {
+                en: "International Mathematical Olympiad",
+                cn: "国际数学奥林匹克竞赛"
+              },
+              description: {
+                en: "# International Mathematical Olympiad (IMO)\n\nThe International Mathematical Olympiad (IMO) is the World Championship Mathematics Competition for High School students and is held annually in a different country.",
+                cn: "# 国际数学奥林匹克竞赛 (IMO)\n\n国际数学奥林匹克竞赛(IMO)是针对高中生的世界数学锦标赛，每年在不同的国家举行。"
+              }
+            },
+            {
+              abbreviation: "IMC",
+              title: {
+                en: "Intermediate Mathematical Challenge",
+                cn: "中级数学挑战赛"
+              },
+              description: {
+                en: "# Intermediate Mathematical Challenge (IMC)\n\nThe Intermediate Mathematical Challenge (IMC) is a follow-on round to the UKMT Junior Mathematical Challenge.",
+                cn: "# 中级数学挑战赛 (IMC)\n\n中级数学挑战赛(IMC)是UKMT初级数学挑战赛的后续轮次。"
+              }
+            }
+          ];
+          
+          const matchedCompetition = sampleCompetitions.find(comp => 
+            comp.abbreviation.toLowerCase() === abbreviation.toLowerCase()
+          );
+          
+          if (matchedCompetition) {
+            setData(matchedCompetition);
+          } else {
+            message.error('竞赛信息不存在');
+            navigate('/competitions');
+          }
+          setLoading(false);
+          return;
+        }
+
+        // 需要授权的API调用
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+          throw new Error('Not authenticated');
+        }
+
+        const response = await axios.get(`/api/competitions/${abbreviation}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        setData(response.data);
+      } catch (error) {
+        console.error('Failed to load competition data:', error);
+        message.error('无法加载竞赛信息');
+        navigate('/competitions');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [abbreviation, location.state, navigate, publicMode]);
+
+  if (loading || !data) {
+    return <div style={{ padding: 24 }}>加载竞赛信息中...</div>;
+  }
 
   return (
     <Card
