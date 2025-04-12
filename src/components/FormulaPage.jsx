@@ -51,20 +51,8 @@ const FormulaPage = () => {
       <div style={{ display: 'flex', height: '100%' }}>
       {/* Main Content - full width since sidebar is handled by ProLayout */}
       <div style={{ flex: 1, padding: 16 }}>
-        <PageContainer
-          extra={[
-            <Button key="practice">练习</Button>,
-            <Button key="quiz" type="primary">测验</Button>,
-          ]}
-          subTitle="数学公式与定理"
-          footer={[
-            <Button key="reset">重置</Button>,
-            <Button key="submit" type="primary">
-              提交答案
-            </Button>,
-          ]}
-        >
-          <ProCard loading={loading} title={`${getCurrentCategory()} Formulas`}>
+        <PageContainer subTitle={`${getCurrentCategory()} Formulas`}>
+          <ProCard loading={loading}>
             <Row gutter={[16, 16]}>
               {formulas.map((formula) => (
                 <Col
