@@ -1,10 +1,8 @@
 import {
-  AlipayCircleOutlined,
   LockOutlined,
   MobileOutlined,
-  TaobaoCircleOutlined,
   UserOutlined,
-  WeiboCircleOutlined,
+  WechatOutlined,
 } from '@ant-design/icons';
 import {
   LoginForm,
@@ -130,8 +128,7 @@ const Login = ({ onLogin }) => {
           actions={
             <Space>
               其他登录方式
-              <AlipayCircleOutlined style={iconStyles} />
-              <WeiboCircleOutlined style={iconStyles} />
+              <WechatOutlined style={iconStyles} />
             </Space>
           }
         >

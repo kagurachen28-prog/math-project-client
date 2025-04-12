@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import KnowledgeDetailDrawer from './KnowledgeDetailDrawer';
-import { getKnowledgeCategoryList, getFormulaList } from '../api/mathService';
+import { getFormulaList } from '../api/mathService';
 import { Button, Row, Col } from 'antd';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';
@@ -15,10 +15,10 @@ const FormulaPage = () => {
   const [selectedFormula, setSelectedFormula] = useState(null);
 
   // Extract category from path (e.g. /formulas/algebra -> algebra)
-  const getCurrentCategory = () => {
+  const getCurrentCategory = React.useCallback(() => {
     const pathParts = location.pathname.split('/');
     return pathParts[pathParts.length - 1];
-  };
+  }, [location.pathname]);
 
   useEffect(() => {
     const fetchFormulas = async () => {
@@ -44,7 +44,7 @@ const FormulaPage = () => {
     };
 
     fetchFormulas();
-  }, [location.pathname]);
+  }, [location.pathname, getCurrentCategory]);
 
   return (
     <>

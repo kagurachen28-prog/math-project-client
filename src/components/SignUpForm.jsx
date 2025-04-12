@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   ProFormText,
-  ProFormTextArea,
   ProFormCaptcha,
   ProFormCheckbox,
   ProForm,

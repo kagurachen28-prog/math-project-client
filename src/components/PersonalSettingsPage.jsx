@@ -1,6 +1,6 @@
 import React from 'react';
-import { Tabs, Typography, Button, Divider, Card, Switch, Progress, Table } from 'antd';
-import { InfoCircleOutlined, FilePdfOutlined } from '@ant-design/icons';
+import { Tabs, Typography, Button, Divider, Table } from 'antd';
+import { FilePdfOutlined } from '@ant-design/icons';
 import SubscriptionPlans from './SubscriptionPlans';
 import './PersonalSettingsPage.css';
 

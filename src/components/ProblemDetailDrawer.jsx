@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Radio, Space, Tag, Image, message } from 'antd';
+import { Card, Button, Radio, Space, Tag, Image } from 'antd';
 import { renderProblemContent } from './ProblemRenderer';
 
 const ProblemDetailDrawer = ({ problem, onClose }) => {

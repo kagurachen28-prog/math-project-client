@@ -1,8 +1,7 @@
 import { StatisticCard, ProCard } from '@ant-design/pro-components';
-import { Collapse, Divider } from 'antd';
-import React from 'react';
+import React, {useState} from 'react';
 import RcResizeObserver from 'rc-resize-observer';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as mathService from './api/mathService';
 
@@ -13,7 +12,7 @@ const imgStyle = {
 };
 
 const LandingPage = () => {
-  const [responsive, setResponsive] = useState(false);
+  const [setResponsive] = useState(false);
   const [knowledgePointsCount, setKnowledgePointsCount] = useState({});
   const [problemsCount, setProblemsCount] = useState({});
   const [loading, setLoading] = useState(false);
@@ -68,13 +67,14 @@ const LandingPage = () => {
   };
 
   return (
-    <RcResizeObserver
-      key="resize-observer"
-      onResize={(offset) => {
-        setResponsive(offset.width < 800);
-      }}
-    >
-      <ProCard.Group title="知识点统计" gutter={16} wrap>
+    <>
+      <RcResizeObserver
+        key="knowledge-observer"
+        onResize={(offset) => {
+          // Responsive layout handling removed as it wasn't being used
+        }}
+      >
+        <ProCard.Group title="知识点统计" gutter={16} wrap>
         {Object.keys(knowledgePointsCount).map(category => (
           <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
             <StatisticCard
@@ -93,9 +93,16 @@ const LandingPage = () => {
             />
           </ProCard>
         ))}
-      </ProCard.Group>
-
-      <ProCard.Group title="题目统计" gutter={16} wrap style={{ marginTop: 16 }}>
+        </ProCard.Group>
+      </RcResizeObserver>
+      
+      <RcResizeObserver
+        key="problems-observer"
+        onResize={(offset) => {
+          // Responsive layout handling removed as it wasn't being used
+        }}
+      >
+        <ProCard.Group title="题目统计" gutter={16} wrap style={{ marginTop: 16 }}>
         {Object.keys(problemsCount).map(category => (
           <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
             <StatisticCard
@@ -114,8 +121,9 @@ const LandingPage = () => {
             />
           </ProCard>
         ))}
-      </ProCard.Group>
-    </RcResizeObserver>
+        </ProCard.Group>
+      </RcResizeObserver>
+    </>
   );
 };
 
