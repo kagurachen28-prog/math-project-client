@@ -1,0 +1,38 @@
+.latex-container {
+  font-family: 'Courier New', monospace;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.latex-code {
+  display: inline-block;
+}
+
+.keyword {
+  color: #5F5FF0;
+  font-weight: bold;
+}
+
+.braces {
+  color: #333;
+}
+
+.dynamic-text {
+  color: #2a9d8f;
+  min-width: 270px;
+  display: inline-block;
+}
+
+.cursor {
+  color: #333;
+  animation: blink 1s infinite;
+}
+
+.cursor.typing {
+  animation: none;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}

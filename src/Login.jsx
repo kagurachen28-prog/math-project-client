@@ -3,6 +3,9 @@ import {
   MobileOutlined,
   UserOutlined,
   WechatOutlined,
+  GlobalOutlined,
+  BulbOutlined,
+  InfoCircleOutlined
 } from '@ant-design/icons';
 import {
   LoginForm,
@@ -13,12 +16,18 @@ import {
   setAlpha,
 } from '@ant-design/pro-components';
 import { useNavigate } from 'react-router-dom';
-import { Space, Tabs, message, theme, Button } from 'antd';
+import { Space, Tabs, message, theme, Button, Layout, Menu, Dropdown, Typography, Switch } from 'antd';
 import { useState } from 'react';
 import axios from 'axios';
+import MathCCGenerator from './components/MathCCGenerator';
+
+const { Header } = Layout;
+const { Text } = Typography;
 
 const Login = ({ onLogin }) => {
-  const { token } = theme.useToken();
+  const { token, theme: currentTheme } = theme.useToken();
+  const [darkMode, setDarkMode] = useState(false);
+  const [language, setLanguage] = useState('zh');
   const [loginType, setLoginType] = useState('account');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -84,9 +93,77 @@ const Login = ({ onLogin }) => {
     cursor: 'pointer',
   };
 
+  const toggleDarkMode = (checked) => {
+    setDarkMode(checked);
+    // TODO: Implement actual theme switching
+  };
+
+  const changeLanguage = (lang) => {
+    setLanguage(lang);
+    // TODO: Implement actual language switching
+  };
+
+  const languageMenu = (
+    <Menu
+      selectedKeys={[language]}
+      onClick={({ key }) => changeLanguage(key)}
+      items={[
+        { key: 'zh', label: '中文' },
+        { key: 'en', label: 'English' }
+      ]}
+    />
+  );
+
   return (
     <ProConfigProvider hashed={false}>
-      <div style={{ backgroundColor: token.colorBgContainer }}>
+      <Layout style={{ minHeight: '100vh' }}>
+        <Header style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          backgroundColor: token.colorBgContainer,
+          padding: '0 24px',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <Text strong style={{ 
+              fontSize: 20,
+              color: token.colorPrimary,
+              marginRight: 40
+            }}>
+              Math++
+            </Text>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <Button 
+              type="text" 
+              icon={<InfoCircleOutlined />}
+              onClick={() => navigate('/competition-info')}
+            >
+              竞赛介绍
+            </Button>
+
+            <Dropdown overlay={languageMenu} placement="bottomRight">
+              <Button type="text" icon={<GlobalOutlined />}>
+                {language === 'zh' ? '中文' : 'English'}
+              </Button>
+            </Dropdown>
+
+            <Switch
+              checkedChildren={<BulbOutlined />}
+              unCheckedChildren={<BulbOutlined />}
+              checked={darkMode}
+              onChange={toggleDarkMode}
+            />
+          </div>
+        </Header>
+
+        <div style={{ 
+          backgroundColor: token.colorBgContainer,
+          padding: '24px 0',
+          flex: 1
+        }}>
         <LoginForm
           logo="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
           title="Math++"
@@ -132,6 +209,8 @@ const Login = ({ onLogin }) => {
             </Space>
           }
         >
+          <MathCCGenerator />
+          <p></p>
           <Tabs
             centered
             activeKey={loginType}
@@ -227,7 +306,8 @@ const Login = ({ onLogin }) => {
             <a style={{ float: 'right' }}>忘记密码</a>
           </div>
         </LoginForm>
-      </div>
+        </div>
+      </Layout>
     </ProConfigProvider>
   );
 };
