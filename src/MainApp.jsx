@@ -123,7 +123,7 @@ const MainApp = ({ username, onLogout }) => {
   const [settings, setSetting] = useState({
     fixSiderbar: true,
     layout: 'mix',
-    splitMenus: true,
+    splitMenus: false,
   });
   useEffect(() => {
     const handlePopState = () => {
@@ -197,16 +197,26 @@ const MainApp = ({ username, onLogout }) => {
                 <SearchFormulas key="search" />,
                 <QuestionCircleOutlined key="help" />,
               ]}
-              menuItemRender={(item, dom) => (
-                <div onClick={() => {
-                  if (item.path) {
-                    navigate(item.path);
-                    setPathname(item.path);
-                  }
-                }}>
-                  {dom}
-                </div>
-              )}
+              menuItemRender={(item, dom) => {
+                const isActive = pathname.startsWith(item.path) || 
+                  (item.routes && item.routes.some(route => pathname.startsWith(route.path)));
+                return (
+                  <div 
+                    onClick={() => {
+                      if (item.path) {
+                        navigate(item.path);
+                        setPathname(item.path);
+                      }
+                    }}
+                    style={{
+                      color: isActive ? '#1890ff' : undefined,
+                      fontWeight: isActive ? 'bold' : undefined
+                    }}
+                  >
+                    {dom}
+                  </div>
+                );
+              }}
               onMenuHeaderClick={() => {
                 const path = '/welcome';
                 navigate(path);
