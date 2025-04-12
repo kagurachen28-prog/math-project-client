@@ -477,7 +477,7 @@ const OnlineExamSystem = () => {
 
         <Modal
           title="题目导航"
-          visible={visibleMobileNav}
+          open={visibleMobileNav}
           onCancel={() => setVisibleMobileNav(false)}
           footer={null}
           className="mobile-nav-modal"
