@@ -117,3 +117,21 @@ export const getRandomExamQuestions = async (count) => {
   });
   return response.data;
 };
+
+// Competition APIs
+export const getCompetitionCount = async () => {
+  const response = await apiClient.get(`/competitions/count`);
+  return response.data.count;
+};
+
+export const getCompetitionList = async () => {
+  const response = await apiClient.get(`/competitions/list`);
+  return response.data;
+};
+
+export const getCompetitionDetail = async (abbr) => {
+  const response = await apiClient.get(`/competitions/detail`, {
+    params: { abbr }
+  });
+  return response.data;
+};

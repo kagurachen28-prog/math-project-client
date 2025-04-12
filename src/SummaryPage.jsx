@@ -3,6 +3,7 @@ import React, {useState} from 'react';
 import RcResizeObserver from 'rc-resize-observer';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTechGradient, useNatureGradient, useWarmGradient } from './components/MyTheme';
 import * as mathService from './api/mathService';
 
 const imgStyle = {
@@ -12,11 +13,13 @@ const imgStyle = {
 };
 
 const LandingPage = () => {
-  const [setResponsive] = useState(false);
   const [knowledgePointsCount, setKnowledgePointsCount] = useState({});
   const [problemsCount, setProblemsCount] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const warmGradient = useWarmGradient();
+  const techGradient = useTechGradient();
+  const natureGradient = useNatureGradient();
   const imageUrls = [
     "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*dr_0RKvVzVwAAAAAAAAAAABkARQnAQ",
     "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*pUkAQpefcx8AAAAAAAAAAABkARQnAQ",
@@ -74,10 +77,11 @@ const LandingPage = () => {
           // Responsive layout handling removed as it wasn't being used
         }}
       >
-        <ProCard.Group title="知识点统计" gutter={16} wrap>
+        <ProCard.Group title="知识点统计" gutter={16} wrap style={{ marginBottom: 16 }}>
         {Object.keys(knowledgePointsCount).map(category => (
-          <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
+          <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}} loading={loading}>
             <StatisticCard
+              style={{background: warmGradient}}
               statistic={{
                 title: `${category} 知识点`,
                 value: knowledgePointsCount[category] || 0,
@@ -106,6 +110,7 @@ const LandingPage = () => {
         {Object.keys(problemsCount).map(category => (
           <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
             <StatisticCard
+            style={{background: techGradient}} 
               statistic={{
                 title: `${category} 题目`,
                 value: problemsCount[category] || 0,

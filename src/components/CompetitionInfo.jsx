@@ -4,11 +4,12 @@ import hljs from 'highlight.js';
 import sanitizeHtml from 'sanitize-html';
 import 'highlight.js/styles/github-dark.min.css';
 import 'github-markdown-css/github-markdown.css';
-import { Card, Tabs, Typography, message } from 'antd';
+import { Card, Tabs, Typography, message, Spin } from 'antd';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { getCompetitionDetail } from '../api/mathService';
+import { useTechGradient } from '../components/MyTheme';
 
-// 配置 Markdown 解析器
+// Markdown parser config
 marked.setOptions({
   highlight: function(code, lang) {
     const language = hljs.getLanguage(lang) ? lang : 'plaintext';
@@ -20,7 +21,7 @@ marked.setOptions({
   smartypants: true
 });
 
-// HTML 消毒配置
+// HTML sanitize config
 const sanitizeOptions = {
   allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'span']),
   allowedAttributes: {
@@ -40,30 +41,24 @@ const MarkdownRenderer = ({ content }) => {
   const [processedHtml, setProcessedHtml] = useState('');
   
   useEffect(() => {
-    // 处理内容中的三重反引号包裹的情况
-    let processedContent = content;
+    let processedContent = content || '';
     
-    // 如果内容以```markdown开始并以```结束，则提取中间的内容
     if (processedContent.trim().startsWith('```markdown') && processedContent.trim().endsWith('```')) {
       processedContent = processedContent.trim()
-        .replace(/^```markdown\n/, '') // 移除开头的```markdown
-        .replace(/```$/, '');         // 移除结尾的```
+        .replace(/^```markdown\n/, '')
+        .replace(/```$/, '');
     } else if (processedContent.trim().startsWith('```') && processedContent.trim().endsWith('```')) {
-      // 处理普通的代码块，如果没有指定语言
       processedContent = processedContent.trim()
         .replace(/^```\n/, '')
         .replace(/```$/, '');
     }
     
-    // 转换 Markdown 并消毒
     const dirtyHtml = marked(processedContent);
     const cleanHtml = sanitizeHtml(dirtyHtml, sanitizeOptions);
     
-    // 创建临时容器处理代码块
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = cleanHtml;
     
-    // 添加代码块高亮
     tempDiv.querySelectorAll('pre code').forEach((block) => {
       hljs.highlightElement(block);
     });
@@ -87,118 +82,50 @@ const MarkdownRenderer = ({ content }) => {
   );
 };
 
-const CompetitionInfo = ({ publicMode = false }) => {
+const CompetitionInfo = () => {
   const { abbreviation } = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('en');
+  const gradient = useTechGradient();
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // 如果从导航过来，location.state会包含competition数据
-        if (location.state?.competition) {
-          setData({
-            title: {
-              en: location.state.competition.title_en,
-              cn: location.state.competition.title_cn
-            },
-            description: location.state.competition.description || {
-              en: "# Content not available\n\nDetailed information will be available soon.",
-              cn: "# 内容不可用\n\n详细信息即将推出。"
-            }
-          });
-          setLoading(false);
-          return;
-        }
-
-        if (publicMode) {
-          // 在公开模式下，尝试从样例数据中找到匹配的竞赛
-          const sampleCompetitions = [
-            {
-              abbreviation: "AMC",
-              title: {
-                en: "American Mathematics Competitions",
-                cn: "美国数学竞赛"
-              },
-              description: {
-                en: "# American Mathematics Competitions (AMC)\n\nThe American Mathematics Competitions (AMC) are a series of contests in secondary school mathematics organized by the Mathematical Association of America (MAA).",
-                cn: "# 美国数学竞赛 (AMC)\n\n美国数学竞赛(AMC)是由美国数学协会(MAA)组织的中学数学系列竞赛。"
-              }
-            },
-            {
-              abbreviation: "IMO",
-              title: {
-                en: "International Mathematical Olympiad",
-                cn: "国际数学奥林匹克竞赛"
-              },
-              description: {
-                en: "# International Mathematical Olympiad (IMO)\n\nThe International Mathematical Olympiad (IMO) is the World Championship Mathematics Competition for High School students and is held annually in a different country.",
-                cn: "# 国际数学奥林匹克竞赛 (IMO)\n\n国际数学奥林匹克竞赛(IMO)是针对高中生的世界数学锦标赛，每年在不同的国家举行。"
-              }
-            },
-            {
-              abbreviation: "IMC",
-              title: {
-                en: "Intermediate Mathematical Challenge",
-                cn: "中级数学挑战赛"
-              },
-              description: {
-                en: "# Intermediate Mathematical Challenge (IMC)\n\nThe Intermediate Mathematical Challenge (IMC) is a follow-on round to the UKMT Junior Mathematical Challenge.",
-                cn: "# 中级数学挑战赛 (IMC)\n\n中级数学挑战赛(IMC)是UKMT初级数学挑战赛的后续轮次。"
-              }
-            }
-          ];
-          
-          const matchedCompetition = sampleCompetitions.find(comp => 
-            comp.abbreviation.toLowerCase() === abbreviation.toLowerCase()
-          );
-          
-          if (matchedCompetition) {
-            setData(matchedCompetition);
-          } else {
-            message.error('竞赛信息不存在');
-            navigate('/competitions');
-          }
-          setLoading(false);
-          return;
-        }
-
-        // 需要授权的API调用
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-          throw new Error('Not authenticated');
-        }
-
-        const response = await axios.get(`/api/competitions/${abbreviation}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        
-        setData(response.data);
+        setLoading(true);
+        const competitionData = await getCompetitionDetail(abbreviation);
+        setData(competitionData);
       } catch (error) {
-        console.error('Failed to load competition data:', error);
-        message.error('无法加载竞赛信息');
-        navigate('/competitions');
+        console.error('Failed to fetch competition details:', error);
+        if (error.response?.status === 401) {
+          navigate('/login');
+        }
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [abbreviation, location.state, navigate, publicMode]);
+  }, [abbreviation, navigate]);
 
-  if (loading || !data) {
-    return <div style={{ padding: 24 }}>加载竞赛信息中...</div>;
+  if (loading) {
+    return <Spin size="large" style={{ display: 'flex', justifyContent: 'center', marginTop: 48 }} />;
+  }
+
+  if (!data) {
+    return <div style={{ padding: 24, textAlign: 'center' }}>Failed to load competition data</div>;
   }
 
   return (
     <Card
+      style={{
+        borderRadius: 0,
+        border: 0,
+        background: gradient
+      }}
       title={
-        <Title level={3} style={{ margin: 0 }}>{data.title[activeTab]}</Title>
+        <Title level={3} style={{ margin: 0 }}>{abbreviation}</Title>
       }
       headStyle={{ borderBottom: 'none' }}
       bodyStyle={{ paddingTop: 0 }}
@@ -210,16 +137,12 @@ const CompetitionInfo = ({ publicMode = false }) => {
       >
         <TabPane tab="English" key="en">
           <div style={{ marginTop: 16 }}>
-            {
-              <MarkdownRenderer content={data.description.en} />
-            }
+            <MarkdownRenderer content={data.description_en || ''} />
           </div>
         </TabPane>
         <TabPane tab="中文" key="cn">
           <div style={{ marginTop: 16 }}>
-            {
-              <MarkdownRenderer content={data.description.cn} />
-            }
+            <MarkdownRenderer content={data.description_cn || ''} />
           </div>
         </TabPane>
       </Tabs>
