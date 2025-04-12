@@ -8,6 +8,7 @@ import remarkMath from 'remark-math';
 import remarkRehype from 'remark-rehype';
 import rehypeKatex from 'rehype-katex';
 import rehypeStringify from 'rehype-stringify';
+import { visit } from 'unist-util-visit';
 
 const { useToken } = theme;
 
@@ -69,7 +70,19 @@ export const renderFormula = async (formulaText) => {
   if (!formulaText.includes('$') && !formulaText.includes('\\[') && !formulaText.includes('\\(')) {
     return formulaText;
   }
-  
+
+  const replaceRootParagraphWithSpan = () => {
+    return (tree) => {
+      visit(tree, 'root', (rootNode) => {
+        if (rootNode.children?.[0]?.type === 'element' && rootNode.children[0].tagName === 'p') {
+          const pNode = rootNode.children[0];
+          pNode.tagName = 'span'; // 修改标签名
+          pNode.properties = { ...pNode.properties, style: 'display: inline-block;' }; // 可选：添加内联样式
+        }
+      });
+    };
+  };
+
   try {
     // Handle both $$...$$ and \[...\] delimiters
     const processedText = formulaText
@@ -88,6 +101,7 @@ export const renderFormula = async (formulaText) => {
           "\\binom": "\\genfrac{(}{)}{0pt}{}{#1}{#2}"
         }
       })
+      .use(replaceRootParagraphWithSpan) // 应用自定义插件
       .use(rehypeStringify)
       .process(processedText);
     return result.toString();
