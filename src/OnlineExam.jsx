@@ -9,7 +9,11 @@ import {
   Card, 
   FloatButton,
   Grid,
-  message
+  message,
+  Typography,
+  Space,
+  Flex,
+  theme
 } from 'antd';
 import { getRandomExamQuestions } from './api/mathService';
 import { renderProblemContent } from './components/ProblemRenderer';
@@ -22,10 +26,11 @@ import {
   FullscreenOutlined,
   FullscreenExitOutlined 
 } from '@ant-design/icons';
-import './OnlineExam.css';
 
 const { useBreakpoint } = Grid;
 const { Header, Content, Sider } = Layout;
+const { Title, Paragraph, Text } = Typography;
+const { useToken } = theme;
 
 const OnlineExamSystem = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -37,6 +42,7 @@ const OnlineExamSystem = () => {
   const [examStarted, setExamStarted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const screens = useBreakpoint();
+  const { token } = useToken();
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -162,17 +168,17 @@ const OnlineExamSystem = () => {
 
   if (loading) {
     return (
-      <Layout className="exam-container">
-        <Header className="exam-header">
-          <div className="header-content">
-            <h1 className="exam-title">数学能力认证考试</h1>
-          </div>
+      <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+        <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
+          <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
+            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+          </Flex>
         </Header>
-        <Layout className="main-content">
-          <div style={{ textAlign: 'center', padding: '50px' }}>
+        <Layout>
+          <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
             <Progress type="circle" percent={0} status="active" />
-            <p>正在加载考试题目...</p>
-          </div>
+            <Paragraph style={{ marginTop: 16 }}>正在加载考试题目...</Paragraph>
+          </Flex>
         </Layout>
       </Layout>
     );
@@ -180,24 +186,17 @@ const OnlineExamSystem = () => {
 
   if (!examStarted) {
     return (
-      <Layout className="exam-container">
-        <Header className="exam-header">
-          <div className="header-content">
-            <h1 className="exam-title">数学能力认证考试</h1>
-          </div>
+      <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+        <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
+          <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
+            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+          </Flex>
         </Header>
-        <Layout className="main-content">
-          <div style={{ 
-            textAlign: 'center', 
-            padding: '50px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}>
-            <h2>考试说明</h2>
-            <p style={{ margin: '20px 0' }}>本次考试共25题，考试时间75分钟</p>
-            <p style={{ marginBottom: '30px' }}>请仔细阅读题目并选择正确答案</p>
+        <Layout>
+          <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
+            <Title level={2}>考试说明</Title>
+            <Paragraph style={{ margin: '20px 0' }}>本次考试共25题，考试时间75分钟</Paragraph>
+            <Paragraph style={{ marginBottom: 30 }}>请仔细阅读题目并选择正确答案</Paragraph>
             <Button 
               type="primary" 
               size="large"
@@ -205,7 +204,7 @@ const OnlineExamSystem = () => {
             >
               开始考试
             </Button>
-          </div>
+          </Flex>
         </Layout>
       </Layout>
     );
@@ -213,19 +212,19 @@ const OnlineExamSystem = () => {
 
   if (questions.length === 0) {
     return (
-      <Layout className="exam-container">
-        <Header className="exam-header">
-          <div className="header-content">
-            <h1 className="exam-title">数学能力认证考试</h1>
-          </div>
+      <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+        <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
+          <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
+            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+          </Flex>
         </Header>
-        <Layout className="main-content">
-          <div style={{ textAlign: 'center', padding: '50px' }}>
-            <p>无法加载考试题目，请稍后再试</p>
+        <Layout>
+          <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
+            <Paragraph>无法加载考试题目，请稍后再试</Paragraph>
             <Button type="primary" onClick={() => window.location.reload()}>
               重新加载
             </Button>
-          </div>
+          </Flex>
         </Layout>
       </Layout>
     );
@@ -259,7 +258,6 @@ const OnlineExamSystem = () => {
         content: '确定要提交试卷吗？提交后将无法修改答案',
         okText: '确定提交',
         cancelText: '取消',
-        className: 'submit-confirm-modal',
         zIndex: 2000,
         maskClosable: false,
         onOk: () => {
@@ -300,7 +298,7 @@ const OnlineExamSystem = () => {
   };
 
   const renderQuestionNav = () => (
-    <div className="question-grid">
+    <Space size={8} wrap style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, marginTop: 16 }}>
       {answers.map((answer, index) => (
         <Button
           key={index}
@@ -312,45 +310,44 @@ const OnlineExamSystem = () => {
           {index + 1}
         </Button>
       ))}
-    </div>
+    </Space>
   );
 
   return (
-    <Layout className="exam-container">
-      <Header className="exam-header">
-        <div className="header-content">
-          <h1 className="exam-title">数学能力认证考试</h1>
-            <div className="timer-panel">
-              <ClockCircleOutlined className="timer-icon" />
-              <span className="time-display">
-                {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
-              </span>
+    <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+      <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
+        <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+          <Flex align="center" gap={8}>
+            <ClockCircleOutlined />
+            <Text strong style={{ color: token.colorError, fontFamily: 'monospace' }}>
+              {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
+            </Text>
             <Button 
               type="text" 
               icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
               onClick={toggleFullscreen}
-              className="fullscreen-btn"
             />
-          </div>
-        </div>
+          </Flex>
+        </Flex>
       </Header>
 
-      <Layout className="main-content">
+      <Layout>
         {screens.md ? (
-          <Sider width={300} className="navigation-sidebar">
-            <div className="progress-section">
+          <Sider width={300} style={{ background: token.colorBgContainer, padding: 24, boxShadow: '2px 0 8px rgba(0,0,0,0.1)' }}>
+            <Flex vertical align="center" style={{ marginBottom: 24 }}>
               <Progress
                 type="circle"
                 percent={(answers.filter(Boolean).length / 25) * 100}
                 format={() => `${answers.filter(Boolean).length}/25`}
               />
-            </div>
+            </Flex>
             {renderQuestionNav()}
           </Sider>
         ) : (
           <FloatButton.Group
             shape="square"
-            className="mobile-float-buttons"
+            style={{ right: 24, bottom: 24 }}
             trigger="hover"
           >
             <FloatButton
@@ -375,10 +372,10 @@ const OnlineExamSystem = () => {
           </FloatButton.Group>
         )}
 
-        <Content className="question-section">
+        <Content style={{ padding: 24, maxWidth: 800, margin: '0 auto' }}>
           <Card
             title={`第 ${currentIndex + 1} 题（5 分）`}
-            className="question-card"
+            style={{ borderRadius: 8, boxShadow: token.boxShadowCard }}
             actions={[
               <Button
                 icon={<LeftOutlined />}
@@ -413,63 +410,75 @@ const OnlineExamSystem = () => {
               )
             ]}
           >
-            <div className="question-content">
-            <h3 dangerouslySetInnerHTML={{ __html: questions[currentIndex]?.question || '题目加载中...' }} />
-            <div className="radio-options-container">
-              <Radio.Group
-                value={answers[currentIndex]}
-                onChange={handleAnswerChange}
-                optionType="radio"
-                buttonStyle="solid"
-              >
-                {(() => {
-                  const options = questions[currentIndex]?.options;
-                  // Handle array options
-                  if (Array.isArray(options)) {
-                    return options.map(opt => (
-                      <Radio.Button 
-                        key={opt?.value || opt} 
-                        value={opt?.value || opt}
-                        className="option-button"
-                        style={{      
-                          display: 'inline-flex',
-                          alignItems: 'center', 
-                          margin: '4px 0',
-                          width: '100%' 
-                        }}
-                      >
-                        <span 
-                          dangerouslySetInnerHTML={{ __html: opt?.label || opt }} 
+            <div>
+              <Typography.Title level={4} style={{ marginBottom: 24 }}>
+                {questions[currentIndex]?.question ? (
+                  <span dangerouslySetInnerHTML={{ __html: questions[currentIndex].question }} />
+                ) : (
+                  '题目加载中...'
+                )}
+              </Typography.Title>
+              <div>
+                <Radio.Group
+                  value={answers[currentIndex]}
+                  onChange={handleAnswerChange}
+                  optionType="radio"
+                  buttonStyle="solid"
+                >
+                  <Space direction="vertical" style={{ width: '100%' }}>
+                  {(() => {
+                    const options = questions[currentIndex]?.options;
+                    // Handle array options
+                    if (Array.isArray(options)) {
+                      return options.map(opt => (
+                        <Radio.Button 
+                          key={opt?.value || opt} 
+                          value={opt?.value || opt}
                           style={{
-                            // 强制继承父容器对齐方式
-                            verticalAlign: 'middle',
-                            // 解决行高导致的偏移
-                            lineHeight: '1.2',
-                            // 处理 HTML 内容可能存在的块级元素
-                            display: 'inline-block'
+                            display: 'block',
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '12px 16px',
+                            margin: '4px 0',
+                            transition: 'all 0.3s'
                           }}
-                        />
-                      </Radio.Button>
-                    ));
-                  }
-                  // Handle object options
-                  else if (options && typeof options === 'object') {
-                    return Object.entries(options).map(([key, value]) => (
-                      <Radio.Button 
-                        key={key} 
-                        value={key}
-                        className="option-button"
-                        style={{display: 'block', margin: '8px 0'}}
-                      >
-                        <span dangerouslySetInnerHTML={{ __html: value }} />
-                      </Radio.Button>
-                    ));
-                  }
-                  // Fallback empty array
-                  return [];
-                })()}
-              </Radio.Group>
-            </div>
+                        >
+                          <span 
+                            dangerouslySetInnerHTML={{ __html: opt?.label || opt }} 
+                            style={{
+                              verticalAlign: 'middle',
+                              lineHeight: '1.2',
+                              display: 'inline-block'
+                            }}
+                          />
+                        </Radio.Button>
+                      ));
+                    }
+                    // Handle object options
+                    else if (options && typeof options === 'object') {
+                      return Object.entries(options).map(([key, value]) => (
+                        <Radio.Button 
+                          key={key} 
+                          value={key}
+                          style={{
+                            display: 'block',
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '12px 16px',
+                            margin: '8px 0',
+                            transition: 'all 0.3s'
+                          }}
+                        >
+                          <span dangerouslySetInnerHTML={{ __html: value }} />
+                        </Radio.Button>
+                      ));
+                    }
+                    // Fallback empty array
+                    return [];
+                  })()}
+                  </Space>
+                </Radio.Group>
+              </div>
             </div>
           </Card>
         </Content>
@@ -479,7 +488,7 @@ const OnlineExamSystem = () => {
           open={visibleMobileNav}
           onCancel={() => setVisibleMobileNav(false)}
           footer={null}
-          className="mobile-nav-modal"
+          styles={{ body: { maxHeight: '60vh', overflowY: 'auto' } }}
         >
           {renderQuestionNav()}
         </Modal>
