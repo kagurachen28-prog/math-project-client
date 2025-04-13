@@ -135,3 +135,36 @@ export const getCompetitionDetail = async (abbr) => {
   });
   return response.data;
 };
+
+// Past Papers APIs
+export const getPaperYears = async () => {
+  const response = await apiClient.get(`/papers/years`);
+  return response.data;
+};
+
+export const getPapersList = async (year) => {
+  const response = await apiClient.get(`/papers/list`, {
+    params: { year }
+  });
+  return response.data;
+};
+
+export const getPaperDetail = async (paperId) => {
+  const response = await apiClient.get(`/papers/detail`, {
+    params: { paperId }
+  });
+  return response.data;
+};
+
+export const submitPaperAnswers = async (paperId, answers) => {
+  const response = await apiClient.post(`/papers/submit`, {
+    paperId, 
+    answers
+  });
+  return response.data;
+};
+
+export const getPaperHistory = async () => {
+  const response = await apiClient.get(`/papers/history`);
+  return response.data;
+};
