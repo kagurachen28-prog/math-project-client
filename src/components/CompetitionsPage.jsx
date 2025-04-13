@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Tabs, Typography, message, Spin } from 'antd';
-import { ProCard } from '@ant-design/pro-components';
 import { getCompetitionCount, getCompetitionList } from '../api/mathService';
 import CompetitionInfo from './CompetitionInfo';
 import './CompetitionsPage.css';
@@ -76,38 +75,40 @@ const Competitions = () => {
 
   return (
     <div className="competitions-container">
-      {Object.entries(groupedCompetitions).map(([country, comps]) => (
-        <ProCard
-          key={country}
-          title={<Title level={4} className="country-title">{country}</Title>}
-          ghost
-          collapsible
-          headerBordered
-          className="competition-group-card"
-        >
-          <div className="competition-content">
-            <Tabs
-              tabPosition="left"
-              onChange={handleCompetitionSelect}
-              activeKey={selectedCompetition?.abbreviation}
-              items={comps.map((comp) => ({
-                key: comp.abbreviation,
-                label: (
-                  <div className="competition-tab-label">
-                    <div className="competition-abbr">{comp.abbreviation}</div>
-                    <div className="competition-title">{comp.title_cn}</div>
-                  </div>
-                ),
-                children: selectedCompetition && selectedCompetition.abbreviation === comp.abbreviation && (
-                  <div className="competition-detail">
-                    <CompetitionInfo competition={selectedCompetition} />
-                  </div>
-                )
-              }))}
-            />
-          </div>
-        </ProCard>
-      ))}
+      <Tabs
+        type="card"
+        tabPosition="top"
+        className="country-tabs"
+      >
+        {Object.entries(groupedCompetitions).map(([country, comps]) => (
+          <Tabs.TabPane
+            key={country}
+            tab={<span className="country-tab">{country}</span>}
+          >
+            <div className="competition-content">
+              <Tabs
+                tabPosition="left"
+                onChange={handleCompetitionSelect}
+                activeKey={selectedCompetition?.abbreviation}
+                items={comps.map((comp) => ({
+                  key: comp.abbreviation,
+                  label: (
+                    <div className="competition-tab-label">
+                      <div className="competition-abbr">{comp.abbreviation}</div>
+                      <div className="competition-title">{comp.title_cn}</div>
+                    </div>
+                  ),
+                  children: selectedCompetition && selectedCompetition.abbreviation === comp.abbreviation && (
+                    <div className="competition-detail">
+                      <CompetitionInfo competition={selectedCompetition} />
+                    </div>
+                  )
+                }))}
+              />
+            </div>
+          </Tabs.TabPane>
+        ))}
+      </Tabs>
     </div>
   );
 };

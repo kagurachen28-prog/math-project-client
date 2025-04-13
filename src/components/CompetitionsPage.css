@@ -13,26 +13,41 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.competition-group-card {
-  margin-bottom: 24px;
+.country-tabs {
+  background: #fff;
   border-radius: 8px;
-  overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
 }
 
-.competition-group-card .ant-pro-card-header {
+.country-tabs .ant-tabs-nav {
+  margin: 0;
   background: linear-gradient(135deg, #f0f7ff 0%, #e6e6fa 100%);
-  padding: 16px 24px;
 }
 
-.country-title {
-  margin: 0 !important;
+.country-tabs .ant-tabs-tab {
+  padding: 12px 24px;
+  margin: 0 4px 0 0 !important;
+}
+
+.country-tabs .ant-tabs-tab-btn {
+  font-weight: 500;
   color: #1a1a1a;
+}
+
+.country-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #1890ff;
+}
+
+.country-tabs .ant-tabs-content-holder {
+  padding: 0;
 }
 
 .competition-content {
   background: #fff;
   min-height: 400px;
+  margin-top: -1px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .competition-content .ant-tabs {
