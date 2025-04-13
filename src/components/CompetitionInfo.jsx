@@ -12,6 +12,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { FilePdfOutlined, FileTextOutlined, GlobalOutlined, TrophyOutlined, CalendarOutlined } from '@ant-design/icons';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
 import { useI18n } from '../i18n';
 
 // Markdown parser config
@@ -84,55 +85,40 @@ const CompetitionInfo = ({ competition }) => {
   const navigate = useNavigate();
   const { locale, t } = useI18n();
   
-  const [competitionData, setCompetitionData] = useState(competition);
+  const [competitionData, setCompetitionData] = useState(null);
   const [pastPapers, setPastPapers] = useState(null);
-  const [loading, setLoading] = useState(!competition);
+  const [loading, setLoading] = useState(true);
   const gradient = useTechGradient();
 
   useEffect(() => {
-    // If the component receives competition as a prop, use that instead of fetching
-    if (competition) {
-      setCompetitionData(competition);
-      setLoading(false);
-      
-      // Try to get past papers for this competition
-      const loadPastPapers = async () => {
-        if (competition.id) {
+    const loadCompetitionData = async () => {
+      try {
+        setLoading(true);
+        // Always fetch from API first to get full details
+        const apiData = await getCompetitionDetail(competition?.abbreviation || abbreviation);
+        setCompetitionData(apiData);
+        
+        // Get past papers for this competition
+        if (apiData?.id) {
           try {
-            const papersData = await getPapersByCompetition(competition.id);
+            const papersData = await getPapersByCompetition(apiData.id);
             setPastPapers(papersData);
           } catch (error) {
             console.error('Failed to load past papers:', error);
           }
         }
-      };
-      
-      loadPastPapers();
-    }
-    // Otherwise, fetch the data based on the URL param
-    else if (abbreviation) {
-      const loadCompetitionData = async () => {
-        try {
-          setLoading(true);
-          const competitionData = await getCompetitionDetail(abbreviation);
-          setCompetitionData(competitionData);
-          
-          // Get past papers for this competition
-          if (competitionData && competitionData.id) {
-            try {
-              const papersData = await getPapersByCompetition(competitionData.id);
-              setPastPapers(papersData);
-            } catch (error) {
-              console.error('Failed to load past papers:', error);
-            }
-          }
-        } catch (error) {
-          console.error('Failed to load competition data:', error);
-        } finally {
-          setLoading(false);
+      } catch (error) {
+        console.error('Failed to load competition data:', error);
+        // If API call fails, fall back to props data
+        if (competition) {
+          setCompetitionData(competition);
         }
-      };
-      
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    if (competition?.abbreviation || abbreviation) {
       loadCompetitionData();
     }
   }, [competition, abbreviation]);
@@ -198,8 +184,22 @@ const CompetitionInfo = ({ competition }) => {
             {locale === 'zh' ? '竞赛介绍' : 'Competition Introduction'}
           </Divider>
           
-          <div className="competition-description">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          <div className="competition-description markdown-body">
+            <ReactMarkdown 
+              remarkPlugins={[remarkGfm]} 
+              rehypePlugins={[rehypeRaw]}
+              components={{
+                h1: ({node, ...props}) => <h1 style={{borderBottom: '1px solid #eaecef', paddingBottom: '.3em'}} {...props}/>,
+                h2: ({node, ...props}) => <h2 style={{borderBottom: '1px solid #eaecef', paddingBottom: '.3em'}} {...props}/>,
+                pre: ({node, ...props}) => <pre style={{background: '#f6f8fa', padding: '16px'}} {...props}/>,
+                code: ({node, inline, ...props}) => 
+                  inline 
+                    ? <code style={{background: 'rgba(27,31,35,.05)', padding: '0.2em 0.4em'}} {...props}/> 
+                    : <code {...props}/>,
+                blockquote: ({node, ...props}) => <blockquote style={{borderLeft: '0.25em solid #dfe2e5', padding: '0 1em'}} {...props}/>,
+                img: ({node, ...props}) => <img style={{maxWidth: '100%'}} {...props}/>,
+              }}
+            >
               {description || (locale === 'zh' ? '暂无详细介绍' : 'No description available')}
             </ReactMarkdown>
           </div>

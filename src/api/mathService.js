@@ -4,7 +4,8 @@ const API_BASE = 'http://localhost:8888/api';
 
 // Create axios instance with auth
 const apiClient = axios.create({
-  baseURL: API_BASE
+  baseURL: API_BASE,
+  withCredentials: true // Enable sending cookies with all requests
 });
 
 // Add auth interceptor

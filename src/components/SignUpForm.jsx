@@ -1,20 +1,36 @@
 import React, { useState } from 'react';
 import {
   ProFormText,
-  ProFormCaptcha,
   ProFormCheckbox,
   ProForm,
 } from '@ant-design/pro-components';
 import { message, Progress } from 'antd';
-import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons';
+import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { useI18n } from '../i18n';
 
+const validatePassword = (password) => {
+  const hasUpperCase = /[A-Z]/.test(password);
+  const hasLowerCase = /[a-z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+  const isLongEnough = password?.length >= 8;
+  
+  return {
+    isValid: hasUpperCase && hasLowerCase && hasNumber && isLongEnough,
+    hasUpperCase,
+    hasLowerCase,
+    hasNumber,
+    isLongEnough
+  };
+};
+
 const calculatePasswordStrength = (password) => {
+  if (!password) return 0;
+  const validation = validatePassword(password);
   let strength = 0;
   
-  if (password.length >= 8) strength += 25;
-  if (/[A-Z]/.test(password)) strength += 25;
-  if (/[0-9]/.test(password)) strength += 25;
+  if (validation.isLongEnough) strength += 25;
+  if (validation.hasUpperCase && validation.hasLowerCase) strength += 25;
+  if (validation.hasNumber) strength += 25;
   if (/[^A-Za-z0-9]/.test(password)) strength += 25;
   
   return strength;
@@ -22,19 +38,33 @@ const calculatePasswordStrength = (password) => {
 
 const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const [showStrength, setShowStrength] = useState(false);
   const { t } = useI18n();
+
+  const validatePasswordRules = (_, value) => {
+    const validation = validatePassword(value);
+    if (!validation.isValid) {
+      const errors = [];
+      if (!validation.isLongEnough) errors.push(t('signup.password_too_short'));
+      if (!validation.hasUpperCase || !validation.hasLowerCase) errors.push(t('signup.password_case_required'));
+      if (!validation.hasNumber) errors.push(t('signup.password_number_required'));
+      return Promise.reject(errors);
+    }
+    return Promise.resolve();
+  };
   
   return (
     <ProForm
       formRef={formRef}
-      onFinish={onFinish}
-      onFinishFailed={onFinishFailed}
-      submitter={{
-        searchConfig: {
-          submitText: t('common.signup'),
-          resetText: t('common.cancel'),
-        },
+      onFinish={(values) => {
+        if (values.gotcha) {
+          message.error('Bot detected');
+          return;
+        }
+        return onFinish(values);
       }}
+      onFinishFailed={onFinishFailed}
+      submitter={false}
     >
       <ProFormText
         name="username"
@@ -55,7 +85,11 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         fieldProps={{
           size: 'large',
           prefix: <LockOutlined />,
-          onChange: (e) => setPasswordStrength(calculatePasswordStrength(e.target.value)),
+          onChange: (e) => {
+            const strength = calculatePasswordStrength(e.target.value);
+            setPasswordStrength(strength);
+            setShowStrength(!!e.target.value);
+          },
         }}
         placeholder={t('signup.enter_password')}
         rules={[
@@ -63,27 +97,35 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
             required: true,
             message: t('signup.enter_password'),
           },
+          {
+            validator: validatePasswordRules,
+          }
         ]}
       />
-      <Progress
-        percent={passwordStrength}
-        status={
-          passwordStrength >= 75 ? 'success' :
-          passwordStrength >= 50 ? 'normal' :
-          passwordStrength >= 25 ? 'exception' : 'exception'
-        }
-        showInfo={false}
-        strokeColor={
-          passwordStrength >= 75 ? '#52c41a' :
-          passwordStrength >= 50 ? '#1890ff' :
-          passwordStrength >= 25 ? '#faad14' : '#ff4d4f'
-        }
-      />
-      <div style={{ textAlign: 'center', marginBottom: 16 }}>
-        {passwordStrength >= 75 ? t('signup.password_strength.strong') :
-         passwordStrength >= 50 ? t('signup.password_strength.medium') :
-         passwordStrength > 0 ? t('signup.password_strength.weak') : ''}
-      </div>
+      {showStrength && (
+        <>
+          <Progress
+            percent={passwordStrength}
+            status={
+              passwordStrength >= 75 ? 'success' :
+              passwordStrength >= 50 ? 'normal' :
+              passwordStrength >= 25 ? 'exception' : 'exception'
+            }
+            showInfo={false}
+            strokeColor={
+              passwordStrength >= 75 ? '#52c41a' :
+              passwordStrength >= 50 ? '#1890ff' :
+              passwordStrength >= 25 ? '#faad14' : '#ff4d4f'
+            }
+            style={{ margin: '4px 0' }}
+          />
+          <div style={{ textAlign: 'center', marginBottom: 8, fontSize: '12px' }}>
+            {passwordStrength >= 75 ? t('signup.password_strength.strong') :
+             passwordStrength >= 50 ? t('signup.password_strength.medium') :
+             passwordStrength >= 0 ? t('signup.password_strength.weak') : ''}
+          </div>
+        </>
+      )}
       <ProFormText.Password
         name="confirmPassword"
         fieldProps={{
@@ -107,48 +149,15 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         ]}
       />
       <ProFormText
-        name="email"
+        name="gotcha"
         fieldProps={{
-          size: 'large',
-          prefix: <MailOutlined />,
-        }}
-        placeholder={t('signup.enter_email')}
-        rules={[
-          {
-            required: true,
-            message: t('signup.enter_email'),
-          },
-          {
-            type: 'email',
-            message: t('signup.invalid_email'),
-          },
-        ]}
-      />
-      <ProFormCaptcha
-        fieldProps={{
-          size: 'large',
-          prefix: <MailOutlined />,
-        }}
-        captchaProps={{
-          size: 'large',
-        }}
-        placeholder={t('signup.enter_code')}
-        captchaTextRender={(timing, count) => {
-          if (timing) {
-            return t('signup.resend_in', { seconds: count });
+          style: { 
+            position: 'absolute',
+            left: '-9999px',
+            top: '-9999px',
+            opacity: 0,
+            pointerEvents: 'none'
           }
-          return t('signup.get_code');
-        }}
-        name="captcha"
-        phoneName="email"
-        rules={[
-          {
-            required: true,
-            message: t('signup.enter_code'),
-          },
-        ]}
-        onGetCaptcha={async () => {
-          message.success('验证码已发送: 1234');
         }}
       />
       <ProFormCheckbox

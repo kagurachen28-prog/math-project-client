@@ -36,11 +36,18 @@ export default {
     agree_required: "请阅读并同意用户协议",
     password_mismatch: "两次输入的密码不一致!",
     invalid_email: "请输入有效的邮箱地址!",
+    username_exists: "用户名已存在",
+    invalid_input: "输入数据无效",
+    network_error: "网络错误，请重试",
+    unexpected_error: "发生意外错误",
     password_strength: {
       strong: "强",
       medium: "中",
       weak: "弱"
-    }
+    },
+    password_too_short: "密码长度至少为8个字符",
+    password_case_required: "密码必须包含大小写字母",
+    password_number_required: "密码必须包含数字"
   },
   menu: {
     formulas: "公式",

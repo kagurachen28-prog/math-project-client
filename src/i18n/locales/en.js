@@ -36,11 +36,18 @@ export default {
     agree_required: "Please read and agree to the User Agreement",
     password_mismatch: "The two passwords you entered do not match!",
     invalid_email: "Please enter a valid email address!",
+    username_exists: "Username already exists",
+    invalid_input: "Invalid input data",
+    network_error: "Network error, please try again",
+    unexpected_error: "An unexpected error occurred",
     password_strength: {
       strong: "Strong",
       medium: "Medium",
       weak: "Weak"
-    }
+    },
+    password_too_short: "Password must be at least 8 characters long",
+    password_case_required: "Password must contain both uppercase and lowercase letters",
+    password_number_required: "Password must contain at least one number"
   },
   menu: {
     formulas: "Formulas",

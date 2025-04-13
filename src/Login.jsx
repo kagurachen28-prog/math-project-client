@@ -34,15 +34,15 @@ const Login = ({ onLogin }) => {
   const { t } = useI18n();
 
   const handleLogin = async (values) => {
-    console.log('Login attempt with:', values);
+    console.log('Login attempt with:', values.username);
     setLoading(true);
 
     try {
-      const response = await axios.post('/api/login', 
-        JSON.stringify({
+      const response = await axios.post('http://localhost:8888/api/login', 
+        {
           email: values.username,
           password: values.password
-        }), 
+        }, 
         {
           withCredentials: true,
           headers: {
@@ -56,33 +56,51 @@ const Login = ({ onLogin }) => {
         if (token) {
           localStorage.setItem('authToken', token);
           await onLogin(values.username);
+          message.success({
+            content: t('login.welcome'),
+            duration: 2
+          });
         } else {
           message.error({
             content: t('login.invalidToken'),
             duration: 3,
-            style: {
-              marginTop: '20vh',
-            },
           });
         }
       } else {
         message.error({
           content: t('login.invalidCredentials'),
           duration: 3,
-          style: {
-            marginTop: '20vh',
-          },
         });
       }
     } catch (error) {
       console.error('Login error:', error);
-      message.error({
-        content: t('login.serverError'),
-        duration: 3,
-        style: {
-          marginTop: '20vh',
-        },
-      });
+      
+      // Show more specific error messages
+      if (error.response) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx
+        const errorMsg = error.response.data?.error || t('login.serverError');
+        message.error({
+          content: errorMsg,
+          duration: 3,
+        });
+        
+        // Log more details for debugging
+        console.log('Error status:', error.response.status);
+        console.log('Error details:', error.response.data);
+      } else if (error.request) {
+        // The request was made but no response was received
+        message.error({
+          content: t('login.networkError'),
+          duration: 3,
+        });
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        message.error({
+          content: t('login.unexpectedError'),
+          duration: 3,
+        });
+      }
     } finally {
       setLoading(false);
     }
