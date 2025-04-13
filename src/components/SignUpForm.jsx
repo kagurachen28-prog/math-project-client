@@ -28,10 +28,13 @@ const calculatePasswordStrength = (password) => {
   const validation = validatePassword(password);
   let strength = 0;
   
+  // Any password gets 25% strength
+  strength += 25;
+  
+  // Additional strength for meeting criteria
   if (validation.isLongEnough) strength += 25;
   if (validation.hasUpperCase && validation.hasLowerCase) strength += 25;
   if (validation.hasNumber) strength += 25;
-  if (/[^A-Za-z0-9]/.test(password)) strength += 25;
   
   return strength;
 };
@@ -71,6 +74,7 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         fieldProps={{
           size: 'large',
           prefix: <UserOutlined />,
+          'data-testid': 'input-username'
         }}
         placeholder={t('signup.enter_username')}
         rules={[
@@ -85,6 +89,7 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         fieldProps={{
           size: 'large',
           prefix: <LockOutlined />,
+          'data-testid': 'input-password',
           onChange: (e) => {
             const strength = calculatePasswordStrength(e.target.value);
             setPasswordStrength(strength);
@@ -105,6 +110,8 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
       {showStrength && (
         <>
           <Progress
+            data-testid="password-strength"
+            data-percent={passwordStrength}
             percent={passwordStrength}
             status={
               passwordStrength >= 75 ? 'success' :
@@ -131,6 +138,7 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         fieldProps={{
           size: 'large',
           prefix: <LockOutlined />,
+          'data-testid': 'input-confirmPassword'
         }}
         placeholder={t('signup.confirm_password_text')}
         rules={[
