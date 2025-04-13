@@ -41,5 +41,44 @@ export default {
       medium: "Medium",
       weak: "Weak"
     }
+  },
+  menu: {
+    formulas: "Formulas",
+    problems: "Problems",
+    onlineExam: "Online Exam",
+    competitions: "Competitions",
+    summary: "Summary",
+    geometry: "Geometry",
+    algebra: "Algebra",
+    numbers: "Number Theory",
+    countingAndProbability: "Counting & Probability",
+    problemSolving: "Problem Solving"
+  },
+  profile: {
+    userProfile: "User Profile",
+    logout: "Logout"
+  },
+  login: {
+    title: "Math++",
+    subtitle: "Mathematics as the boat, algorithm as the paddle",
+    accountLogin: "Account Login",
+    phoneLogin: "Phone Login",
+    enterUsername: "Please enter username",
+    enterPassword: "Please enter password",
+    enterPhone: "Please enter phone number",
+    enterCode: "Please enter verification code",
+    rememberMe: "Remember me",
+    forgotPassword: "Forgot Password",
+    getCode: "Get Code",
+    resendCode: "Resend in {seconds} seconds",
+    otherLogin: "Other Login Methods",
+    register: "Register",
+    login: "Login",
+    phoneError: "Invalid phone number format",
+    competitions: "Competitions",
+    invalidToken: "Login failed: Invalid token",
+    invalidCredentials: "Invalid username or password",
+    serverError: "Login service unavailable",
+    verificationCodeSent: "Verification code sent: 1234"
   }
 }

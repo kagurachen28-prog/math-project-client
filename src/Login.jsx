@@ -3,7 +3,6 @@ import {
   MobileOutlined,
   UserOutlined,
   WechatOutlined,
-  GlobalOutlined,
   BulbOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
@@ -16,21 +15,23 @@ import {
   setAlpha,
 } from '@ant-design/pro-components';
 import { useNavigate } from 'react-router-dom';
-import { Space, Tabs, message, theme, Button, Layout, Menu, Dropdown, Typography, Switch } from 'antd';
+import { Space, Tabs, message, theme, Button, Layout, Typography, Switch } from 'antd';
 import { useState } from 'react';
 import axios from 'axios';
 import MathCCGenerator from './components/MathCCGenerator';
+import LanguageSwitcher from './components/common/LanguageSwitcher';
+import { useI18n } from './i18n';
 
 const { Header } = Layout;
 const { Text } = Typography;
 
 const Login = ({ onLogin }) => {
-  const { token, theme: currentTheme } = theme.useToken();
+  const { token } = theme.useToken();
   const [darkMode, setDarkMode] = useState(false);
-  const [language, setLanguage] = useState('zh');
   const [loginType, setLoginType] = useState('account');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const handleLogin = async (values) => {
     console.log('Login attempt with:', values);
@@ -54,11 +55,10 @@ const Login = ({ onLogin }) => {
         const token = response.data?.token || response.data?.access_token;
         if (token) {
           localStorage.setItem('authToken', token);
-          // 直接调用 onLogin，让 App 组件处理重定向
           await onLogin(values.username);
         } else {
           message.error({
-            content: '登录失败: 无效的令牌',
+            content: t('login.invalidToken'),
             duration: 3,
             style: {
               marginTop: '20vh',
@@ -67,7 +67,7 @@ const Login = ({ onLogin }) => {
         }
       } else {
         message.error({
-          content: response.data?.message || '用户名或密码错误',
+          content: t('login.invalidCredentials'),
           duration: 3,
           style: {
             marginTop: '20vh',
@@ -77,7 +77,7 @@ const Login = ({ onLogin }) => {
     } catch (error) {
       console.error('Login error:', error);
       message.error({
-        content: error.response?.data?.message || '登录服务不可用',
+        content: t('login.serverError'),
         duration: 3,
         style: {
           marginTop: '20vh',
@@ -98,24 +98,7 @@ const Login = ({ onLogin }) => {
 
   const toggleDarkMode = (checked) => {
     setDarkMode(checked);
-    // TODO: Implement actual theme switching
   };
-
-  const changeLanguage = (lang) => {
-    setLanguage(lang);
-    // TODO: Implement actual language switching
-  };
-
-  const languageMenu = (
-    <Menu
-      selectedKeys={[language]}
-      onClick={({ key }) => changeLanguage(key)}
-      items={[
-        { key: 'zh', label: '中文' },
-        { key: 'en', label: 'English' }
-      ]}
-    />
-  );
 
   return (
     <ProConfigProvider hashed={false}>
@@ -134,7 +117,7 @@ const Login = ({ onLogin }) => {
               color: token.colorPrimary,
               marginRight: 40
             }}>
-              Math++
+              {t('login.title')}
             </Text>
           </div>
 
@@ -144,14 +127,10 @@ const Login = ({ onLogin }) => {
               icon={<InfoCircleOutlined />}
               onClick={() => navigate('/competitions')}
             >
-              竞赛介绍
+              {t('login.competitions')}
             </Button>
 
-            <Dropdown overlay={languageMenu} placement="bottomRight">
-              <Button type="text" icon={<GlobalOutlined />}>
-                {language === 'zh' ? '中文' : 'English'}
-              </Button>
-            </Dropdown>
+            <LanguageSwitcher />
 
             <Switch
               checkedChildren={<BulbOutlined />}
@@ -169,12 +148,12 @@ const Login = ({ onLogin }) => {
         }}>
         <LoginForm
           logo="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
-          title="Math++"
-          subTitle="九章为舟，算法作桨"
+          title={t('login.title')}
+          subTitle={t('login.subtitle')}
           submitter={{
             searchConfig: {
-              submitText: '登录',
-              resetText: '重置',
+              submitText: t('login.login'),
+              resetText: t('common.cancel'),
             },
             submitButtonProps: {
               loading,
@@ -190,7 +169,7 @@ const Login = ({ onLogin }) => {
                   style={{ flex: 1 }}
                   onClick={() => navigate('/signup')}
                 >
-                  注册
+                  {t('login.register')}
                 </Button>
                 <Button 
                   type="primary" 
@@ -199,7 +178,7 @@ const Login = ({ onLogin }) => {
                   htmlType="submit"
                   loading={loading}
                 >
-                  登录
+                  {t('login.login')}
                 </Button>
               </div>
             ),
@@ -207,7 +186,7 @@ const Login = ({ onLogin }) => {
           onFinish={handleLogin}
           actions={
             <Space>
-              其他登录方式
+              {t('login.otherLogin')}
               <WechatOutlined style={iconStyles} />
             </Space>
           }
@@ -219,8 +198,8 @@ const Login = ({ onLogin }) => {
             activeKey={loginType}
             onChange={(activeKey) => setLoginType(activeKey)}
           >
-            <Tabs.TabPane key={'account'} tab={'账号密码登录'} />
-            <Tabs.TabPane key={'phone'} tab={'手机号登录'} />
+            <Tabs.TabPane key={'account'} tab={t('login.accountLogin')} />
+            <Tabs.TabPane key={'phone'} tab={t('login.phoneLogin')} />
           </Tabs>
           {loginType === 'account' && (
             <>
@@ -230,11 +209,11 @@ const Login = ({ onLogin }) => {
                   size: 'large',
                   prefix: <UserOutlined className={'prefixIcon'} />,
                 }}
-                placeholder={'请输入用户名'}
+                placeholder={t('login.enterUsername')}
                 rules={[
                   {
                     required: true,
-                    message: '请输入用户名!',
+                    message: t('login.enterUsername'),
                   },
                 ]}
               />
@@ -244,11 +223,11 @@ const Login = ({ onLogin }) => {
                   size: 'large',
                   prefix: <LockOutlined className={'prefixIcon'} />,
                 }}
-                placeholder={'请输入密码'}
+                placeholder={t('login.enterPassword')}
                 rules={[
                   {
                     required: true,
-                    message: '请输入密码！',
+                    message: t('login.enterPassword'),
                   },
                 ]}
               />
@@ -262,15 +241,15 @@ const Login = ({ onLogin }) => {
                   prefix: <MobileOutlined className={'prefixIcon'} />,
                 }}
                 name="mobile"
-                placeholder={'请输入手机号'}
+                placeholder={t('login.enterPhone')}
                 rules={[
                   {
                     required: true,
-                    message: '请输入手机号！',
+                    message: t('login.enterPhone'),
                   },
                   {
                     pattern: /^1\d{10}$/,
-                    message: '手机号格式错误！',
+                    message: t('login.phoneError'),
                   },
                 ]}
               />
@@ -282,31 +261,31 @@ const Login = ({ onLogin }) => {
                 captchaProps={{
                   size: 'large',
                 }}
-                placeholder={'请输入验证码'}
+                placeholder={t('login.enterCode')}
                 captchaTextRender={(timing, count) => {
                   if (timing) {
-                    return `${count} ${'秒后重新获取'}`;
+                    return t('login.resendCode', { seconds: count });
                   }
-                  return '获取验证码';
+                  return t('login.getCode');
                 }}
                 name="captcha"
                 rules={[
                   {
                     required: true,
-                    message: '请输入验证码！',
+                    message: t('login.enterCode'),
                   },
                 ]}
                 onGetCaptcha={async () => {
-                  message.success('验证码已发送: 1234');
+                  message.success(t('login.verificationCodeSent'));
                 }}
               />
             </>
           )}
           <div style={{ marginBlockEnd: 24 }}>
             <ProFormCheckbox noStyle name="autoLogin">
-              自动登录
+              {t('login.rememberMe')}
             </ProFormCheckbox>
-            <a style={{ float: 'right' }}>忘记密码</a>
+            <a style={{ float: 'right' }}>{t('login.forgotPassword')}</a>
           </div>
         </LoginForm>
         </div>

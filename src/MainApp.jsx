@@ -31,109 +31,110 @@ import PastPapersPage from './components/PastPapersPage';
 import PastPaperExam from './components/PastPaperExam';
 import PastPaperHistory from './components/PastPaperHistory';
 import PastPaperResult from './components/PastPaperResult';
+import { useI18n } from './i18n';
 
-const getFormulaRoutes = () => ({
+const getFormulaRoutes = (t) => ({
   path: '/formulas',
-  name: '公式',
+  name: t('menu.formulas'),
   icon: <BookOutlined />,
   routes: [
     {
       path: '/formulas/geometry',
-      name: '几何',
+      name: t('menu.geometry'),
       icon: <CrownFilled />,
       key: 'formulas-geometry',
     },
     {
       path: '/formulas/algebra',
-      name: '代数',
+      name: t('menu.algebra'),
       icon: <CrownFilled />,
       key: 'formulas-algebra',
     },
     {
       path: '/formulas/numbers',
-      name: '数论',
+      name: t('menu.numbers'),
       icon: <CrownFilled />,
       key: 'formulas-numbers',
     },
     {
       path: '/formulas/counting_and_probability',
-      name: '计数与概率',
+      name: t('menu.countingAndProbability'),
       icon: <CrownFilled />,
       key: 'formulas-counting_and_probability',
     },
     {
       path: '/formulas/problem_solving',
-      name: 'Problem solving',
+      name: t('menu.problemSolving'),
       icon: <CrownFilled />,
       key: 'problem solving',
     },
   ],
 });
 
-const getProblemsRoutes = () => ({
+const getProblemsRoutes = (t) => ({
   path: '/problems',
-  name: '练习题',
+  name: t('menu.problems'),
   icon: <QuestionCircleOutlined />,
   routes: [
     {
       path: '/problems/geometry',
-      name: '几何',
+      name: t('menu.geometry'),
       key: 'problems-geometry',
       icon: <ChromeFilled />,
     },
     {
       path: '/problems/algebra',
-      name: '代数',
+      name: t('menu.algebra'),
       key: 'problems-algebra',
       icon: <ChromeFilled />,
     },
     {
       path: '/problems/numbers',
-      name: '数论',
+      name: t('menu.numbers'),
       key: 'problems-numbers',
       icon: <ChromeFilled />,
     },
     {
       path: '/problems/counting_and_probability',
-      name: '计数与概率',
+      name: t('menu.countingAndProbability'),
       key: 'problems-counting_and_probability',
       icon: <ChromeFilled />,
     },
   ],
 });
 
-const getOnlineExamRoutes = () => ({
+const getOnlineExamRoutes = (t) => ({
   path: '/online-exam',
-  name: '在线考试',
+  name: t('menu.onlineExam'),
   icon: <QuestionCircleOutlined />,
 });
 
-const getPastPapersRoutes = () => ({
+const getPastPapersRoutes = (t) => ({
   path: '/past-papers',
-  name: '历年试卷',
+  name: t('menu.pastPapers'),
   icon: <FileTextOutlined />,
 });
 
-const getCompetitionsRoutes = () => ({
+const getCompetitionsRoutes = (t) => ({
   path: '/competitions',
-  name: '竞赛介绍',
+  name: t('menu.competitions'),
   icon: <BookOutlined />,
 });
 
-const getRoutes = () => ({
+const getRoutes = (t) => ({
   path: '/',
   routes: [
     {
       path: '/welcome',
-      name: '概要',
+      name: t('menu.summary'),
       icon: <BookOutlined />,
       component: <SummaryPage />,
     },
-    getFormulaRoutes(),
-    getProblemsRoutes(),
-    getOnlineExamRoutes(),
-    getPastPapersRoutes(),
-    getCompetitionsRoutes(),
+    getFormulaRoutes(t),
+    getProblemsRoutes(t),
+    getOnlineExamRoutes(t),
+    getPastPapersRoutes(t),
+    getCompetitionsRoutes(t),
   ],
 });
 
@@ -141,6 +142,7 @@ const MainApp = ({ username, onLogout }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [pathname, setPathname] = useState(location.pathname);
+  const { t } = useI18n();
   const [settings, setSetting] = useState({
     fixSiderbar: true,
     layout: 'mix',
@@ -156,7 +158,7 @@ const MainApp = ({ username, onLogout }) => {
     };
   }, [location]);
 
-  const routes = getRoutes();
+  const routes = getRoutes(t);
 
   return (
     <AntdApp>
@@ -198,13 +200,13 @@ const MainApp = ({ username, onLogout }) => {
                         {
                           key: 'profile',
                           icon: <UserOutlined />,
-                          label: 'User Profile',
+                          label: t('profile.userProfile'),
                           onClick: () => navigate('/settings/profile'),
                         },
                         {
                           key: 'logout',
                           icon: <LogoutOutlined />,
-                          label: '退出登录',
+                          label: t('profile.logout'),
                           onClick: () => onLogout(),
                         },
                       ],

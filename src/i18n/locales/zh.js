@@ -41,5 +41,44 @@ export default {
       medium: "中",
       weak: "弱"
     }
+  },
+  menu: {
+    formulas: "公式",
+    problems: "练习题",
+    onlineExam: "在线考试",
+    competitions: "竞赛介绍",
+    summary: "概要",
+    geometry: "几何",
+    algebra: "代数",
+    numbers: "数论",
+    countingAndProbability: "计数与概率",
+    problemSolving: "Problem solving"
+  },
+  profile: {
+    userProfile: "个人信息",
+    logout: "退出登录"
+  },
+  login: {
+    title: "Math++",
+    subtitle: "九章为舟，算法作桨",
+    accountLogin: "账号密码登录",
+    phoneLogin: "手机号登录",
+    enterUsername: "请输入用户名",
+    enterPassword: "请输入密码",
+    enterPhone: "请输入手机号",
+    enterCode: "请输入验证码",
+    rememberMe: "自动登录",
+    forgotPassword: "忘记密码",
+    getCode: "获取验证码",
+    resendCode: "{seconds} 秒后重新获取",
+    otherLogin: "其他登录方式",
+    register: "注册",
+    login: "登录",
+    phoneError: "手机号格式错误",
+    competitions: "竞赛介绍",
+    invalidToken: "登录失败: 无效的令牌",
+    invalidCredentials: "用户名或密码错误",
+    serverError: "登录服务不可用",
+    verificationCodeSent: "验证码已发送: 1234"
   }
 }

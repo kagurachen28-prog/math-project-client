@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Card, Select, Button, Divider, Space, message, Typography } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import { getPaperYears, getPapersList } from '../api/mathService';
+import { Table, Card, Select, Button, Divider, Space, message, Typography, Row, Col } from 'antd';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getPaperYears, getPapersList, getCompetitionList } from '../api/mathService';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -9,9 +9,36 @@ const { Option } = Select;
 const PastPapersPage = () => {
   const [loading, setLoading] = useState(false);
   const [years, setYears] = useState([]);
+  const [competitions, setCompetitions] = useState([]);
   const [selectedYear, setSelectedYear] = useState(null);
+  const [selectedCompetition, setSelectedCompetition] = useState(null);
   const [papers, setPapers] = useState([]);
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // 获取竞赛列表
+  useEffect(() => {
+    const fetchCompetitions = async () => {
+      try {
+        const competitionsData = await getCompetitionList();
+        setCompetitions(competitionsData);
+      } catch (error) {
+        console.error('Failed to fetch competitions:', error);
+        message.error('获取竞赛列表失败');
+      }
+    };
+    
+    fetchCompetitions();
+  }, []);
+  
+  // 从URL获取竞赛ID
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const competitionId = params.get('competitionId');
+    if (competitionId) {
+      setSelectedCompetition(parseInt(competitionId));
+    }
+  }, [location.search]);
 
   // 加载所有可用年份
   useEffect(() => {
@@ -34,25 +61,25 @@ const PastPapersPage = () => {
     fetchYears();
   }, []);
 
-  // 当选择的年份改变时加载对应的试卷
+  // 当选择的年份或竞赛改变时加载对应的试卷
   useEffect(() => {
-    if (selectedYear) {
-      const fetchPapers = async () => {
-        try {
-          setLoading(true);
-          const papersData = await getPapersList(selectedYear);
-          setPapers(papersData);
-        } catch (error) {
-          console.error('Failed to fetch papers:', error);
-          message.error('获取试卷列表失败');
-        } finally {
-          setLoading(false);
-        }
-      };
-      
+    const fetchPapers = async () => {
+      try {
+        setLoading(true);
+        const papersData = await getPapersList(selectedYear, selectedCompetition);
+        setPapers(papersData);
+      } catch (error) {
+        console.error('Failed to fetch papers:', error);
+        message.error('获取试卷列表失败');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    if (selectedYear || selectedCompetition) {
       fetchPapers();
     }
-  }, [selectedYear]);
+  }, [selectedYear, selectedCompetition]);
 
   // 开始做题
   const startPaper = (paperId) => {
@@ -75,6 +102,14 @@ const PastPapersPage = () => {
       title: '年份',
       dataIndex: 'year',
       key: 'year',
+    },
+    {
+      title: '竞赛',
+      key: 'competition',
+      render: (_, record) => {
+        const competition = competitions.find(c => c.id === record.competition_id);
+        return competition ? competition.name : '未分类';
+      },
     },
     {
       title: '难度',
@@ -111,21 +146,42 @@ const PastPapersPage = () => {
         
         <Divider />
         
-        <div style={{ marginBottom: 16 }}>
-          <Space>
-            <Text>选择年份:</Text>
-            <Select
-              style={{ width: 120 }}
-              value={selectedYear}
-              onChange={setSelectedYear}
-              loading={loading}
-            >
-              {years.map(year => (
-                <Option key={year} value={year}>{year}</Option>
-              ))}
-            </Select>
-          </Space>
-        </div>
+        <Row gutter={16} style={{ marginBottom: 16 }}>
+          <Col>
+            <Space>
+              <Text>选择年份:</Text>
+              <Select
+                style={{ width: 120 }}
+                value={selectedYear}
+                onChange={setSelectedYear}
+                loading={loading}
+                allowClear
+                placeholder="全部年份"
+              >
+                {years.map(year => (
+                  <Option key={year} value={year}>{year}</Option>
+                ))}
+              </Select>
+            </Space>
+          </Col>
+          <Col>
+            <Space>
+              <Text>选择竞赛:</Text>
+              <Select
+                style={{ width: 160 }}
+                value={selectedCompetition}
+                onChange={setSelectedCompetition}
+                loading={loading}
+                allowClear
+                placeholder="全部竞赛"
+              >
+                {competitions.map(comp => (
+                  <Option key={comp.id} value={comp.id}>{comp.name}</Option>
+                ))}
+              </Select>
+            </Space>
+          </Col>
+        </Row>
         
         <Table
           columns={columns}

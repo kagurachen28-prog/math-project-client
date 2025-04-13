@@ -1,16 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Tabs, Typography, message, Spin } from 'antd';
+import { Tabs, Typography, message, Spin, Card, Avatar, Empty } from 'antd';
+import { TrophyOutlined, GlobalOutlined } from '@ant-design/icons';
 import { getCompetitionCount, getCompetitionList } from '../api/mathService';
 import CompetitionInfo from './CompetitionInfo';
 import './CompetitionsPage.css';
+import { useI18n } from '../i18n';
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 const Competitions = () => {
   const [count, setCount] = useState(0);
   const [competitions, setCompetitions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCompetition, setSelectedCompetition] = useState(null);
+  const { locale, t } = useI18n();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -25,9 +28,9 @@ const Competitions = () => {
         }
       } catch (error) {
         if (error.response?.status === 401) {
-          message.error('请登录后查看竞赛信息');
+          message.error(locale === 'zh' ? '请登录后查看竞赛信息' : 'Please log in to view competition information');
         } else {
-          message.error('加载竞赛数据失败');
+          message.error(locale === 'zh' ? '加载竞赛数据失败' : 'Failed to load competition data');
         }
         console.error('API error:', error);
       } finally {
@@ -35,11 +38,11 @@ const Competitions = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [locale]);
 
   const groupByCountry = (competitions) => {
     return competitions.reduce((groups, comp) => {
-      const country = comp.country || '其他';
+      const country = comp.country || (locale === 'zh' ? '其他' : 'Other');
       if (!groups[country]) {
         groups[country] = [];
       }
@@ -52,7 +55,7 @@ const Competitions = () => {
     return (
       <div className="competitions-loading">
         <Spin size="large" />
-        <Title level={4}>加载竞赛信息中...</Title>
+        <Title level={4}>{locale === 'zh' ? '加载竞赛信息中...' : 'Loading competitions...'}</Title>
       </div>
     );
   }
@@ -60,8 +63,11 @@ const Competitions = () => {
   if (competitions.length === 0) {
     return (
       <div className="competitions-empty">
-        <Title level={2}>暂无竞赛信息</Title>
-        <Text type="secondary">请稍后再试</Text>
+        <Empty 
+          description={locale === 'zh' ? '暂无竞赛信息' : 'No competitions available'}
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+        />
+        <Text type="secondary">{locale === 'zh' ? '请稍后再试' : 'Please try again later'}</Text>
       </div>
     );
   }
@@ -75,42 +81,84 @@ const Competitions = () => {
 
   return (
     <div className="competitions-container">
-      <Tabs
-        type="card"
-        tabPosition="top"
-        className="country-tabs"
-      >
-        {Object.entries(groupedCompetitions).map(([country, comps]) => (
-          <Tabs.TabPane
-            key={country}
-            tab={<span className="country-tab">{country}</span>}
-          >
-            <div className="competition-content">
-              <Tabs
-                tabPosition="left"
-                onChange={handleCompetitionSelect}
-                activeKey={selectedCompetition?.abbreviation}
-                items={comps.map((comp) => ({
-                  key: comp.abbreviation,
-                  label: (
-                    <div className="competition-tab-label">
-                      <div className="competition-abbr">{comp.abbreviation}</div>
-                      <div className="competition-title">{comp.title_cn}</div>
-                    </div>
-                  ),
-                  children: selectedCompetition && selectedCompetition.abbreviation === comp.abbreviation && (
-                    <div className="competition-detail">
-                      <CompetitionInfo competition={selectedCompetition} />
-                    </div>
-                  )
-                }))}
-              />
-            </div>
-          </Tabs.TabPane>
-        ))}
-      </Tabs>
+      <Card className="competitions-header-card">
+        <div className="competitions-header">
+          <div className="competitions-title">
+            <TrophyOutlined className="competitions-title-icon" />
+            <Title level={2}>{locale === 'zh' ? '数学竞赛' : 'Math Competitions'}</Title>
+          </div>
+          <Text type="secondary">
+            {locale === 'zh' 
+              ? `共${count}个数学竞赛，分类浏览不同国家地区举办的专业数学竞赛`
+              : `Total of ${count} math competitions, browse by countries and regions`}
+          </Text>
+        </div>
+      </Card>
+      
+      <div className="competitions-content">
+        <Tabs
+          type="card"
+          tabPosition="top"
+          className="country-tabs"
+          items={Object.entries(groupedCompetitions).map(([country, comps]) => ({
+            key: country,
+            label: (
+              <span className="country-tab">
+                <GlobalOutlined style={{ marginRight: 8 }} />
+                {country}
+              </span>
+            ),
+            children: (
+              <div className="competition-content">
+                <Tabs
+                  tabPosition="left"
+                  activeKey={selectedCompetition?.abbreviation}
+                  onChange={handleCompetitionSelect}
+                  items={comps.map((comp) => ({
+                    key: comp.abbreviation,
+                    label: (
+                      <div className="competition-tab-label">
+                        <Avatar 
+                          className="competition-avatar"
+                          style={{ 
+                            backgroundColor: generateAvatarColor(comp.abbreviation),
+                            color: '#fff'
+                          }}
+                        >
+                          {comp.abbreviation.substring(0, 2)}
+                        </Avatar>
+                        <div className="competition-tab-info">
+                          <div className="competition-abbr">{comp.abbreviation}</div>
+                          <div className="competition-title">
+                            {locale === 'zh' ? comp.title_cn : comp.title_en}
+                          </div>
+                        </div>
+                      </div>
+                    ),
+                    children: selectedCompetition && selectedCompetition.abbreviation === comp.abbreviation && (
+                      <div className="competition-detail">
+                        <CompetitionInfo competition={selectedCompetition} />
+                      </div>
+                    )
+                  }))}
+                />
+              </div>
+            )
+          }))}
+        />
+      </div>
     </div>
   );
+};
+
+// Generate consistent color based on competition abbreviation
+const generateAvatarColor = (abbreviation) => {
+  const colors = ['#1890ff', '#52c41a', '#faad14', '#722ed1', '#eb2f96', '#f5222d', '#fa8c16', '#13c2c2'];
+  let hash = 0;
+  for (let i = 0; i < abbreviation.length; i++) {
+    hash = abbreviation.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
 };
 
 export default Competitions;

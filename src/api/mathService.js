@@ -142,9 +142,16 @@ export const getPaperYears = async () => {
   return response.data;
 };
 
-export const getPapersList = async (year) => {
+export const getPapersList = async (year, competitionId) => {
   const response = await apiClient.get(`/papers/list`, {
-    params: { year }
+    params: { year, competitionId }
+  });
+  return response.data;
+};
+
+export const getPapersByCompetition = async (competitionId) => {
+  const response = await apiClient.get(`/papers/by-competition`, {
+    params: { competitionId }
   });
   return response.data;
 };
