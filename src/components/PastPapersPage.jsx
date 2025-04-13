@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Table, Card, Select, Button, Divider, Space, message, Typography, Row, Col } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getPaperYears, getPapersList, getCompetitionList } from '../api/mathService';
+import { useI18n } from '../i18n';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 const PastPapersPage = () => {
+  const { locale } = useI18n();
   const [loading, setLoading] = useState(false);
   const [years, setYears] = useState([]);
   const [competitions, setCompetitions] = useState([]);
@@ -95,7 +97,7 @@ const PastPapersPage = () => {
   const columns = [
     {
       title: '试卷名称',
-      dataIndex: 'title',
+      dataIndex: locale === 'zh' ? 'title_cn' : 'title_en',
       key: 'title',
     },
     {
@@ -195,4 +197,4 @@ const PastPapersPage = () => {
   );
 };
 
-export default PastPapersPage; 
+export default PastPapersPage;
