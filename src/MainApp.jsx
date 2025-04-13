@@ -6,6 +6,7 @@ import {
   UserOutlined,
   ChromeFilled,
   CrownFilled,
+  FileTextOutlined,
 } from '@ant-design/icons';
 import {
   ProConfigProvider,
@@ -25,6 +26,11 @@ import ServerErrorPage from './components/ErrorPages/500';
 import PersonalSettingsPage from './components/PersonalSettingsPage';
 import CompetitionInfo from './components/CompetitionInfo';
 import CompetitionInfoIndex from './components/CompetitionsPage';
+import LanguageSwitcher from './components/common/LanguageSwitcher';
+import PastPapersPage from './components/PastPapersPage';
+import PastPaperExam from './components/PastPaperExam';
+import PastPaperHistory from './components/PastPaperHistory';
+import PastPaperResult from './components/PastPaperResult';
 
 const getFormulaRoutes = () => ({
   path: '/formulas',
@@ -102,6 +108,12 @@ const getOnlineExamRoutes = () => ({
   icon: <QuestionCircleOutlined />,
 });
 
+const getPastPapersRoutes = () => ({
+  path: '/past-papers',
+  name: '历年试卷',
+  icon: <FileTextOutlined />,
+});
+
 const getCompetitionsRoutes = () => ({
   path: '/competitions',
   name: '竞赛介绍',
@@ -120,6 +132,7 @@ const getRoutes = () => ({
     getFormulaRoutes(),
     getProblemsRoutes(),
     getOnlineExamRoutes(),
+    getPastPapersRoutes(),
     getCompetitionsRoutes(),
   ],
 });
@@ -202,6 +215,7 @@ const MainApp = ({ username, onLogout }) => {
                 ),
               }}
               actionsRender={() => [
+                <LanguageSwitcher key="language" />,
                 <QuestionCircleOutlined key="help" />,
               ]}
               menuItemRender={(item, dom) => {
@@ -238,6 +252,10 @@ const MainApp = ({ username, onLogout }) => {
             <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
             <Route path="/problems/*" element={<ProblemsPage />} />
             <Route path="/online-exam" element={<OnlineExam />} />
+            <Route path="/past-papers" element={<PastPapersPage />} />
+            <Route path="/past-papers/exam/:paperId" element={<PastPaperExam />} />
+            <Route path="/past-papers/history" element={<PastPaperHistory />} />
+            <Route path="/past-papers/result/:attemptId" element={<PastPaperResult />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/403" element={<ForbiddenPage />} />
             <Route path="/404" element={<NotFoundPage />} />
