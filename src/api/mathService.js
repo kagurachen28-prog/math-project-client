@@ -72,35 +72,70 @@ export const getFormulaList = async (category, from = 0, to = 100) => {
   return response.data;
 };
 
-// Problem APIs
-export const getProblemCategoryCount = async () => {
-  const response = await apiClient.get(`/problems/category/count`);
+// Mock Problem APIs
+export const getMockProblemCategoryCount = async () => {
+  const response = await apiClient.get(`/mock-problems/category/count`);
   return response.data.count;
 };
 
-export const getProblemCategoryList = async () => {
-  const response = await apiClient.get(`/problems/category/list`);
+export const getMockProblemCategoryList = async () => {
+  const response = await apiClient.get(`/mock-problems/category/list`);
   return response.data;
 };
 
-export const getProblemCountByCategory = async (category) => {
-  const response = await apiClient.get(`/problems/category/problem/count`, {
+export const getMockProblemCountByCategory = async (category) => {
+  const response = await apiClient.get(`/mock-problems/category/problem/count`, {
     params: { category }
   });
   return response.data.count;
 };
 
-export const getProblemsByCategory = async (category) => {
-  const response = await apiClient.get(`/problems/category/problem/list`, {
+export const getMockProblemsByCategory = async (category) => {
+  const response = await apiClient.get(`/mock-problems/category/problem/list`, {
     params: { category }
   });
   return response.data;
 };
 
-export const getPaginatedProblemsByCategory = async (category, from = 0, to = 100) => {
-  const response = await apiClient.get(`/problems/category/problem/list`, {
+export const getPaginatedMockProblemsByCategory = async (category, from = 0, to = 100) => {
+  const response = await apiClient.get(`/mock-problems/category/problem/list`, {
     params: { category, from, to }
   });
+  return response.data;
+};
+
+// Legacy Problem APIs for backward compatibility
+export const getProblemCategoryCount = getMockProblemCategoryCount;
+export const getProblemCategoryList = getMockProblemCategoryList;
+export const getProblemCountByCategory = getMockProblemCountByCategory;
+export const getProblemsByCategory = getMockProblemsByCategory;
+export const getPaginatedProblemsByCategory = getPaginatedMockProblemsByCategory;
+
+// Past Paper Problems APIs
+export const getPastPaperProblems = async (paperId) => {
+  const response = await apiClient.get(`/past-paper-problems/list`, {
+    params: { paperId }
+  });
+  return response.data;
+};
+
+export const getPastPaperProblemDetail = async (id) => {
+  const response = await apiClient.get(`/past-paper-problems/detail/${id}`);
+  return response.data;
+};
+
+export const createPastPaperProblem = async (problemData) => {
+  const response = await apiClient.post(`/past-paper-problems`, problemData);
+  return response.data;
+};
+
+export const updatePastPaperProblem = async (id, problemData) => {
+  const response = await apiClient.put(`/past-paper-problems/${id}`, problemData);
+  return response.data;
+};
+
+export const deletePastPaperProblem = async (id) => {
+  const response = await apiClient.delete(`/past-paper-problems/${id}`);
   return response.data;
 };
 
