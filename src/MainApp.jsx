@@ -24,7 +24,7 @@ import NotFoundPage from './components/ErrorPages/404';
 import ServerErrorPage from './components/ErrorPages/500';
 import PersonalSettingsPage from './components/PersonalSettingsPage';
 import CompetitionInfo from './components/CompetitionInfo';
-import CompetitionInfoIndex from './components/CompetitionInfoIndex';
+import CompetitionInfoIndex from './components/CompetitionsPage';
 
 const getFormulaRoutes = () => ({
   path: '/formulas',

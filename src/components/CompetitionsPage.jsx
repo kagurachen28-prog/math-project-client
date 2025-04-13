@@ -5,7 +5,7 @@ import { getCompetitionCount, getCompetitionList } from '../api/mathService';
 
 const { Title, Text } = Typography;
 
-const CompetitionInfoIndex = () => {
+const Competitions= () => {
   const [count, setCount] = useState(0);
   const [competitions, setCompetitions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +60,6 @@ const CompetitionInfoIndex = () => {
 
   return (
     <div style={{ padding: 24 }}>
-      <Title level={2}>Competitions ({count})</Title>
       <Row gutter={[16, 16]}>
         {competitions.map((comp) => (
           <Col xs={24} sm={12} md={8} lg={6} key={comp.abbreviation}>
@@ -84,4 +83,4 @@ const CompetitionInfoIndex = () => {
   );
 };
 
-export default CompetitionInfoIndex;
+export default Competitions;

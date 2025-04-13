@@ -4,8 +4,7 @@ import { message } from 'antd';
 import Login from './Login';
 import MainApp from './MainApp';
 import SignUpPage from './SignUpPage';
-import CompetitionInfoIndex from './components/CompetitionInfoIndex';
-import CompetitionInfo from './components/CompetitionInfo';
+import CompetitionsPage from './components/CompetitionsPage';
 import 'antd/dist/reset.css';
 
 const App = () => {
@@ -72,8 +71,8 @@ const App = () => {
           <>
             <Route path="/" element={<Login onLogin={handleLogin} />} />
             <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/competitions" element={<CompetitionInfoIndex publicMode={true} />} />
-            <Route path="/competitions/:abbreviation" element={<CompetitionInfo publicMode={true} />} />
+            <Route path="/competitions" element={<CompetitionsPage />} />
+            <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         ) : (

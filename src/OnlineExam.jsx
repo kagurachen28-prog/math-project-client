@@ -124,22 +124,22 @@ const OnlineExamSystem = () => {
     }
   }, [answers, timeLeft, loading, questions]);
 
+  // Navigation prevention function
+  const preventNavigation = (e) => {
+    if (examStarted && timeLeft > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+      Modal.confirm({
+        title: '离开确认',
+        content: '考试尚未提交，确定要离开当前页面吗？',
+        okText: '确定',
+        cancelText: '取消',
+      });
+    }
+  };
+
   // Global navigation blocker - prevents accidental exam exit
   useEffect(() => {
-    const blocker = (tx) => {
-      if (examStarted && timeLeft > 0) {
-        Modal.confirm({
-          title: '离开确认',
-          content: '考试尚未提交，确定要离开当前页面吗？',
-          okText: '确定',
-          cancelText: '取消',
-          onOk: () => tx.retry(),
-        });
-        return false;
-      }
-      return true;
-    };
-
     const handleBeforeUnload = (e) => {
       if (examStarted && timeLeft > 0) {
         e.preventDefault();
@@ -149,20 +149,13 @@ const OnlineExamSystem = () => {
     };
 
     if (examStarted) {
-      // Block all navigation attempts
-      window.blockNavigation = window.addEventListener('beforeunload', handleBeforeUnload);
-      
-      // For React Router or similar SPA navigation
-      if (window.history?.block) {
-        window.unblockNavigation = window.history.block(blocker);
-      }
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      window.addEventListener('popstate', preventNavigation);
     }
 
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      if (window.unblockNavigation) {
-        window.unblockNavigation();
-      }
+      window.removeEventListener('popstate', preventNavigation);
     };
   }, [examStarted, timeLeft]);
 
@@ -323,11 +316,6 @@ const OnlineExamSystem = () => {
             <Text strong style={{ color: token.colorError, fontFamily: 'monospace' }}>
               {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
             </Text>
-            <Button 
-              type="text" 
-              icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-              onClick={toggleFullscreen}
-            />
           </Flex>
         </Flex>
       </Header>
@@ -353,6 +341,10 @@ const OnlineExamSystem = () => {
             <FloatButton
               icon={<UnorderedListOutlined />}
               onClick={() => setVisibleMobileNav(true)}
+            />
+            <FloatButton
+              icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+              onClick={toggleFullscreen}
             />
             <FloatButton
               type="primary"
@@ -396,14 +388,13 @@ const OnlineExamSystem = () => {
               ) : (
               <Button
                 type="primary"
-                danger
                 icon={<CheckOutlined />}
                 onClick={(e) => {
                   e.stopPropagation();
                   console.log('Submit button clicked');
                   handleSubmit();
                 }}
-                style={{ zIndex: 1000 }}
+                style={{ zIndex: 1000, backgroundColor: '#52c41a', borderColor: '#52c41a' }}
               >
                   提交试卷
                 </Button>
