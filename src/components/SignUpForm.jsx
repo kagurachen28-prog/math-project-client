@@ -7,6 +7,7 @@ import {
 } from '@ant-design/pro-components';
 import { message, Progress } from 'antd';
 import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons';
+import { useI18n } from '../i18n';
 
 const calculatePasswordStrength = (password) => {
   let strength = 0;
@@ -21,6 +22,8 @@ const calculatePasswordStrength = (password) => {
 
 const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const { t } = useI18n();
+  
   return (
     <ProForm
       formRef={formRef}
@@ -28,8 +31,8 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
       onFinishFailed={onFinishFailed}
       submitter={{
         searchConfig: {
-          submitText: '注册',
-          resetText: '重置',
+          submitText: t('common.signup'),
+          resetText: t('common.cancel'),
         },
       }}
     >
@@ -39,11 +42,11 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
           size: 'large',
           prefix: <UserOutlined />,
         }}
-        placeholder="请输入用户名"
+        placeholder={t('signup.enter_username')}
         rules={[
           {
             required: true,
-            message: '请输入用户名!',
+            message: t('signup.enter_username'),
           },
         ]}
       />
@@ -54,11 +57,11 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
           prefix: <LockOutlined />,
           onChange: (e) => setPasswordStrength(calculatePasswordStrength(e.target.value)),
         }}
-        placeholder="请输入密码"
+        placeholder={t('signup.enter_password')}
         rules={[
           {
             required: true,
-            message: '请输入密码!',
+            message: t('signup.enter_password'),
           },
         ]}
       />
@@ -77,9 +80,9 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         }
       />
       <div style={{ textAlign: 'center', marginBottom: 16 }}>
-        {passwordStrength >= 75 ? '强' :
-         passwordStrength >= 50 ? '中' :
-         passwordStrength > 0 ? '弱' : ''}
+        {passwordStrength >= 75 ? t('signup.password_strength.strong') :
+         passwordStrength >= 50 ? t('signup.password_strength.medium') :
+         passwordStrength > 0 ? t('signup.password_strength.weak') : ''}
       </div>
       <ProFormText.Password
         name="confirmPassword"
@@ -87,18 +90,18 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
           size: 'large',
           prefix: <LockOutlined />,
         }}
-        placeholder="请确认密码"
+        placeholder={t('signup.confirm_password_text')}
         rules={[
           {
             required: true,
-            message: '请确认密码!',
+            message: t('signup.confirm_password_text'),
           },
           ({ getFieldValue }) => ({
             validator(_, value) {
               if (!value || getFieldValue('password') === value) {
                 return Promise.resolve();
               }
-              return Promise.reject(new Error('两次输入的密码不一致!'));
+              return Promise.reject(new Error(t('signup.password_mismatch')));
             },
           }),
         ]}
@@ -109,15 +112,15 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
           size: 'large',
           prefix: <MailOutlined />,
         }}
-        placeholder="请输入邮箱"
+        placeholder={t('signup.enter_email')}
         rules={[
           {
             required: true,
-            message: '请输入邮箱!',
+            message: t('signup.enter_email'),
           },
           {
             type: 'email',
-            message: '请输入有效的邮箱地址!',
+            message: t('signup.invalid_email'),
           },
         ]}
       />
@@ -129,19 +132,19 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         captchaProps={{
           size: 'large',
         }}
-        placeholder="请输入验证码"
+        placeholder={t('signup.enter_code')}
         captchaTextRender={(timing, count) => {
           if (timing) {
-            return `${count} 秒后重新获取`;
+            return t('signup.resend_in', { seconds: count });
           }
-          return '获取验证码';
+          return t('signup.get_code');
         }}
         name="captcha"
         phoneName="email"
         rules={[
           {
             required: true,
-            message: '请输入验证码!',
+            message: t('signup.enter_code'),
           },
         ]}
         onGetCaptcha={async () => {
@@ -153,11 +156,11 @@ const SignUpForm = ({ formRef, onFinish, onFinishFailed }) => {
         rules={[
           {
             validator: (_, value) =>
-              value ? Promise.resolve() : Promise.reject(new Error('请阅读并同意用户协议')),
+              value ? Promise.resolve() : Promise.reject(new Error(t('signup.agree_required'))),
           },
         ]}
       >
-        我已阅读并同意<a href="#">用户协议</a>
+        {t('signup.agreement')}<a href="#">{t('signup.user_agreement')}</a>
       </ProFormCheckbox>
     </ProForm>
   );

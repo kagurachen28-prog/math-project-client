@@ -5,9 +5,9 @@ import sanitizeHtml from 'sanitize-html';
 import 'highlight.js/styles/github-dark.min.css';
 import 'github-markdown-css/github-markdown.css';
 import { Card, Tabs, Typography, message, Spin } from 'antd';
-import { useParams } from 'react-router-dom';
 import { getCompetitionDetail } from '../api/mathService';
 import { useTechGradient } from '../components/MyTheme';
+import './CompetitionInfo.css';
 
 // Markdown parser config
 marked.setOptions({
@@ -68,16 +68,8 @@ const MarkdownRenderer = ({ content }) => {
 
   return (
     <div 
-      className="markdown-body"
+      className="markdown-body competition-markdown"
       dangerouslySetInnerHTML={{ __html: processedHtml }}
-      style={{
-        padding: 24,
-        borderRadius: 8,
-        backgroundColor: '#fff',
-        border: '1px solid #e8e8e8',
-        fontSize: 15,
-        lineHeight: 1.8
-      }}
     />
   );
 };
@@ -107,38 +99,47 @@ const CompetitionInfo = ({ competition }) => {
   }, [competition]);
 
   if (loading) {
-    return <Spin size="large" style={{ display: 'flex', justifyContent: 'center', marginTop: 48 }} />;
+    return (
+      <div className="competition-info-loading">
+        <Spin size="large" />
+      </div>
+    );
   }
 
   if (!data) {
-    return <div style={{ padding: 24, textAlign: 'center' }}>暂无竞赛详情数据</div>;
+    return (
+      <div className="competition-info-empty">
+        暂无竞赛详情数据
+      </div>
+    );
   }
 
   return (
     <Card
-      style={{
-        borderRadius: 8,
-        border: '1px solid #f0f0f0',
-        background: gradient
-      }}
+      className="competition-info-card"
       title={
-        <Title level={3} style={{ margin: 0 }}>{competition.abbreviation}</Title>
+        <div className="competition-info-header">
+          <Title level={3}>{competition.abbreviation}</Title>
+          <div className="competition-info-titles">
+            <div className="title-cn">{competition.title_cn}</div>
+            <div className="title-en">{competition.title_en}</div>
+          </div>
+        </div>
       }
-      headStyle={{ borderBottom: 'none' }}
-      bodyStyle={{ paddingTop: 0 }}
+      bordered={false}
     >
       <Tabs 
         activeKey={activeTab} 
         onChange={setActiveTab}
-        tabBarStyle={{ marginBottom: 24 }}
+        className="competition-info-tabs"
       >
         <TabPane tab="English" key="en">
-          <div style={{ marginTop: 16 }}>
+          <div className="competition-info-content">
             <MarkdownRenderer content={data.description_en || ''} />
           </div>
         </TabPane>
         <TabPane tab="中文" key="cn">
-          <div style={{ marginTop: 16 }}>
+          <div className="competition-info-content">
             <MarkdownRenderer content={data.description_cn || ''} />
           </div>
         </TabPane>

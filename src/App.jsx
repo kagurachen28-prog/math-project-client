@@ -5,16 +5,22 @@ import Login from './Login';
 import MainApp from './MainApp';
 import SignUpPage from './SignUpPage';
 import CompetitionsPage from './components/CompetitionsPage';
+import { I18nProvider } from './i18n';
 import 'antd/dist/reset.css';
 
 const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState('');
+  const [shouldRedirect, setShouldRedirect] = useState(false);
 
-  const handleLogin = (username) => {
-    setIsLoggedIn(true);
-    setUsername(username);
-    message.success('登录成功');
+  const handleLogin = async (username) => {
+    return new Promise((resolve) => {
+      setIsLoggedIn(true);
+      setUsername(username);
+      setShouldRedirect(true);
+      message.success('登录成功');
+      resolve(true);
+    });
   };
 
   const handleLogout = () => {
@@ -31,8 +37,6 @@ const App = () => {
       return false;
     }
     
-    // Here you would typically make an API call to validate the token
-    // For now we'll just check token existence and basic format
     const isValid = token && token.length > 10; // Simple validation
     
     if (!isValid) {
@@ -54,7 +58,6 @@ const App = () => {
       });
     }
 
-    // Set up periodic token validation
     const interval = setInterval(() => {
       if (isLoggedIn) {
         validateToken();
@@ -64,30 +67,43 @@ const App = () => {
     return () => clearInterval(interval);
   }, [isLoggedIn]);
 
+  // 登录后的重定向逻辑
+  useEffect(() => {
+    if (isLoggedIn && shouldRedirect) {
+      // 重置重定向标志，避免重复重定向
+      setShouldRedirect(false);
+    }
+  }, [isLoggedIn, shouldRedirect]);
+
   return (
-    <Router>
-      <Routes>
-        {!isLoggedIn ? (
-          <>
-            <Route path="/" element={<Login onLogin={handleLogin} />} />
-            <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/competitions" element={<CompetitionsPage />} />
-            <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </>
-        ) : (
-          <Route
-            path="/*"
-            element={
-              <MainApp 
-                username={username}
-                onLogout={handleLogout}
+    <I18nProvider defaultLocale="zh">
+      <Router>
+        <Routes>
+          {!isLoggedIn ? (
+            <>
+              <Route path="/" element={<Login onLogin={handleLogin} />} />
+              <Route path="/signup" element={<SignUpPage />} />
+              <Route path="/competitions" element={<CompetitionsPage />} />
+              <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </>
+          ) : (
+            <>
+              <Route path="/" element={<Navigate to="/welcome" replace />} />
+              <Route
+                path="/*"
+                element={
+                  <MainApp 
+                    username={username}
+                    onLogout={handleLogout}
+                  />
+                }
               />
-            }
-          />
-        )}
-      </Routes>
-    </Router>
+            </>
+          )}
+        </Routes>
+      </Router>
+    </I18nProvider>
   );
 };
 

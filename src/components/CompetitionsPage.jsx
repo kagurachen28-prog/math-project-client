@@ -3,6 +3,7 @@ import { Tabs, Typography, message, Spin } from 'antd';
 import { ProCard } from '@ant-design/pro-components';
 import { getCompetitionCount, getCompetitionList } from '../api/mathService';
 import CompetitionInfo from './CompetitionInfo';
+import './CompetitionsPage.css';
 
 const { Title, Text } = Typography;
 
@@ -50,16 +51,16 @@ const Competitions = () => {
 
   if (loading) {
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
+      <div className="competitions-loading">
         <Spin size="large" />
-        <Title level={4} style={{ marginTop: 16 }}>加载竞赛信息中...</Title>
+        <Title level={4}>加载竞赛信息中...</Title>
       </div>
     );
   }
 
   if (competitions.length === 0) {
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
+      <div className="competitions-empty">
         <Title level={2}>暂无竞赛信息</Title>
         <Text type="secondary">请稍后再试</Text>
       </div>
@@ -74,17 +75,17 @@ const Competitions = () => {
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="competitions-container">
       {Object.entries(groupedCompetitions).map(([country, comps]) => (
         <ProCard
           key={country}
-          title={country}
+          title={<Title level={4} className="country-title">{country}</Title>}
           ghost
           collapsible
           headerBordered
-          style={{ marginBottom: 16 }}
+          className="competition-group-card"
         >
-          <div style={{ display: 'flex' }}>
+          <div className="competition-content">
             <Tabs
               tabPosition="left"
               onChange={handleCompetitionSelect}
@@ -92,38 +93,17 @@ const Competitions = () => {
               items={comps.map((comp) => ({
                 key: comp.abbreviation,
                 label: (
-                  <div style={{ 
-                    padding: '8px 0',
-                    textAlign: 'left',
-                    width: '200px'  // 设置固定宽度
-                  }}>
-                    <div style={{ 
-                      fontWeight: 'bold',
-                      whiteSpace: 'normal',
-                      wordBreak: 'break-word'
-                    }}>{comp.abbreviation}</div>
-                    <div style={{ 
-                      fontSize: '12px',
-                      color: 'rgba(0, 0, 0, 0.45)',
-                      whiteSpace: 'normal',
-                      wordBreak: 'break-word'
-                    }}>{comp.title_cn}</div>
+                  <div className="competition-tab-label">
+                    <div className="competition-abbr">{comp.abbreviation}</div>
+                    <div className="competition-title">{comp.title_cn}</div>
                   </div>
                 ),
                 children: selectedCompetition && selectedCompetition.abbreviation === comp.abbreviation && (
-                  <div style={{ padding: '0 16px', flex: 1 }}>
+                  <div className="competition-detail">
                     <CompetitionInfo competition={selectedCompetition} />
                   </div>
                 )
               }))}
-              style={{ 
-                flex: 1,
-                '.ant-tabs-nav': { 
-                  width: '200px',
-                  backgroundColor: '#fafafa',
-                  borderRight: '1px solid #f0f0f0',
-                }
-              }}
             />
           </div>
         </ProCard>

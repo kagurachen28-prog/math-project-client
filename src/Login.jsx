@@ -35,24 +35,27 @@ const Login = ({ onLogin }) => {
   const handleLogin = async (values) => {
     console.log('Login attempt with:', values);
     setLoading(true);
+
     try {
-      const response = await axios.post('http://localhost:8888/api/login', 
+      const response = await axios.post('/api/login', 
         JSON.stringify({
-          username: values.username,
+          email: values.username,
           password: values.password
         }), 
         {
+          withCredentials: true,
           headers: {
             'Content-Type': 'application/json'
           }
         }
       );
       
-      if (response && response.status === 200 && response.data && response.data.success) {
+      if (response && response.status === 200 && response.data) {
         const token = response.data?.token || response.data?.access_token;
         if (token) {
           localStorage.setItem('authToken', token);
-          onLogin(values.username);
+          // 直接调用 onLogin，让 App 组件处理重定向
+          await onLogin(values.username);
         } else {
           message.error({
             content: '登录失败: 无效的令牌',

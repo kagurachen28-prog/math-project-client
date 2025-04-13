@@ -5,34 +5,40 @@ import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SignUpForm from './components/SignUpForm';
 import { theme } from 'antd';
+import { useI18n } from './i18n';
+import LanguageSwitcher from './components/common/LanguageSwitcher';
 
 const SignUpPage = () => {
   const { token } = theme.useToken();
   const navigate = useNavigate();
   const formRef = useRef();
+  const { t } = useI18n();
 
   const handleSubmit = async (values) => {
     try {
       // 这里调用你的注册API
       console.log('注册数据:', values);
-      message.success('注册成功！');
+      message.success(t('signup.signup_success'));
       // 注册成功后可以跳转到登录页或其他页面
       // history.push('/user/login');
     } catch (error) {
-      message.error('注册失败，请重试！');
+      message.error(t('signup.signup_failed'));
     }
   };
 
   return (
     <ProConfigProvider hashed={false}>
       <div style={{ backgroundColor: token.colorBgContainer }}>
+        <div style={{ position: 'absolute', top: 16, right: 16 }}>
+          <LanguageSwitcher />
+        </div>
         <LoginForm
           logo="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
           title="Math++"
-          subTitle="九章为舟，算法作桨"
+          subTitle={t('signup.subtitle')}
           submitter={{
             searchConfig: {
-              submitText: '注册',
+              submitText: t('common.signup'),
             },
             submitButtonProps: {
               size: 'large',
@@ -47,7 +53,7 @@ const SignUpPage = () => {
             formRef={formRef}
             onFinish={handleSubmit}
             onFinishFailed={() => {
-              message.error('请正确填写所有字段');
+              message.error(t('signup.please_fill'));
             }}
           />
           <Button 
@@ -55,7 +61,7 @@ const SignUpPage = () => {
             onClick={() => navigate(-1)}
             style={{ width: '100%', textAlign: 'center', marginTop: 16 }}
           >
-            ← 返回登录
+            ← {t('signup.return_login')}
           </Button>
         </LoginForm>
       </div>
