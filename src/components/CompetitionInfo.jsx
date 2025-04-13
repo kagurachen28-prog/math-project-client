@@ -5,7 +5,7 @@ import sanitizeHtml from 'sanitize-html';
 import 'highlight.js/styles/github-dark.min.css';
 import 'github-markdown-css/github-markdown.css';
 import { Card, Tabs, Typography, message, Spin } from 'antd';
-import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getCompetitionDetail } from '../api/mathService';
 import { useTechGradient } from '../components/MyTheme';
 
@@ -82,9 +82,7 @@ const MarkdownRenderer = ({ content }) => {
   );
 };
 
-const CompetitionInfo = () => {
-  const { abbreviation } = useParams();
-  const navigate = useNavigate();
+const CompetitionInfo = ({ competition }) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('en');
@@ -92,40 +90,39 @@ const CompetitionInfo = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+      if (!competition?.abbreviation) return;
+      
       try {
         setLoading(true);
-        const competitionData = await getCompetitionDetail(abbreviation);
+        const competitionData = await getCompetitionDetail(competition.abbreviation);
         setData(competitionData);
       } catch (error) {
         console.error('Failed to fetch competition details:', error);
-        if (error.response?.status === 401) {
-          navigate('/login');
-        }
+        message.error('获取竞赛详情失败');
       } finally {
         setLoading(false);
       }
     };
-
     fetchData();
-  }, [abbreviation, navigate]);
+  }, [competition]);
 
   if (loading) {
     return <Spin size="large" style={{ display: 'flex', justifyContent: 'center', marginTop: 48 }} />;
   }
 
   if (!data) {
-    return <div style={{ padding: 24, textAlign: 'center' }}>Failed to load competition data</div>;
+    return <div style={{ padding: 24, textAlign: 'center' }}>暂无竞赛详情数据</div>;
   }
 
   return (
     <Card
       style={{
-        borderRadius: 0,
-        border: 0,
+        borderRadius: 8,
+        border: '1px solid #f0f0f0',
         background: gradient
       }}
       title={
-        <Title level={3} style={{ margin: 0 }}>{abbreviation}</Title>
+        <Title level={3} style={{ margin: 0 }}>{competition.abbreviation}</Title>
       }
       headStyle={{ borderBottom: 'none' }}
       bodyStyle={{ paddingTop: 0 }}
