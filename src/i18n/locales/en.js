@@ -87,5 +87,68 @@ export default {
     invalidCredentials: "Invalid username or password",
     serverError: "Login service unavailable",
     verificationCodeSent: "Verification code sent: 1234"
+  },
+  exam: {
+    title: "Math Certification Exam",
+    description: "Exam Description",
+    instructions: {
+      fullscreen: "The exam will automatically enter fullscreen mode",
+      fullscreenDesc: "To ensure exam fairness, the exam will automatically enter fullscreen mode. You will need to confirm before exiting fullscreen.",
+      totalQuestions: "This exam contains 25 questions, with a time limit of 75 minutes",
+      scoring: "Each question is worth 5 points, total score 125",
+      timeLimit: "Please complete all questions within the time limit",
+      autoSubmit: "The system will automatically submit when time is up"
+    },
+    start: "Start Exam",
+    loading: "Loading exam questions...",
+    loadError: "Failed to load exam questions, please try again",
+    reload: "Reload",
+    question: "Question {num} (5 points)",
+    answered: "Answered",
+    unanswered: "Unanswered",
+    navigation: "Question Navigation",
+    completed: "{answered}/{total} Completed",
+    examInfo: "Exam Information",
+    timeRemaining: "Time Remaining",
+    progress: "Progress",
+    duration: "Duration",
+    submit: "Submit",
+    continue: "Continue",
+    next: "Next",
+    prev: "Previous",
+    confirmSubmit: {
+      title: "Confirm Submission",
+      content: "You are about to submit the exam. You cannot modify answers after submission. Are you sure?",
+      ok: "Submit",
+      cancel: "Continue Exam"
+    },
+    confirmExit: {
+      title: "Confirm Exit Fullscreen",
+      content: "The exam is not finished. Exiting fullscreen mode may be considered a violation.",
+      ok: "Exit",
+      cancel: "Continue Exam",
+      warning: "Warning",
+      description: "The exam is not finished. Exiting fullscreen mode may be considered a violation."
+    },
+    navigationDrawer: "Question Navigation",
+    infoDrawer: "Exam Information"
+  },
+  problems: {
+    number: "Number",
+    question: "Question",
+    difficulty: "Difficulty",
+    actions: "Actions",
+    filter: {
+      solved: "Solved",
+      unsolved: "Unsolved"
+    },
+    status: {
+      solved: "Solved",
+      unsolved: "Not solved"
+    },
+    close: "Close",
+    submit: "Submit",
+    correct: "Correct",
+    incorrect: "Incorrect"
   }
 }

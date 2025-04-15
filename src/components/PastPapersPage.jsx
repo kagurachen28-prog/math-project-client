@@ -96,41 +96,41 @@ const PastPapersPage = () => {
   // 表格列定义
   const columns = [
     {
-      title: '试卷名称',
-      dataIndex: locale === 'zh' ? 'title_cn' : 'title_en',
+      title: locale === 'zh' ? '试卷名称' : 'Paper Name',
+      dataIndex: locale === 'zh' ? 'description_cn' : 'description_en',
       key: 'title',
     },
     {
-      title: '年份',
+      title: locale === 'zh' ? '年份' : 'Year',
       dataIndex: 'year',
       key: 'year',
     },
     {
-      title: '竞赛',
+      title: locale === 'zh' ? '竞赛' : 'Competition',
       key: 'competition',
       render: (_, record) => {
         const competition = competitions.find(c => c.id === record.competition_id);
-        return competition ? competition.name : '未分类';
+        return competition ? competition.name : (locale === 'zh' ? '未分类' : 'Uncategorized');
       },
     },
     {
-      title: '难度',
+      title: locale === 'zh' ? '难度' : 'Difficulty',
       dataIndex: 'difficulty',
       key: 'difficulty',
-      render: (difficulty) => difficulty ? `${difficulty.toFixed(1)}/5.0` : '未知',
+      render: (difficulty) => difficulty ? `${difficulty.toFixed(1)}/5.0` : (locale === 'zh' ? '未知' : 'Unknown'),
     },
     {
-      title: '时长',
+      title: locale === 'zh' ? '时长' : 'Duration',
       dataIndex: 'duration',
       key: 'duration',
-      render: (duration) => duration ? `${duration}分钟` : '不限时',
+      render: (duration) => duration ? `${duration}${locale === 'zh' ? '分钟' : ' min'}` : (locale === 'zh' ? '不限时' : 'No limit'),
     },
     {
-      title: '操作',
+      title: locale === 'zh' ? '操作' : 'Action',
       key: 'action',
       render: (_, record) => (
         <Button type="primary" onClick={() => startPaper(record.paper_id)}>
-          开始做题
+          {locale === 'zh' ? '开始做题' : 'Start'}
         </Button>
       ),
     },
@@ -140,9 +140,9 @@ const PastPapersPage = () => {
     <Card>
       <Space direction="vertical" style={{ width: '100%' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Title level={3}>历年试卷</Title>
+          <Title level={3}>{locale === 'zh' ? '历年试卷' : 'Past Papers'}</Title>
           <Button type="default" onClick={viewHistory}>
-            做题历史
+            {locale === 'zh' ? '做题历史' : 'History'}
           </Button>
         </div>
         
@@ -151,14 +151,14 @@ const PastPapersPage = () => {
         <Row gutter={16} style={{ marginBottom: 16 }}>
           <Col>
             <Space>
-              <Text>选择年份:</Text>
+              <Text>{locale === 'zh' ? '选择年份:' : 'Select Year:'}</Text>
               <Select
                 style={{ width: 120 }}
                 value={selectedYear}
                 onChange={setSelectedYear}
                 loading={loading}
                 allowClear
-                placeholder="全部年份"
+                placeholder={locale === 'zh' ? '全部年份' : 'All Years'}
               >
                 {years.map(year => (
                   <Option key={year} value={year}>{year}</Option>
@@ -168,14 +168,14 @@ const PastPapersPage = () => {
           </Col>
           <Col>
             <Space>
-              <Text>选择竞赛:</Text>
+              <Text>{locale === 'zh' ? '选择竞赛:' : 'Select Competition:'}</Text>
               <Select
                 style={{ width: 160 }}
                 value={selectedCompetition}
                 onChange={setSelectedCompetition}
                 loading={loading}
                 allowClear
-                placeholder="全部竞赛"
+                placeholder={locale === 'zh' ? '全部竞赛' : 'All Competitions'}
               >
                 {competitions.map(comp => (
                   <Option key={comp.id} value={comp.id}>{comp.name}</Option>

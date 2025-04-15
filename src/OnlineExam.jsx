@@ -22,6 +22,7 @@ import {
 } from 'antd';
 import { getRandomExamQuestions } from './api/mathService';
 import { renderProblemContent } from './components/ProblemRenderer';
+import { useI18n } from './i18n';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -44,6 +45,7 @@ const { Countdown } = Statistic;
 const { useToken } = theme;
 
 const OnlineExamSystem = () => {
+  const { locale, t } = useI18n();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
@@ -63,9 +65,9 @@ const OnlineExamSystem = () => {
       document.documentElement.requestFullscreen()
         .then(() => {
           setIsFullscreen(true);
-          message.success('已进入全屏模式');
+          message.success(locale === 'zh' ? '已进入全屏模式' : 'Entered fullscreen mode');
         })
-        .catch(err => message.error('无法进入全屏模式: ' + err.message));
+        .catch(err => message.error((locale === 'zh' ? '无法进入全屏模式: ' : 'Failed to enter fullscreen mode: ') + err.message));
     } else {
       if (timeLeft > 0 && examStarted) {
         setConfirmExitVisible(true);
@@ -79,9 +81,9 @@ const OnlineExamSystem = () => {
     document.exitFullscreen()
       .then(() => {
         setIsFullscreen(false);
-        message.success('已退出全屏模式');
+        message.success(locale === 'zh' ? '已退出全屏模式' : 'Exited fullscreen mode');
       })
-      .catch(err => message.error('无法退出全屏模式: ' + err.message));
+      .catch(err => message.error((locale === 'zh' ? '无法退出全屏模式: ' : 'Failed to exit fullscreen mode: ') + err.message));
   };
 
   useEffect(() => {
@@ -201,13 +203,13 @@ const OnlineExamSystem = () => {
       <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
         <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
           <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>{t('exam.title')}</Title>
           </Flex>
         </Header>
         <Layout>
           <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
             <Progress type="circle" percent={0} status="active" />
-            <Paragraph style={{ marginTop: 16 }}>正在加载考试题目...</Paragraph>
+            <Paragraph style={{ marginTop: 16 }}>{t('exam.loading')}</Paragraph>
           </Flex>
         </Layout>
       </Layout>
@@ -219,38 +221,38 @@ const OnlineExamSystem = () => {
       <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
         <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
           <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>{t('exam.title')}</Title>
           </Flex>
         </Header>
         <Layout>
           <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
             <Card style={{ width: '100%', maxWidth: 600, borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
               <Flex vertical align="center">
-                <Title level={2}>考试说明</Title>
+                <Title level={2}>{t('exam.description')}</Title>
                 <Divider />
                 <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                   <Alert 
                     type="info" 
-                    message="考试将自动进入全屏模式"
-                    description="为保证考试的公平性，开始考试后将自动进入全屏模式。如需退出全屏，系统会提示确认。"
+                    message={t('exam.instructions.fullscreen')}
+                    description={t('exam.instructions.fullscreenDesc')}
                     showIcon
                   />
                   <Flex vertical gap={12}>
                     <Flex align="center" gap={8}>
                       <Badge count={1} style={{ backgroundColor: token.colorPrimary }} />
-                      <Text>本次考试共25题，考试时间75分钟</Text>
+                      <Text>{t('exam.instructions.totalQuestions')}</Text>
                     </Flex>
                     <Flex align="center" gap={8}>
                       <Badge count={2} style={{ backgroundColor: token.colorPrimary }} />
-                      <Text>每题5分，满分125分</Text>
+                      <Text>{t('exam.instructions.scoring')}</Text>
                     </Flex>
                     <Flex align="center" gap={8}>
                       <Badge count={3} style={{ backgroundColor: token.colorPrimary }} />
-                      <Text>请在规定时间内完成所有题目</Text>
+                      <Text>{t('exam.instructions.timeLimit')}</Text>
                     </Flex>
                     <Flex align="center" gap={8}>
                       <Badge count={4} style={{ backgroundColor: token.colorPrimary }} />
-                      <Text>时间结束后系统将自动提交</Text>
+                      <Text>{t('exam.instructions.autoSubmit')}</Text>
                     </Flex>
                   </Flex>
                 </Space>
@@ -261,7 +263,7 @@ const OnlineExamSystem = () => {
                   onClick={handleStartExam}
                   style={{ minWidth: 160 }}
                 >
-                  开始考试
+                  {t('exam.start')}
                 </Button>
               </Flex>
             </Card>
@@ -276,14 +278,14 @@ const OnlineExamSystem = () => {
       <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
         <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
           <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>数学能力认证考试</Title>
+            <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>{t('exam.title')}</Title>
           </Flex>
         </Header>
         <Layout>
           <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
-            <Paragraph>无法加载考试题目，请稍后再试</Paragraph>
+            <Paragraph>{t('exam.loadError')}</Paragraph>
             <Button type="primary" onClick={() => window.location.reload()}>
-              重新加载
+              {t('exam.reload')}
             </Button>
           </Flex>
         </Layout>
@@ -300,11 +302,11 @@ const OnlineExamSystem = () => {
   const handleNavigation = (direction) => {
     if (direction === 'next' && currentIndex === questions.length - 1) {
       Modal.confirm({
-        title: '确认提交',
+        title: t('exam.confirmSubmit.title'),
         icon: <ExclamationCircleOutlined />,
-        content: '您即将提交试卷，提交后将无法修改答案。确定要提交吗？',
-        okText: '确认提交',
-        cancelText: '继续答题',
+        content: t('exam.confirmSubmit.content'),
+        okText: t('exam.confirmSubmit.ok'),
+        cancelText: t('exam.confirmSubmit.cancel'),
         onOk: handleSubmit,
       });
       return;
@@ -331,8 +333,8 @@ const OnlineExamSystem = () => {
 
   const handleAutoSubmit = () => {
     Modal.info({
-      title: '考试时间已到',
-      content: '系统已自动提交试卷',
+      title: t('exam.autoSubmit.title'),
+      content: t('exam.autoSubmit.content'),
       onOk: () => {
         const score = answers.filter(a => a !== null).length * 5;
         window.location.href = `/examresult?score=${score}`;
@@ -342,11 +344,11 @@ const OnlineExamSystem = () => {
 
   const handleExitConfirm = () => {
     Modal.confirm({
-      title: '确认退出',
+      title: t('exam.confirmExit.title'),
       icon: <ExclamationCircleOutlined />,
-      content: '考试尚未结束，退出全屏模式可能会被视为违规行为。确定要继续吗？',
-      okText: '确认退出',
-      cancelText: '继续考试',
+      content: t('exam.confirmExit.content'),
+      okText: t('exam.confirmExit.ok'),
+      cancelText: t('exam.confirmExit.cancel'),
       onOk: exitFullscreen,
     });
   };
@@ -355,8 +357,13 @@ const OnlineExamSystem = () => {
     <div className="question-navigation">
       <Flex vertical gap={16}>
         <Flex justify="space-between" align="center">
-          <Text strong>题目导航</Text>
-          <Text type="secondary">已答 {answers.filter(Boolean).length}/25</Text>
+          <Text strong>{t('exam.navigation')}</Text>
+          <Text type="secondary">
+            {t('exam.completed', { 
+              answered: answers.filter(Boolean).length,
+              total: questions.length 
+            })}
+          </Text>
         </Flex>
         
         <div className="question-grid" style={{ 
@@ -426,17 +433,17 @@ const OnlineExamSystem = () => {
           danger 
           onClick={() => {
             Modal.confirm({
-              title: '确认提交',
+              title: t('exam.confirmSubmit.title'),
               icon: <ExclamationCircleOutlined />,
-              content: '您即将提交试卷，提交后将无法修改答案。确定要提交吗？',
-              okText: '确认提交',
-              cancelText: '继续答题',
+              content: t('exam.confirmSubmit.content'),
+              okText: t('exam.confirmSubmit.ok'),
+              cancelText: t('exam.confirmSubmit.cancel'),
               onOk: handleSubmit,
             });
           }}
           style={{ marginTop: 12 }}
         >
-          交卷
+          {t('exam.submit')}
         </Button>
       </Flex>
     </div>
@@ -511,10 +518,10 @@ const OnlineExamSystem = () => {
               <Card
                 title={
                   <Flex justify="space-between" align="center">
-                    <span>第 {currentIndex + 1} 题（5 分）</span>
+                    <span>{t('exam.question', { num: currentIndex + 1 })}</span>
                     <Badge 
                       status={answers[currentIndex] !== null ? "success" : "default"} 
-                      text={answers[currentIndex] !== null ? "已作答" : "未作答"} 
+                      text={answers[currentIndex] !== null ? t('exam.answered') : t('exam.unanswered')} 
                     />
                   </Flex>
                 }
@@ -529,7 +536,7 @@ const OnlineExamSystem = () => {
                     {questions[currentIndex]?.question ? (
                       <span dangerouslySetInnerHTML={{ __html: questions[currentIndex].question }} />
                     ) : (
-                      '题目加载中...'
+                      t('exam.loadingQuestion')
                     )}
                   </Typography.Title>
                   <div className="answer-options">
@@ -645,14 +652,14 @@ const OnlineExamSystem = () => {
                   onClick={() => handleNavigation('prev')}
                   disabled={currentIndex === 0}
                 >
-                  上一题
+                  {t('exam.prev')}
                 </Button>
                 <Button
                   size="large"
                   type="primary"
                   onClick={() => handleNavigation('next')}
                 >
-                  {currentIndex < questions.length - 1 ? '下一题' : '交卷'}
+                  {currentIndex < questions.length - 1 ? t('exam.next') : t('exam.submit')}
                 </Button>
               </Flex>
             </div>
@@ -661,7 +668,7 @@ const OnlineExamSystem = () => {
 
         {/* Mobile Navigation Drawer */}
         <Drawer
-          title="题目导航"
+          title={t('exam.navigationDrawer')}
           placement="left"
           onClose={() => setVisibleMobileNav(false)}
           open={visibleMobileNav}
@@ -672,7 +679,7 @@ const OnlineExamSystem = () => {
 
         {/* Exam Info Drawer */}
         <Drawer
-          title="考试信息"
+          title={t('exam.infoDrawer')}
           placement="right"
           onClose={() => setShowInfoDrawer(false)}
           open={showInfoDrawer}
@@ -680,11 +687,11 @@ const OnlineExamSystem = () => {
         >
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
             <Flex vertical gap={8}>
-              <Text strong>考试时间</Text>
-              <Text>75分钟</Text>
+              <Text strong>{t('exam.duration')}</Text>
+              <Text>75{locale === 'zh' ? '分钟' : ' minutes'}</Text>
             </Flex>
             <Flex vertical gap={8}>
-              <Text strong>剩余时间</Text>
+              <Text strong>{t('exam.timeRemaining')}</Text>
               <Statistic.Countdown 
                 value={Date.now() + timeLeft * 1000} 
                 format="HH:mm:ss" 
@@ -692,7 +699,7 @@ const OnlineExamSystem = () => {
               />
             </Flex>
             <Flex vertical gap={8}>
-              <Text strong>答题进度</Text>
+              <Text strong>{t('exam.progress')}</Text>
               <Progress 
                 percent={answeredPercentage}
                 format={() => `${answers.filter(Boolean).length}/${questions.length}`}
@@ -705,40 +712,40 @@ const OnlineExamSystem = () => {
               danger
               onClick={() => {
                 Modal.confirm({
-                  title: '确认提交',
+                  title: t('exam.confirmSubmit.title'),
                   icon: <ExclamationCircleOutlined />,
-                  content: '您即将提交试卷，提交后将无法修改答案。确定要提交吗？',
-                  okText: '确认提交',
-                  cancelText: '继续答题',
+                  content: t('exam.confirmSubmit.content'),
+                  okText: t('exam.confirmSubmit.ok'),
+                  cancelText: t('exam.confirmSubmit.cancel'),
                   onOk: handleSubmit,
                 });
               }}
             >
-              交卷
+              {t('exam.submit')}
             </Button>
           </Space>
         </Drawer>
 
         {/* Exit Confirmation Modal */}
         <Modal
-          title="确认退出全屏模式"
+          title={t('exam.confirmExit.title')}
           open={confirmExitVisible}
           onCancel={() => setConfirmExitVisible(false)}
           onOk={() => {
             setConfirmExitVisible(false);
             exitFullscreen();
           }}
-          okText="确认退出"
-          cancelText="继续考试"
+          okText={t('exam.confirmExit.ok')}
+          cancelText={t('exam.confirmExit.cancel')}
         >
           <Flex vertical gap={16}>
             <Alert
-              message="警告"
-              description="考试尚未结束，退出全屏模式可能会被视为违规行为。"
+              message={t('exam.confirmExit.warning')}
+              description={t('exam.confirmExit.description')}
               type="warning"
               showIcon
             />
-            <Text>确定要退出全屏模式吗？</Text>
+            <Text>{t('exam.confirmExit.content')}</Text>
           </Flex>
         </Modal>
 
@@ -749,18 +756,18 @@ const OnlineExamSystem = () => {
         >
           <FloatButton
             icon={<UnorderedListOutlined />}
-            tooltip="题目导航"
+            tooltip={t('exam.navigationDrawer')}
             onClick={() => setVisibleMobileNav(true)}
           />
           <FloatButton
             icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-            tooltip={isFullscreen ? "退出全屏" : "全屏模式"}
+            tooltip={isFullscreen ? t('exam.confirmExit.ok') : t('exam.instructions.fullscreen')}
             onClick={toggleFullscreen}
           />
           <FloatButton 
             type="primary"
             icon={<InfoCircleOutlined />}
-            tooltip="考试信息"
+            tooltip={t('exam.examInfo')}
             onClick={() => setShowInfoDrawer(true)}
           />
         </FloatButton.Group>
