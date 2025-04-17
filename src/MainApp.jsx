@@ -222,7 +222,6 @@ const MainApp = ({ username, onLogout }) => {
               actionsRender={() => [
                 <LanguageSwitcher key="language" />,
                 <ThemeSwitcher key="theme" />,
-                <QuestionCircleOutlined key="help" />,
               ]}
               menuItemRender={(item, dom) => {
                 const isActive = pathname.startsWith(item.path) || 

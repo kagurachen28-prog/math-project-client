@@ -28,21 +28,16 @@ import {
   ClockCircleOutlined, 
   UnorderedListOutlined,
   LeftOutlined,
-  RightOutlined,
-  CheckOutlined,
   FullscreenOutlined,
   FullscreenExitOutlined,
-  QuestionCircleOutlined,
   ExclamationCircleOutlined,
   MenuOutlined,
-  ArrowLeftOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
 
 const { useBreakpoint } = Grid;
 const { Header, Content, Sider } = Layout;
 const { Title, Paragraph, Text } = Typography;
-const { Countdown } = Statistic;
 const { useToken } = theme;
 
 const OnlineExamSystem = () => {
@@ -208,7 +203,7 @@ const OnlineExamSystem = () => {
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [loading, questions, examStarted]);
+  }, [loading, questions, examStarted, handleAutoSubmit]);
 
   // Auto-save mechanism - runs only when not loading and questions are loaded
   useEffect(() => {
