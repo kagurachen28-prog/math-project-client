@@ -21,6 +21,7 @@ import axios from 'axios';
 import MathCCGenerator from './components/MathCCGenerator';
 import LanguageSwitcher from './components/common/LanguageSwitcher';
 import { useI18n } from './i18n';
+import { prefetchEssentialData } from './api/mathService';
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -55,6 +56,16 @@ const Login = ({ onLogin }) => {
         const token = response.data?.token || response.data?.access_token;
         if (token) {
           localStorage.setItem('authToken', token);
+          
+          // Prefetch essential data after successful login to avoid multiple API calls
+          try {
+            await prefetchEssentialData();
+            console.log('Essential data prefetched successfully');
+          } catch (prefetchError) {
+            console.error('Error prefetching data:', prefetchError);
+            // Continue with login even if prefetch fails
+          }
+          
           await onLogin(values.username);
           message.success({
             content: t('login.welcome'),

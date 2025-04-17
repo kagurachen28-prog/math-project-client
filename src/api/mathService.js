@@ -1,12 +1,21 @@
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:8888/api';
+// Use environment variable with fallback to localhost for development
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8888/api';
 
 // Create axios instance with auth
 const apiClient = axios.create({
   baseURL: API_BASE,
   withCredentials: true // Enable sending cookies with all requests
 });
+
+// Cache storage for API responses
+const apiCache = {
+  knowledgeAggregate: null,
+  mockProblemsAggregate: null,
+  cacheExpiry: {},
+  CACHE_DURATION: 5 * 60 * 1000, // 5 minutes in milliseconds
+};
 
 // Add auth interceptor
 apiClient.interceptors.request.use((config) => {
@@ -24,24 +33,138 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   response => response,
   error => {
-    console.error('API Error:', error.response?.status, error.response?.data);
-    if (error.response?.status === 401) {
-      localStorage.removeItem('authToken');
-      window.location.href = '/login';
+    // Network or server connectivity errors
+    if (!error.response) {
+      console.error('Network Error: Unable to connect to the server');
+      // You could dispatch a global notification here or trigger a UI feedback
+      return Promise.reject({
+        message: 'Unable to connect to server. Please check your internet connection.',
+        originalError: error
+      });
+    }
+
+    const { status, data } = error.response;
+    console.error(`API Error: ${status}`, data);
+
+    // Handle different error status codes
+    switch (status) {
+      case 401: // Unauthorized
+        localStorage.removeItem('authToken');
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login?session_expired=true';
+        }
+        break;
+      case 403: // Forbidden
+        // Handle permission errors
+        break;
+      case 404: // Not Found
+        // Handle resource not found
+        break;
+      case 500: case 502: case 503: case 504: // Server errors
+        // Handle server errors
+        break;
+      default:
+        // Handle other errors
+        break;
     }
     return Promise.reject(error);
   }
 );
 
+// New method to check if cache is valid
+const isCacheValid = (cacheKey) => {
+  if (!apiCache[cacheKey]) return false;
+  
+  const expiryTime = apiCache.cacheExpiry[cacheKey];
+  if (!expiryTime || Date.now() > expiryTime) return false;
+  
+  return true;
+};
+
+// New aggregated data fetch methods with caching
+export const getAggregatedKnowledgeData = async (forceRefresh = false) => {
+  if (!forceRefresh && isCacheValid('knowledgeAggregate')) {
+    console.log('Using cached knowledge data');
+    return apiCache.knowledgeAggregate;
+  }
+
+  try {
+    const response = await apiClient.get(`/knowledge/aggregate`);
+    
+    // Cache the response data
+    apiCache.knowledgeAggregate = response.data;
+    apiCache.cacheExpiry.knowledgeAggregate = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log('Fetched and cached knowledge aggregate data');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch aggregated knowledge data:', error);
+    throw error;
+  }
+};
+
+export const getAggregatedMockProblemsData = async (forceRefresh = false) => {
+  if (!forceRefresh && isCacheValid('mockProblemsAggregate')) {
+    console.log('Using cached mock problems data');
+    return apiCache.mockProblemsAggregate;
+  }
+
+  try {
+    const response = await apiClient.get(`/mock-problems/aggregate`);
+    
+    // Cache the response data
+    apiCache.mockProblemsAggregate = response.data;
+    apiCache.cacheExpiry.mockProblemsAggregate = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log('Fetched and cached mock problems aggregate data');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch aggregated mock problems data:', error);
+    throw error;
+  }
+};
+
+// Method to prefetch essential data on login to avoid multiple sequential requests
+export const prefetchEssentialData = async () => {
+  console.log('Prefetching essential application data...');
+  try {
+    // Fetch all aggregated data in parallel
+    const [knowledgeData, problemsData] = await Promise.all([
+      getAggregatedKnowledgeData(true),  // Force refresh
+      getAggregatedMockProblemsData(true) // Force refresh
+    ]);
+    
+    console.log('All essential data prefetched successfully');
+    return { knowledgeData, problemsData };
+  } catch (error) {
+    console.error('Error prefetching essential data:', error);
+    throw error;
+  }
+};
+
+// Modify existing methods to use cached data when possible
+
 // Knowledge APIs
 export const getKnowledgeCategoryCount = async () => {
-  const response = await apiClient.get(`/knowledge/category/count`);
-  return response.data.count;
+  try {
+    const aggregatedData = await getAggregatedKnowledgeData();
+    return aggregatedData.totalCategories;
+  } catch (error) {
+    // Fallback to original API if aggregated endpoint fails
+    const response = await apiClient.get(`/knowledge/category/count`);
+    return response.data.count;
+  }
 };
 
 export const getKnowledgeCategoryList = async () => {
-  const response = await apiClient.get(`/knowledge/category/list`);
-  return response.data;
+  try {
+    const aggregatedData = await getAggregatedKnowledgeData();
+    return aggregatedData.categories;
+  } catch (error) {
+    // Fallback to original API
+    const response = await apiClient.get(`/knowledge/category/list`);
+    return response.data;
+  }
 };
 
 export const getKnowledgeSubcategoryCount = async (category) => {
@@ -59,10 +182,16 @@ export const getKnowledgeSubcategoryList = async (category) => {
 };
 
 export const getFormulaCountByCategory = async (category) => {
-  const response = await apiClient.get(`/knowledge/category/formula/count`, {
-    params: { category }
-  });
-  return response.data.count;
+  try {
+    const aggregatedData = await getAggregatedKnowledgeData();
+    return { count: aggregatedData.categoryCounts[category] || 0 };
+  } catch (error) {
+    // Fallback to original API
+    const response = await apiClient.get(`/knowledge/category/formula/count`, {
+      params: { category }
+    });
+    return response.data;
+  }
 };
 
 export const getFormulaList = async (category, from = 0, to = 100) => {
@@ -74,20 +203,38 @@ export const getFormulaList = async (category, from = 0, to = 100) => {
 
 // Mock Problem APIs
 export const getMockProblemCategoryCount = async () => {
-  const response = await apiClient.get(`/mock-problems/category/count`);
-  return response.data.count;
+  try {
+    const aggregatedData = await getAggregatedMockProblemsData();
+    return aggregatedData.totalCategories;
+  } catch (error) {
+    // Fallback to original API
+    const response = await apiClient.get(`/mock-problems/category/count`);
+    return response.data.count;
+  }
 };
 
 export const getMockProblemCategoryList = async () => {
-  const response = await apiClient.get(`/mock-problems/category/list`);
-  return response.data;
+  try {
+    const aggregatedData = await getAggregatedMockProblemsData();
+    return aggregatedData.categories;
+  } catch (error) {
+    // Fallback to original API
+    const response = await apiClient.get(`/mock-problems/category/list`);
+    return response.data;
+  }
 };
 
 export const getMockProblemCountByCategory = async (category) => {
-  const response = await apiClient.get(`/mock-problems/category/problem/count`, {
-    params: { category }
-  });
-  return response.data.count;
+  try {
+    const aggregatedData = await getAggregatedMockProblemsData();
+    return { count: aggregatedData.categoryCounts[category] || 0 };
+  } catch (error) {
+    // Fallback to original API
+    const response = await apiClient.get(`/mock-problems/category/problem/count`, {
+      params: { category }
+    });
+    return response.data;
+  }
 };
 
 export const getMockProblemsByCategory = async (category) => {

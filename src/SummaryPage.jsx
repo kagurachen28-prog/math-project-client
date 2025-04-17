@@ -34,29 +34,56 @@ const LandingPage = () => {
       try {
         setLoading(true);
         
-        // Get all categories
-        const knowledgePointsCategories = await mathService.getKnowledgeCategoryList();
-        const knowledgePointsCountsData = {};
+        // Use the new aggregated data endpoints
+        const knowledgeData = await mathService.getAggregatedKnowledgeData();
+        const problemsData = await mathService.getAggregatedMockProblemsData();
         
-        // Get formula count for each category
-        for (const category of knowledgePointsCategories) {
-          const count = await mathService.getFormulaCountByCategory(category);
-          knowledgePointsCountsData[category] = count;
+        // Extract category counts from the aggregated data
+        const knowledgePointsCountsData = {};
+        if (knowledgeData && knowledgeData.categoryCounts) {
+          knowledgeData.categories.forEach(category => {
+            knowledgePointsCountsData[category] = knowledgeData.categoryCounts[category] || 0;
+          });
         }
-
-        const problemsCategories = await mathService.getProblemCategoryList();
+        
         const problemsCountsData = {};
-
-        // Get formula count for each category
-        for (const category of problemsCategories) {
-          const count = await mathService.getProblemCountByCategory(category);
-          problemsCountsData[category] = count;
+        if (problemsData && problemsData.categoryCounts) {
+          problemsData.categories.forEach(category => {
+            problemsCountsData[category] = problemsData.categoryCounts[category] || 0;
+          });
         }
         
         setKnowledgePointsCount(knowledgePointsCountsData);
         setProblemsCount(problemsCountsData);
       } catch (error) {
         console.error('Failed to fetch knowledge data:', error);
+        
+        // Fallback to the original method if aggregated endpoints fail
+        try {
+          // Get all categories
+          const knowledgePointsCategories = await mathService.getKnowledgeCategoryList();
+          const knowledgePointsCountsData = {};
+          
+          // Get formula count for each category
+          for (const category of knowledgePointsCategories) {
+            const countData = await mathService.getFormulaCountByCategory(category);
+            knowledgePointsCountsData[category] = countData.count || 0;
+          }
+
+          const problemsCategories = await mathService.getProblemCategoryList();
+          const problemsCountsData = {};
+
+          // Get formula count for each category
+          for (const category of problemsCategories) {
+            const countData = await mathService.getProblemCountByCategory(category);
+            problemsCountsData[category] = countData.count || 0;
+          }
+          
+          setKnowledgePointsCount(knowledgePointsCountsData);
+          setProblemsCount(problemsCountsData);
+        } catch (fallbackError) {
+          console.error('Fallback data fetching also failed:', fallbackError);
+        }
       } finally {
         setLoading(false);
       }
@@ -83,8 +110,8 @@ const LandingPage = () => {
             <StatisticCard
               style={{background: warmGradient}}
               statistic={{
-                title: `${category} 知识点`,
-                value: knowledgePointsCount[category] || 0,
+                title: `${category.replace('_', ' ')} 知识点`,
+                value: knowledgePointsCount[category],
                 icon: (
                   <img
                     style={imgStyle}
@@ -112,8 +139,8 @@ const LandingPage = () => {
             <StatisticCard
             style={{background: techGradient}} 
               statistic={{
-                title: `${category} 题目`,
-                value: problemsCount[category] || 0,
+                title: `${category.replace('_', ' ')} 题目`,
+                value: problemsCount[category],
                 icon: (
                   <img
                     style={imgStyle}

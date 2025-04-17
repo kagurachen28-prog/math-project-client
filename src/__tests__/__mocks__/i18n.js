@@ -1,3 +1,9 @@
+// filepath: /Users/touchskyer/Code/Jingxia/math-project/math-project-client/src/__tests__/__mocks__/i18n.js
+/**
+ * This file is a mock for the i18n module - not a test file.
+ * @jest-environment node
+ */
+
 export const mockTranslations = {
   zh: {
     signup: {
