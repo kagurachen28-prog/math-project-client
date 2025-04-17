@@ -59,7 +59,8 @@ export default {
     algebra: "Algebra",
     numbers: "Number Theory",
     countingAndProbability: "Counting & Probability",
-    problemSolving: "Problem Solving"
+    problemSolving: "Problem Solving",
+    pastPapers: "Past Papers"
   },
   profile: {
     userProfile: "User Profile",

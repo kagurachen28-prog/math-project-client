@@ -47,11 +47,12 @@ const { useToken } = theme;
 
 const OnlineExamSystem = () => {
   const { locale, t } = useI18n();
-  // Add a test environment check for ThemeContext
-  const themeContext = typeof process !== 'undefined' && process.env.NODE_ENV === 'test' 
-    ? { currentTheme: { colorPrimary: '#1890ff' } } 
-    : useTheme();
-  const { currentTheme } = themeContext;
+  // Call the hook unconditionally
+  const themeContext = useTheme();
+  // Then use the result conditionally
+  const currentTheme = typeof process !== 'undefined' && process.env.NODE_ENV === 'test'
+    ? { colorPrimary: '#1890ff' }
+    : themeContext.currentTheme;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);

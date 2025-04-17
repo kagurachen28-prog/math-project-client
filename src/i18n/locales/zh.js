@@ -59,7 +59,8 @@ export default {
     algebra: "代数",
     numbers: "数论",
     countingAndProbability: "计数与概率",
-    problemSolving: "Problem solving"
+    problemSolving: "Problem solving",
+    pastPapers: "往年试题"
   },
   profile: {
     userProfile: "个人信息",
