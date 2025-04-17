@@ -1,0 +1,58 @@
+/* 强制覆盖Ant Design的默认主题颜色 */
+:root {
+  --ant-primary-color: var(--primary-color, #1890ff);
+  --ant-primary-color-hover: var(--primary-color, #1890ff);
+  --ant-primary-color-active: var(--primary-color, #1890ff);
+  --ant-primary-color-outline: rgba(var(--primary-color-rgb, 24, 144, 255), 0.2);
+  --ant-success-color: var(--success-color, #52c41a);
+  --ant-warning-color: var(--warning-color, #faad14);
+  --ant-error-color: var(--error-color, #ff4d4f);
+}
+
+/* 确保按钮使用正确的主题颜色 */
+.ant-btn-primary {
+  background-color: var(--primary-color, #1890ff) !important;
+  border-color: var(--primary-color, #1890ff) !important;
+}
+
+/* 确保活动菜单项使用主题颜色 */
+.ant-menu-item-selected {
+  color: var(--primary-color, #1890ff) !important;
+}
+
+.ant-menu-item-selected:after {
+  border-bottom-color: var(--primary-color, #1890ff) !important;
+}
+
+/* 确保链接文字使用主题颜色 */
+.ant-typography a, 
+.ant-btn-link,
+a {
+  color: var(--primary-color, #1890ff);
+}
+
+/* 确保标签页使用主题颜色 */
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--primary-color, #1890ff) !important;
+}
+
+.ant-tabs-ink-bar {
+  background-color: var(--primary-color, #1890ff) !important;
+}
+
+/* 徽章组件使用主题颜色 */
+.ant-badge-status-processing {
+  background-color: var(--primary-color, #1890ff) !important;
+}
+
+/* 确保复选框和单选框使用主题颜色 */
+.ant-checkbox-checked .ant-checkbox-inner,
+.ant-radio-checked .ant-radio-inner {
+  background-color: var(--primary-color, #1890ff) !important;
+  border-color: var(--primary-color, #1890ff) !important;
+}
+
+/* 确保开关组件使用主题颜色 */
+.ant-switch-checked {
+  background-color: var(--primary-color, #1890ff) !important;
+}

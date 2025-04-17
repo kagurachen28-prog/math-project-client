@@ -27,11 +27,13 @@ import PersonalSettingsPage from './components/PersonalSettingsPage';
 import CompetitionInfo from './components/CompetitionInfo';
 import CompetitionInfoIndex from './components/CompetitionsPage';
 import LanguageSwitcher from './components/common/LanguageSwitcher';
+import ThemeSwitcher from './components/common/ThemeSwitcher';
 import PastPapersPage from './components/PastPapersPage';
 import PastPaperExam from './components/PastPaperExam';
 import PastPaperHistory from './components/PastPaperHistory';
 import PastPaperResult from './components/PastPaperResult';
 import { useI18n } from './i18n';
+import { useTheme } from './context/ThemeContext';
 
 const getFormulaRoutes = (t) => ({
   path: '/formulas',
@@ -143,6 +145,7 @@ const MainApp = ({ username, onLogout }) => {
   const navigate = useNavigate();
   const [pathname, setPathname] = useState(location.pathname);
   const { t } = useI18n();
+  const { currentTheme } = useTheme(); // 获取当前主题
   const [settings, setSetting] = useState({
     fixSiderbar: true,
     layout: 'mix',
@@ -218,11 +221,15 @@ const MainApp = ({ username, onLogout }) => {
               }}
               actionsRender={() => [
                 <LanguageSwitcher key="language" />,
+                <ThemeSwitcher key="theme" />,
                 <QuestionCircleOutlined key="help" />,
               ]}
               menuItemRender={(item, dom) => {
                 const isActive = pathname.startsWith(item.path) || 
                   (item.routes && item.routes.some(route => pathname.startsWith(route.path)));
+                // Add a safe fallback for currentTheme in tests
+                const primaryColor = currentTheme?.colorPrimary || '#1890ff';
+                
                 return (
                   <div 
                     onClick={() => {
@@ -232,7 +239,7 @@ const MainApp = ({ username, onLogout }) => {
                       }
                     }}
                     style={{
-                      color: isActive ? '#1890ff' : undefined,
+                      color: isActive ? primaryColor : undefined,
                       fontWeight: isActive ? 'bold' : undefined
                     }}
                   >

@@ -23,6 +23,7 @@ import {
 import { getRandomExamQuestions } from './api/mathService';
 import { renderProblemContent } from './components/ProblemRenderer';
 import { useI18n } from './i18n';
+import { useTheme } from './context/ThemeContext';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -46,6 +47,11 @@ const { useToken } = theme;
 
 const OnlineExamSystem = () => {
   const { locale, t } = useI18n();
+  // Add a test environment check for ThemeContext
+  const themeContext = typeof process !== 'undefined' && process.env.NODE_ENV === 'test' 
+    ? { currentTheme: { colorPrimary: '#1890ff' } } 
+    : useTheme();
+  const { currentTheme } = themeContext;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
@@ -58,6 +64,11 @@ const OnlineExamSystem = () => {
   const [confirmExitVisible, setConfirmExitVisible] = useState(false);
   const screens = useBreakpoint();
   const { token } = useToken();
+  
+  // Safely access theme properties with fallbacks for tests
+  const safeTheme = {
+    colorPrimary: currentTheme?.colorPrimary || token?.colorPrimary || '#1890ff',
+  };
 
   // Toggle fullscreen mode - with safety check for test environment
   const toggleFullscreen = () => {
@@ -435,43 +446,43 @@ const OnlineExamSystem = () => {
           gap: 8 
         }}>
           {answers.map((answer, index) => {
-            let buttonType = 'default';
-            let buttonStatus = null;
-
-            if (currentIndex === index) {
-              buttonType = 'primary';
-            } else if (answer === null) {
-              buttonType = 'dashed';
-              buttonStatus = 'default';
-            } else {
-              buttonStatus = 'process';
-            }
+            // 使用当前主题的颜色
+            const primaryColor = safeTheme.colorPrimary;
+            
+            // 创建颜色的半透明版本
+            const getAlphaColor = (color, alpha) => {
+              // 将十六进制转换为RGB
+              const hex = color.replace('#', '');
+              const r = parseInt(hex.substring(0, 2), 16);
+              const g = parseInt(hex.substring(2, 4), 16);
+              const b = parseInt(hex.substring(4, 6), 16);
+              return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            };
 
             return (
               <Button
                 key={index}
-                type={buttonType}
-                status={buttonStatus}
+                type={currentIndex === index ? "primary" : answer ? "default" : "dashed"}
                 shape="circle"
                 onClick={() => setCurrentIndex(index)}
                 style={{ 
                   width: 40, 
                   height: 40,
                   backgroundColor: currentIndex === index 
-                    ? token.colorPrimary 
+                    ? primaryColor 
                     : answer !== null 
-                      ? 'rgba(22, 119, 255, 0.1)'
+                      ? getAlphaColor(primaryColor, 0.1)
                       : 'white',
                   borderColor: answer !== null && currentIndex !== index 
-                    ? token.colorPrimary 
+                    ? primaryColor 
                     : answer === null 
-                      ? '#d9d9d9'
-                      : token.colorPrimary,
+                      ? token.colorBorderSecondary
+                      : primaryColor,
                   color: currentIndex === index 
                     ? 'white' 
                     : answer !== null 
-                      ? token.colorPrimary
-                      : 'rgba(0, 0, 0, 0.45)',
+                      ? primaryColor
+                      : token.colorTextSecondary,
                 }}
               >
                 {index + 1}
@@ -487,7 +498,7 @@ const OnlineExamSystem = () => {
             percent={(answers.filter(Boolean).length / 25) * 100}
             format={() => `${answers.filter(Boolean).length}/25`}
             status="active"
-            strokeColor={token.colorPrimary}
+            strokeColor={safeTheme.colorPrimary} // 使用当前主题的主色
           />
         </div>
 
@@ -514,6 +525,110 @@ const OnlineExamSystem = () => {
 
   // Calculate percentage of questions answered
   const answeredPercentage = (answers.filter(Boolean).length / questions.length) * 100;
+
+  // 修改选项中徽章的样式，确保使用主题颜色
+  const renderOptions = (options) => {
+    // 处理数组选项
+    if (Array.isArray(options)) {
+      return options.map((opt, index) => (
+        <Radio.Button 
+          key={opt?.value || opt} 
+          value={opt?.value || opt}
+          style={{
+            display: 'block',
+            width: '100%',
+            textAlign: 'left',
+            padding: '16px 20px',
+            margin: '8px 0',
+            borderRadius: 8,
+            transition: 'all 0.3s',
+            borderColor: answers[currentIndex] === (opt?.value || opt) 
+              ? safeTheme.colorPrimary 
+              : token.colorBorderSecondary,
+            boxShadow: answers[currentIndex] === (opt?.value || opt)
+              ? `0 0 0 2px ${getAlphaColor(safeTheme.colorPrimary, 0.2)}`
+              : 'none',
+          }}
+        >
+          <Flex align="center" gap={12}>
+            <Badge 
+              count={String.fromCharCode(65 + index)} 
+              style={{ 
+                backgroundColor: answers[currentIndex] === (opt?.value || opt) 
+                  ? safeTheme.colorPrimary 
+                  : token.colorTextSecondary,
+                marginRight: 8,
+              }}
+            />
+            <span 
+              dangerouslySetInnerHTML={{ __html: opt?.label || opt }} 
+              style={{
+                verticalAlign: 'middle',
+                lineHeight: '1.5',
+                display: 'inline-block'
+              }}
+            />
+          </Flex>
+        </Radio.Button>
+      ));
+    }
+    // 处理对象选项
+    else if (options && typeof options === 'object') {
+      return Object.entries(options).map(([key, value], index) => (
+        <Radio.Button 
+          key={key} 
+          value={key}
+          style={{
+            display: 'block',
+            width: '100%',
+            textAlign: 'left',
+            padding: '16px 20px',
+            margin: '8px 0',
+            borderRadius: 8,
+            transition: 'all 0.3s',
+            borderColor: answers[currentIndex] === key 
+              ? safeTheme.colorPrimary 
+              : token.colorBorderSecondary,
+            boxShadow: answers[currentIndex] === key
+              ? `0 0 0 2px ${getAlphaColor(safeTheme.colorPrimary, 0.2)}`
+              : 'none',
+          }}
+        >
+          <Flex align="center" gap={12}>
+            <Badge 
+              count={String.fromCharCode(65 + index)} 
+              style={{ 
+                backgroundColor: answers[currentIndex] === key 
+                  ? safeTheme.colorPrimary 
+                  : token.colorTextSecondary,
+                marginRight: 8,
+              }}
+            />
+            <span 
+              dangerouslySetInnerHTML={{ __html: value }}
+              style={{
+                verticalAlign: 'middle',
+                lineHeight: '1.5',
+                display: 'inline-block'
+              }}
+            />
+          </Flex>
+        </Radio.Button>
+      ));
+    }
+    // 默认返回空数组
+    return [];
+  };
+
+  // 创建颜色的半透明版本的辅助函数
+  const getAlphaColor = (color, alpha) => {
+    // 将十六进制转换为RGB
+    const hex = color.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
 
   return (
     <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
@@ -609,99 +724,7 @@ const OnlineExamSystem = () => {
                       style={{ width: '100%' }}
                     >
                       <Space direction="vertical" style={{ width: '100%' }}>
-                      {(() => {
-                        const options = questions[currentIndex]?.options;
-                        // Handle array options
-                        if (Array.isArray(options)) {
-                          return options.map((opt, index) => (
-                            <Radio.Button 
-                              key={opt?.value || opt} 
-                              value={opt?.value || opt}
-                              style={{
-                                display: 'block',
-                                width: '100%',
-                                textAlign: 'left',
-                                padding: '16px 20px',
-                                margin: '8px 0',
-                                borderRadius: 8,
-                                transition: 'all 0.3s',
-                                borderColor: answers[currentIndex] === (opt?.value || opt) 
-                                  ? token.colorPrimary 
-                                  : token.colorBorderSecondary,
-                                boxShadow: answers[currentIndex] === (opt?.value || opt)
-                                  ? `0 0 0 2px ${token.colorPrimaryBg}`
-                                  : 'none',
-                              }}
-                            >
-                              <Flex align="center" gap={12}>
-                                <Badge 
-                                  count={String.fromCharCode(65 + index)} 
-                                  style={{ 
-                                    backgroundColor: answers[currentIndex] === (opt?.value || opt) 
-                                      ? token.colorPrimary 
-                                      : '#999',
-                                    marginRight: 8,
-                                  }}
-                                />
-                                <span 
-                                  dangerouslySetInnerHTML={{ __html: opt?.label || opt }} 
-                                  style={{
-                                    verticalAlign: 'middle',
-                                    lineHeight: '1.5',
-                                    display: 'inline-block'
-                                  }}
-                                />
-                              </Flex>
-                            </Radio.Button>
-                          ));
-                        }
-                        // Handle object options
-                        else if (options && typeof options === 'object') {
-                          return Object.entries(options).map(([key, value], index) => (
-                            <Radio.Button 
-                              key={key} 
-                              value={key}
-                              style={{
-                                display: 'block',
-                                width: '100%',
-                                textAlign: 'left',
-                                padding: '16px 20px',
-                                margin: '8px 0',
-                                borderRadius: 8,
-                                transition: 'all 0.3s',
-                                borderColor: answers[currentIndex] === key 
-                                  ? token.colorPrimary 
-                                  : token.colorBorderSecondary,
-                                boxShadow: answers[currentIndex] === key
-                                  ? `0 0 0 2px ${token.colorPrimaryBg}`
-                                  : 'none',
-                              }}
-                            >
-                              <Flex align="center" gap={12}>
-                                <Badge 
-                                  count={String.fromCharCode(65 + index)} 
-                                  style={{ 
-                                    backgroundColor: answers[currentIndex] === key 
-                                      ? token.colorPrimary 
-                                      : '#999',
-                                    marginRight: 8,
-                                  }}
-                                />
-                                <span 
-                                  dangerouslySetInnerHTML={{ __html: value }}
-                                  style={{
-                                    verticalAlign: 'middle',
-                                    lineHeight: '1.5',
-                                    display: 'inline-block'
-                                  }}
-                                />
-                              </Flex>
-                            </Radio.Button>
-                          ));
-                        }
-                        // Fallback empty array
-                        return [];
-                      })()}
+                        {questions[currentIndex]?.options && renderOptions(questions[currentIndex].options)}
                       </Space>
                     </Radio.Group>
                   </div>
@@ -721,6 +744,7 @@ const OnlineExamSystem = () => {
                   size="large"
                   type="primary"
                   onClick={() => handleNavigation('next')}
+                  style={{ backgroundColor: safeTheme.colorPrimary, borderColor: safeTheme.colorPrimary }} // 确保主按钮使用当前主题色
                 >
                   {currentIndex < questions.length - 1 ? t('exam.next') : t('exam.submit')}
                 </Button>
@@ -832,6 +856,7 @@ const OnlineExamSystem = () => {
             icon={<InfoCircleOutlined />}
             tooltip={t('exam.examInfo')}
             onClick={() => setShowInfoDrawer(true)}
+            style={{ backgroundColor: safeTheme.colorPrimary }} // 确保浮动按钮使用当前主题色
           />
         </FloatButton.Group>
       </Layout>

@@ -1,12 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { message } from 'antd';
+import { message, ConfigProvider } from 'antd';
 import Login from './Login';
 import MainApp from './MainApp';
 import SignUpPage from './SignUpPage';
 import CompetitionsPage from './components/CompetitionsPage';
 import { I18nProvider } from './i18n';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import 'antd/dist/reset.css';
+import './theme-override.css'; // 导入我们的主题覆盖CSS
+
+// 使用ThemeWrapper组件应用主题
+const ThemeWrapper = ({ children }) => {
+  const { currentTheme } = useTheme();
+  
+  return (
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: currentTheme.colorPrimary,
+          colorSuccess: currentTheme.colorSuccess,
+          colorWarning: currentTheme.colorWarning,
+          colorError: currentTheme.colorError,
+        },
+        components: {
+          Button: {
+            colorPrimary: currentTheme.colorPrimary,
+            colorPrimaryHover: currentTheme.colorPrimary,
+            colorPrimaryActive: currentTheme.colorPrimary,
+          },
+          Radio: {
+            colorPrimary: currentTheme.colorPrimary,
+          },
+          Progress: {
+            colorPrimary: currentTheme.colorPrimary,
+          },
+          Badge: {
+            colorPrimary: currentTheme.colorPrimary,
+          },
+          Menu: {
+            colorPrimary: currentTheme.colorPrimary,
+          },
+          Tabs: {
+            colorPrimary: currentTheme.colorPrimary,
+          }
+        }
+      }}
+    >
+      {children}
+    </ConfigProvider>
+  );
+};
 
 const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -76,34 +120,38 @@ const App = () => {
   }, [isLoggedIn, shouldRedirect]);
 
   return (
-    <I18nProvider defaultLocale="zh">
-      <Router>
-        <Routes>
-          {!isLoggedIn ? (
-            <>
-              <Route path="/" element={<Login onLogin={handleLogin} />} />
-              <Route path="/signup" element={<SignUpPage />} />
-              <Route path="/competitions" element={<CompetitionsPage />} />
-              <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </>
-          ) : (
-            <>
-              <Route path="/" element={<Navigate to="/welcome" replace />} />
-              <Route
-                path="/*"
-                element={
-                  <MainApp 
-                    username={username}
-                    onLogout={handleLogout}
+    <ThemeProvider>
+      <I18nProvider defaultLocale="zh">
+        <ThemeWrapper>
+          <Router>
+            <Routes>
+              {!isLoggedIn ? (
+                <>
+                  <Route path="/" element={<Login onLogin={handleLogin} />} />
+                  <Route path="/signup" element={<SignUpPage />} />
+                  <Route path="/competitions" element={<CompetitionsPage />} />
+                  <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </>
+              ) : (
+                <>
+                  <Route path="/" element={<Navigate to="/welcome" replace />} />
+                  <Route
+                    path="/*"
+                    element={
+                      <MainApp 
+                        username={username}
+                        onLogout={handleLogout}
+                      />
+                    }
                   />
-                }
-              />
-            </>
-          )}
-        </Routes>
-      </Router>
-    </I18nProvider>
+                </>
+              )}
+            </Routes>
+          </Router>
+        </ThemeWrapper>
+      </I18nProvider>
+    </ThemeProvider>
   );
 };
 
