@@ -4,9 +4,8 @@ import hljs from 'highlight.js';
 import sanitizeHtml from 'sanitize-html';
 import 'highlight.js/styles/github-dark.min.css';
 import 'github-markdown-css/github-markdown.css';
-import { Card, Tabs, Typography, message, Spin, Button, Descriptions, Tag, Divider, Empty, Space, List } from 'antd';
+import { Card, Typography, Spin, Button, Descriptions, Tag, Divider, Empty, List } from 'antd';
 import { getCompetitionDetail, getPapersByCompetition } from '../api/mathService';
-import { useTechGradient } from '../components/MyTheme';
 import './CompetitionInfo.css';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FilePdfOutlined, FileTextOutlined, GlobalOutlined, TrophyOutlined, CalendarOutlined } from '@ant-design/icons';
@@ -40,8 +39,7 @@ const sanitizeOptions = {
   allowedSchemes: ['http', 'https', 'data']
 };
 
-const { Title, Text, Paragraph } = Typography;
-const { TabPane } = Tabs;
+const { Title } = Typography;
 
 const MarkdownRenderer = ({ content }) => {
   const [processedHtml, setProcessedHtml] = useState('');
@@ -83,12 +81,11 @@ const MarkdownRenderer = ({ content }) => {
 const CompetitionInfo = ({ competition }) => {
   const { abbreviation } = useParams();
   const navigate = useNavigate();
-  const { locale, t } = useI18n();
+  const { locale } = useI18n();
   
   const [competitionData, setCompetitionData] = useState(null);
   const [pastPapers, setPastPapers] = useState(null);
   const [loading, setLoading] = useState(true);
-  const gradient = useTechGradient();
 
   useEffect(() => {
     const loadCompetitionData = async () => {
@@ -148,8 +145,9 @@ const CompetitionInfo = ({ competition }) => {
     );
   }
   
-  // Choose description based on the current language
-  const description = locale === 'zh' ? competitionData.description_cn : competitionData.description_en;
+  // Get details in current language
+  const details = competitionData.details || {};
+  const currentLangDetails = locale === 'zh' ? details.zh : details.en;
   
   return (
     <div className="competition-info-container">
@@ -158,12 +156,12 @@ const CompetitionInfo = ({ competition }) => {
           <div className="competition-info-header">
             <div>
               <Title level={2}>
-                {locale === 'zh' ? competitionData.title_cn : competitionData.title_en}
+                {currentLangDetails?.title || competitionData.abbreviation}
               </Title>
               <div className="competition-info-tags">
                 <Tag color="blue">{competitionData.abbreviation}</Tag>
                 <Tag color="purple">{competitionData.level}</Tag>
-                <Tag color="green">{competitionData.region}</Tag>
+                <Tag color="green">{competitionData.country}</Tag>
               </div>
             </div>
             <TrophyOutlined className="competition-trophy-icon" />
@@ -197,10 +195,10 @@ const CompetitionInfo = ({ competition }) => {
                     ? <code style={{background: 'rgba(27,31,35,.05)', padding: '0.2em 0.4em'}} {...props}/> 
                     : <code {...props}/>,
                 blockquote: ({node, ...props}) => <blockquote style={{borderLeft: '0.25em solid #dfe2e5', padding: '0 1em'}} {...props}/>,
-                img: ({node, ...props}) => <img style={{maxWidth: '100%'}} {...props}/>,
+                img: ({node, ...props}) => <img style={{maxWidth: '100%'}} alt={props.alt || 'Competition related image'} {...props}/>,
               }}
             >
-              {description || (locale === 'zh' ? '暂无详细介绍' : 'No description available')}
+              {currentLangDetails?.description || (locale === 'zh' ? '暂无详细介绍' : 'No description available')}
             </ReactMarkdown>
           </div>
           
