@@ -66,6 +66,32 @@ const OnlineExamSystem = () => {
     colorPrimary: currentTheme?.colorPrimary || token?.colorPrimary || '#1890ff',
   };
 
+  // Define handleSubmit and handleAutoSubmit earlier in the component, before they're used
+  const handleSubmit = async () => {
+    try {
+      Modal.destroyAll(); // Clean up any existing modals
+      
+      const score = answers.filter(a => a !== null).length * 5;
+      window.location.href = `/examresult?score=${score}`;
+    } catch (error) {
+      console.error('Error during submission:', error);
+      const score = answers.filter(a => a !== null).length * 5;
+      window.location.href = `/examresult?score=${score}`;
+    }
+  };
+
+  // Wrap handleAutoSubmit in useCallback to prevent it from changing on every render
+  const handleAutoSubmit = useCallback(() => {
+    Modal.info({
+      title: t('exam.autoSubmit.title'),
+      content: t('exam.autoSubmit.content'),
+      onOk: () => {
+        const score = answers.filter(a => a !== null).length * 5;
+        window.location.href = `/examresult?score=${score}`;
+      },
+    });
+  }, [t, answers]);
+
   // Toggle fullscreen mode - with safety check for test environment
   const toggleFullscreen = () => {
     // Check if we're in a test environment or if document API is undefined
@@ -386,41 +412,6 @@ const OnlineExamSystem = () => {
       ? Math.max(0, currentIndex - 1)
       : Math.min(questions.length - 1, currentIndex + 1);
     setCurrentIndex(newIndex);
-  };
-
-  const handleSubmit = async () => {
-    try {
-      Modal.destroyAll(); // Clean up any existing modals
-      
-      const score = answers.filter(a => a !== null).length * 5;
-      window.location.href = `/examresult?score=${score}`;
-    } catch (error) {
-      console.error('Error during submission:', error);
-      const score = answers.filter(a => a !== null).length * 5;
-      window.location.href = `/examresult?score=${score}`;
-    }
-  };
-
-  const handleAutoSubmit = () => {
-    Modal.info({
-      title: t('exam.autoSubmit.title'),
-      content: t('exam.autoSubmit.content'),
-      onOk: () => {
-        const score = answers.filter(a => a !== null).length * 5;
-        window.location.href = `/examresult?score=${score}`;
-      },
-    });
-  };
-
-  const handleExitConfirm = () => {
-    Modal.confirm({
-      title: t('exam.confirmExit.title'),
-      icon: <ExclamationCircleOutlined />,
-      content: t('exam.confirmExit.content'),
-      okText: t('exam.confirmExit.ok'),
-      cancelText: t('exam.confirmExit.cancel'),
-      onOk: exitFullscreen,
-    });
   };
 
   const renderQuestionNav = () => (
