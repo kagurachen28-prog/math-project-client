@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
-import { Row, Col, Card, Space, Layout, Typography, Switch, Tooltip, Select } from 'antd';
+import React, { useState, useCallback } from 'react';
+import { Row, Col, Card, Space, Layout, Typography, Switch, Tooltip, Select, message } from 'antd';
 import { TranslationOutlined } from '@ant-design/icons';
 import CategorySelector from './CategorySelector';
 import SubcategorySelector from './SubcategorySelector';
 import KnowledgePointsList from './KnowledgePointsList';
 import KnowledgePointDetail from './KnowledgePointDetail';
-import { useKnowledgePointsUi } from '../../hooks/useKnowledgePointsI18n';
+import { 
+  useKnowledgePointsUi, 
+  useKnowledgePoints 
+} from '../../hooks/useKnowledgePointsI18n';
 import { useFeatureFlags } from '../../context/FeatureFlagsContext';
 import { useI18n } from '../../i18n';
+import KnowledgePointsI18nService from '../../api/KnowledgePointsI18nService';
+import KnowledgeService from '../../api/KnowledgeService';
 import styled from 'styled-components';
 
 const { Header, Content } = Layout;
@@ -42,9 +47,10 @@ const KnowledgePointsBrowser = () => {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSubcategory, setSelectedSubcategory] = useState('');
   const [selectedKnowledgePoint, setSelectedKnowledgePoint] = useState(null);
+  const [loading, setLoading] = useState(false);
   const ui = useKnowledgePointsUi();
   const { enableKnowledgePointsI18n, toggleFeature } = useFeatureFlags();
-  const { locale, setLocale, allLocales } = useI18n();
+  const { locale, setLocale, allLocales, t } = useI18n();
   
   // Handle category change
   const handleCategoryChange = (value) => {
@@ -73,6 +79,47 @@ const KnowledgePointsBrowser = () => {
   const handleToggleI18n = (checked) => {
     toggleFeature('enableKnowledgePointsI18n', checked);
   };
+  
+  // Handle related concept click
+  const handleRelatedConceptClick = useCallback(async (conceptKey) => {
+    if (!conceptKey) return;
+    
+    setLoading(true);
+    try {
+      let relatedKnowledgePoint;
+      
+      if (enableKnowledgePointsI18n) {
+        // Fetch using the i18n service
+        relatedKnowledgePoint = await KnowledgePointsI18nService.getKnowledgePointByContentKey(conceptKey);
+      } else {
+        // For legacy system, conceptKey might be a direct ID
+        // This is a simpler implementation - in a real system, you might need to parse the key
+        const [categoryKey, subcategoryKey, id] = conceptKey.split('_');
+        relatedKnowledgePoint = await KnowledgeService.getKnowledgePointById(id);
+      }
+      
+      if (relatedKnowledgePoint) {
+        // If the point is in a different category/subcategory, update those too
+        if (relatedKnowledgePoint.category_key !== selectedCategory) {
+          setSelectedCategory(relatedKnowledgePoint.category_key);
+        }
+        
+        if (relatedKnowledgePoint.subcategory_key !== selectedSubcategory) {
+          setSelectedSubcategory(relatedKnowledgePoint.subcategory_key);
+        }
+        
+        // Update the selected knowledge point
+        setSelectedKnowledgePoint(relatedKnowledgePoint);
+      } else {
+        message.warning(t('knowledgePoints.ui.relatedContentNotFound', { defaultValue: 'Related content not found' }));
+      }
+    } catch (error) {
+      console.error('Error fetching related knowledge point:', error);
+      message.error(t('knowledgePoints.ui.errorFetchingRelated', { defaultValue: 'Failed to fetch related content' }));
+    } finally {
+      setLoading(false);
+    }
+  }, [enableKnowledgePointsI18n, selectedCategory, selectedSubcategory, t]);
   
   // Language display names
   const languageNames = {
@@ -151,6 +198,8 @@ const KnowledgePointsBrowser = () => {
               <KnowledgePointDetail
                 knowledgePoint={selectedKnowledgePoint}
                 onBack={handleBackClick}
+                onRelatedClick={handleRelatedConceptClick}
+                loading={loading}
               />
             </Col>
           )}

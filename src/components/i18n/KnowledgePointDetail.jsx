@@ -1,8 +1,9 @@
-import React from 'react';
-import { Card, Tabs, Typography, Button, Spin, Image } from 'antd';
+import React, { useCallback } from 'react';
+import { Card, Tabs, Typography, Button, Spin, Image, Tag } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useKnowledgePointsUi } from '../../hooks/useKnowledgePointsI18n';
 import { useFeatureFlags } from '../../context/FeatureFlagsContext';
+import { useI18n } from '../../i18n';
 import styled from 'styled-components';
 
 const { Title, Paragraph, Text } = Typography;
@@ -17,6 +18,11 @@ const ImageContainer = styled.div`
   text-align: center;
 `;
 
+const RelatedTag = styled(Tag)`
+  margin-bottom: 8px;
+  cursor: pointer;
+`;
+
 /**
  * Knowledge Point Detail Component
  * Displays detailed information about a selected knowledge point
@@ -24,11 +30,13 @@ const ImageContainer = styled.div`
 const KnowledgePointDetail = ({
   knowledgePoint,
   onBack,
+  onRelatedClick,
   className,
   style
 }) => {
   const ui = useKnowledgePointsUi();
   const { enableKnowledgePointsI18n } = useFeatureFlags();
+  const { t } = useI18n();
   
   // Handle no knowledge point selected
   if (!knowledgePoint) {
@@ -69,8 +77,31 @@ const KnowledgePointDetail = ({
     }
   };
   
+  // Parse related concepts
+  const parseRelatedConcepts = () => {
+    try {
+      if (Array.isArray(knowledgePoint.relatedConcepts)) {
+        return knowledgePoint.relatedConcepts;
+      }
+      
+      return knowledgePoint.relatedConcepts ? 
+        JSON.parse(knowledgePoint.relatedConcepts) : [];
+    } catch (e) {
+      console.error('Error parsing related concepts:', e);
+      return [];
+    }
+  };
+  
+  // Handler for clicking on a related concept
+  const handleRelatedClick = useCallback((conceptKey) => {
+    if (onRelatedClick) {
+      onRelatedClick(conceptKey);
+    }
+  }, [onRelatedClick]);
+  
   const detailedDescription = parseDetailedDescription();
   const examples = parseExamples();
+  const relatedConcepts = parseRelatedConcepts();
   
   return (
     <div className={className} style={style}>
@@ -119,33 +150,46 @@ const KnowledgePointDetail = ({
             {examples.length > 0 ? (
               examples.map((example, index) => (
                 <Card key={index} style={{ marginBottom: 16 }}>
-                  <Title level={5}>Example {index + 1}</Title>
+                  <Title level={5}>{ui.examplePrefix} {index + 1}</Title>
                   <Paragraph>
-                    <Text strong>Problem: </Text>
+                    <Text strong>{ui.problemLabel}: </Text>
                     {example.text || example.problem}
                   </Paragraph>
                   {(example.solution || example.answer) && (
                     <Paragraph>
-                      <Text strong>Solution: </Text>
+                      <Text strong>{ui.solutionLabel}: </Text>
                       {example.solution || example.answer}
                     </Paragraph>
                   )}
                 </Card>
               ))
             ) : (
-              <Paragraph>No examples available.</Paragraph>
+              <Paragraph>{ui.noExamples}</Paragraph>
             )}
           </TabPane>
           
-          {knowledgePoint.relatedConcepts && knowledgePoint.relatedConcepts.length > 0 && (
+          {relatedConcepts && relatedConcepts.length > 0 && (
             <TabPane tab={ui.relatedConcepts} key="related">
-              <ul>
-                {knowledgePoint.relatedConcepts.map((concept, index) => (
-                  <li key={index}>
-                    <Paragraph>{concept.title || concept}</Paragraph>
-                  </li>
-                ))}
-              </ul>
+              <div>
+                {relatedConcepts.map((concept, index) => {
+                  // For i18n system, concept will be a key
+                  const conceptKey = typeof concept === 'string' ? concept : concept.key;
+                  const conceptTitle = typeof concept === 'string' ? 
+                    (enableKnowledgePointsI18n ? 
+                      t(`knowledgePointsContent.${concept}.title`) : concept) : 
+                    concept.title;
+                    
+                  return (
+                    <RelatedTag 
+                      key={index} 
+                      color="blue"
+                      onClick={() => handleRelatedClick(conceptKey)}
+                    >
+                      {conceptTitle}
+                    </RelatedTag>
+                  );
+                })}
+              </div>
             </TabPane>
           )}
         </Tabs>

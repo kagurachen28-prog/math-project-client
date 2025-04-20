@@ -28,8 +28,11 @@ const examsTranslation = {
 
 // Import knowledge points translations
 import { knowledgePoints } from './translations/knowledge_points_en';
+// Import knowledge points content translations
+import knowledgePointsContent from './translations/knowledge_points_content_en';
 
 export default {
   exams: examsTranslation,
-  knowledgePoints: knowledgePoints
+  knowledgePoints: knowledgePoints,
+  knowledgePointsContent: knowledgePointsContent
 };
