@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import KnowledgeDetailDrawer from './KnowledgeDetailDrawer';
-import { getFormulaList } from '../api/mathService';
 import { Button, Row, Col } from 'antd';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';
+import KnowledgeService from '../api/KnowledgeService';
+import { useI18n } from '../i18n';
 
 const FormulaPage = () => {
   const location = useLocation();
@@ -13,6 +14,7 @@ const FormulaPage = () => {
   const [renderedFormulas, setRenderedFormulas] = useState({});
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [selectedFormula, setSelectedFormula] = useState(null);
+  const { locale } = useI18n();
 
   // Extract category from path (e.g. /formulas/algebra -> algebra)
   const getCurrentCategory = React.useCallback(() => {
@@ -27,7 +29,18 @@ const FormulaPage = () => {
       
       try {
         setLoading(true);
-        const formulaData = await getFormulaList(category);
+        // Use the new internationalized KnowledgeService with the subcategory 'formulas'
+        const knowledgePoints = await KnowledgeService.getKnowledgePoints(category, 'formulas', locale);
+        
+        // Map the knowledge points to the expected formula structure
+        const formulaData = knowledgePoints.map(kp => ({
+          id: kp.id,
+          title: kp.title,
+          description: kp.description,
+          detailedDescription: kp.detailed_description,
+          examples: kp.examples
+        }));
+        
         setFormulas(formulaData);
         
         // Pre-render formulas
@@ -44,7 +57,7 @@ const FormulaPage = () => {
     };
 
     fetchFormulas();
-  }, [location.pathname, getCurrentCategory]);
+  }, [location.pathname, getCurrentCategory, locale]); // Add locale to dependency array
 
   return (
     <>
@@ -87,7 +100,7 @@ const FormulaPage = () => {
                       const knowledgePoint = {
                         ...formula,
                         detailedDescription: formula.detailedDescription || [{
-                          language: 'en',
+                          language: locale,
                           content: formula.description
                         }],
                         examples: formula.examples || []

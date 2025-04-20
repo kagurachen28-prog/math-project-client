@@ -10,6 +10,21 @@ import { API_BASE_URL } from './config';
 
 const API_V2_BASE_URL = `${API_BASE_URL}/v2`;
 
+// Create a reusable axios instance with authentication
+const authAxios = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true // Enable sending cookies with requests
+});
+
+// Add authentication token to every request
+authAxios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('authToken');
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 /**
  * Service for interacting with the knowledge points i18n API
  */
@@ -20,7 +35,7 @@ class KnowledgePointsI18nService {
    */
   static async getCategories() {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/categories`);
+      const response = await authAxios.get(`/v2/categories`);
       return response.data.categories;
     } catch (error) {
       console.error('Error fetching categories:', error);
@@ -35,7 +50,7 @@ class KnowledgePointsI18nService {
    */
   static async getCategory(categoryKey) {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/categories/${categoryKey}`);
+      const response = await authAxios.get(`/v2/categories/${categoryKey}`);
       return response.data.category;
     } catch (error) {
       console.error(`Error fetching category '${categoryKey}':`, error);
@@ -50,7 +65,7 @@ class KnowledgePointsI18nService {
    */
   static async getSubcategories(categoryKey) {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/categories/${categoryKey}/subcategories`);
+      const response = await authAxios.get(`/v2/categories/${categoryKey}/subcategories`);
       return response.data.subcategories;
     } catch (error) {
       console.error(`Error fetching subcategories for category '${categoryKey}':`, error);
@@ -65,7 +80,7 @@ class KnowledgePointsI18nService {
    */
   static async getKnowledgePointsByCategory(categoryKey) {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/categories/${categoryKey}/knowledge-points`);
+      const response = await authAxios.get(`/v2/categories/${categoryKey}/knowledge-points`);
       return response.data.knowledgePoints;
     } catch (error) {
       console.error(`Error fetching knowledge points for category '${categoryKey}':`, error);
@@ -81,8 +96,8 @@ class KnowledgePointsI18nService {
    */
   static async getKnowledgePointsBySubcategory(categoryKey, subcategoryKey) {
     try {
-      const response = await axios.get(
-        `${API_V2_BASE_URL}/categories/${categoryKey}/subcategories/${subcategoryKey}/knowledge-points`
+      const response = await authAxios.get(
+        `/v2/categories/${categoryKey}/subcategories/${subcategoryKey}/knowledge-points`
       );
       return response.data.knowledgePoints;
     } catch (error) {
@@ -101,7 +116,7 @@ class KnowledgePointsI18nService {
    */
   static async getKnowledgePointById(id) {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/knowledge-points/${id}`);
+      const response = await authAxios.get(`/v2/knowledge-points/${id}`);
       return response.data.knowledgePoint;
     } catch (error) {
       console.error(`Error fetching knowledge point with ID ${id}:`, error);
@@ -116,7 +131,7 @@ class KnowledgePointsI18nService {
    */
   static async getKnowledgePointByContentKey(contentKey) {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/knowledge-points/content/${contentKey}`);
+      const response = await authAxios.get(`/v2/knowledge-points/content/${contentKey}`);
       return response.data.knowledgePoint;
     } catch (error) {
       console.error(`Error fetching knowledge point with content key '${contentKey}':`, error);
@@ -130,7 +145,7 @@ class KnowledgePointsI18nService {
    */
   static async getAggregateData() {
     try {
-      const response = await axios.get(`${API_V2_BASE_URL}/aggregate`);
+      const response = await authAxios.get(`/v2/aggregate`);
       return response.data;
     } catch (error) {
       console.error('Error fetching aggregate data:', error);
