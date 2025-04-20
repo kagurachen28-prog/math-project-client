@@ -100,7 +100,22 @@ const knowledgePointsUiTranslation = {
   loadingKnowledgePoints: 'Loading knowledge points...',
   search: 'Search knowledge points',
   languageSelector: 'Select language',
-  backToList: 'Back to list'
+  backToList: 'Back to list',
+  
+  // New translations for formatting options
+  languageSpecificFormatting: 'Language-Specific Formatting',
+  dateFormats: 'Date Formats',
+  numberFormats: 'Number Formats',
+  mathTerms: 'Mathematical Terms',
+  shortDateFormat: 'Short Date Format',
+  longDateFormat: 'Long Date Format',
+  fullDateFormat: 'Full Date Format',
+  timeFormat: 'Time Format',
+  decimalFormat: 'Decimal Format',
+  currencyFormat: 'Currency Format',
+  percentFormat: 'Percent Format',
+  unitExample: 'Unit Example',
+  formatExample: 'Formatting Example'
 };
 
 export const knowledgePoints = {

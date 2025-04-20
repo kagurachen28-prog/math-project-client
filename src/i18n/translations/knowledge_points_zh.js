@@ -100,7 +100,22 @@ const knowledgePointsUiTranslation = {
   loadingKnowledgePoints: '正在加载知识点...',
   search: '搜索知识点',
   languageSelector: '选择语言',
-  backToList: '返回列表'
+  backToList: '返回列表',
+  
+  // New translations for formatting options
+  languageSpecificFormatting: '语言特定格式化',
+  dateFormats: '日期格式',
+  numberFormats: '数字格式',
+  mathTerms: '数学术语',
+  shortDateFormat: '短日期格式',
+  longDateFormat: '长日期格式',
+  fullDateFormat: '完整日期格式',
+  timeFormat: '时间格式',
+  decimalFormat: '十进制格式',
+  currencyFormat: '货币格式',
+  percentFormat: '百分比格式',
+  unitExample: '单位示例',
+  formatExample: '格式化示例'
 };
 
 export const knowledgePoints = {
