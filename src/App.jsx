@@ -7,6 +7,7 @@ import SignUpPage from './SignUpPage';
 import CompetitionsPage from './components/CompetitionsPage';
 import { I18nProvider } from './i18n';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { FeatureFlagsProvider } from './context/FeatureFlagsContext';
 import 'antd/dist/reset.css';
 import './theme-override.css'; // 导入我们的主题覆盖CSS
 
@@ -121,36 +122,38 @@ const App = () => {
 
   return (
     <ThemeProvider>
-      <I18nProvider defaultLocale="zh">
-        <ThemeWrapper>
-          <Router>
-            <Routes>
-              {!isLoggedIn ? (
-                <>
-                  <Route path="/" element={<Login onLogin={handleLogin} />} />
-                  <Route path="/signup" element={<SignUpPage />} />
-                  <Route path="/competitions" element={<CompetitionsPage />} />
-                  <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </>
-              ) : (
-                <>
-                  <Route path="/" element={<Navigate to="/welcome" replace />} />
-                  <Route
-                    path="/*"
-                    element={
-                      <MainApp 
-                        username={username}
-                        onLogout={handleLogout}
-                      />
-                    }
-                  />
-                </>
-              )}
-            </Routes>
-          </Router>
-        </ThemeWrapper>
-      </I18nProvider>
+      <FeatureFlagsProvider>
+        <I18nProvider defaultLocale="zh">
+          <ThemeWrapper>
+            <Router>
+              <Routes>
+                {!isLoggedIn ? (
+                  <>
+                    <Route path="/" element={<Login onLogin={handleLogin} />} />
+                    <Route path="/signup" element={<SignUpPage />} />
+                    <Route path="/competitions" element={<CompetitionsPage />} />
+                    <Route path="/competitions/:abbreviation" element={<CompetitionsPage />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </>
+                ) : (
+                  <>
+                    <Route path="/" element={<Navigate to="/welcome" replace />} />
+                    <Route
+                      path="/*"
+                      element={
+                        <MainApp 
+                          username={username}
+                          onLogout={handleLogout}
+                        />
+                      }
+                    />
+                  </>
+                )}
+              </Routes>
+            </Router>
+          </ThemeWrapper>
+        </I18nProvider>
+      </FeatureFlagsProvider>
     </ThemeProvider>
   );
 };

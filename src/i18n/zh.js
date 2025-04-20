@@ -26,6 +26,10 @@ const examsTranslation = {
   aiModel: 'AI模型版本'
 };
 
+// Import knowledge points translations
+import { knowledgePoints } from './translations/knowledge_points_zh';
+
 export default {
-  exams: examsTranslation
+  exams: examsTranslation,
+  knowledgePoints: knowledgePoints
 };
