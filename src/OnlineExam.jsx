@@ -18,12 +18,11 @@ import {
   Drawer,
   Statistic,
   Divider,
-  Alert
+  Alert,
+  Tabs,
+  Spin,
+  Tag
 } from 'antd';
-import { getRandomExamQuestions } from './api/mathService';
-import { renderProblemContent } from './components/ProblemRenderer';
-import { useI18n } from './i18n';
-import { useTheme } from './context/ThemeContext';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -32,8 +31,17 @@ import {
   FullscreenExitOutlined,
   ExclamationCircleOutlined,
   MenuOutlined,
-  InfoCircleOutlined
+  InfoCircleOutlined,
+  LockOutlined,
+  UserOutlined,
+  ShareAltOutlined
 } from '@ant-design/icons';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { renderProblemContent } from './components/ProblemRenderer';
+import { useI18n } from './i18n';
+import { useTheme } from './context/ThemeContext';
+import { getExamById, hasExamPermission, shareExam } from './api/examService';
+import ExamPermissionModal from './components/ExamPermissionModal';
 
 const { useBreakpoint } = Grid;
 const { Header, Content, Sider } = Layout;
@@ -42,12 +50,17 @@ const { useToken } = theme;
 
 const OnlineExamSystem = () => {
   const { locale, t } = useI18n();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { examType, examId } = useParams();
+  
   // Call the hook unconditionally
   const themeContext = useTheme();
   // Then use the result conditionally
   const currentTheme = typeof process !== 'undefined' && process.env.NODE_ENV === 'test'
     ? { colorPrimary: '#1890ff' }
     : themeContext.currentTheme;
+  
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
@@ -58,6 +71,16 @@ const OnlineExamSystem = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showInfoDrawer, setShowInfoDrawer] = useState(false);
   const [confirmExitVisible, setConfirmExitVisible] = useState(false);
+  const [examData, setExamData] = useState(null);
+  const [permissionModalVisible, setPermissionModalVisible] = useState(false);
+  const [examPermissions, setExamPermissions] = useState({
+    canView: false,
+    canEdit: false,
+    canShare: false,
+    isOwner: false
+  });
+  const [availableUsers, setAvailableUsers] = useState([]);
+  
   const screens = useBreakpoint();
   const { token } = useToken();
   
@@ -66,31 +89,289 @@ const OnlineExamSystem = () => {
     colorPrimary: currentTheme?.colorPrimary || token?.colorPrimary || '#1890ff',
   };
 
+  // Load exam data
+  useEffect(() => {
+    const fetchExam = async () => {
+      setLoading(true);
+      try {
+        // Convert from URL format (ai-generated) to API format (ai_generated)
+        const apiExamType = examType?.replace('-', '_');
+        
+        console.log(`Fetching exam with ID: ${examId}, type: ${apiExamType}`);
+        
+        // Fetch exam details using new unified API
+        const exam = await getExamById(examId, apiExamType);
+        console.log("Exam data received:", exam);
+        setExamData(exam);
+        
+        // Set duration from exam data
+        if (exam.duration_minutes) {
+          setTimeLeft(exam.duration_minutes * 60);
+        }
+        
+        // Check permissions for the exam
+        const permissions = {
+          canView: await hasExamPermission(exam, 'view'),
+          canEdit: await hasExamPermission(exam, 'edit'),
+          canShare: await hasExamPermission(exam, 'share'),
+          isOwner: exam.user_id === localStorage.getItem('user_id')
+        };
+        
+        setExamPermissions(permissions);
+        
+        // Process exam questions
+        if (exam.problems && Array.isArray(exam.problems) && exam.problems.length > 0) {
+          console.log(`Processing ${exam.problems.length} problems from exam data`);
+          
+          const renderedQuestions = await Promise.all(exam.problems.map(async (p, index) => {
+            try {
+              console.log(`Rendering problem ${index + 1}/${exam.problems.length}`, p);
+              const rendered = await renderProblemContent(p);
+              const { 
+                question = p.question || 'Question content unavailable', 
+                options = p.options || {} 
+              } = rendered || {};
+              
+              return {
+                ...p,
+                question,
+                options,
+                // Make sure correctAnswer is available for scoring
+                correctAnswer: p.answer || p.correctAnswer || ''
+              };
+            } catch (renderError) {
+              console.error(`Error rendering problem ${index + 1}:`, renderError);
+              return {
+                ...p,
+                question: p.question || 'Question content unavailable',
+                options: p.options || {},
+                correctAnswer: p.answer || p.correctAnswer || ''
+              };
+            }
+          }));
+          
+          console.log("Rendered questions:", renderedQuestions);
+          setQuestions(renderedQuestions);
+          setAnswers(Array(renderedQuestions.length).fill(null));
+        } else {
+          // If no problems are found, try to fetch them separately
+          console.warn('No problems found in exam data, trying to fetch problems separately...');
+          
+          try {
+            // Try to fetch problems directly if not included in the exam data
+            const response = await fetch(`/api/exams/${apiExamType}/${examId}/problems`);
+            
+            if (!response.ok) {
+              throw new Error(`Failed to fetch problems: ${response.status} ${response.statusText}`);
+            }
+            
+            const problemsData = await response.json();
+            
+            if (Array.isArray(problemsData) && problemsData.length > 0) {
+              console.log(`Successfully fetched ${problemsData.length} problems separately`);
+              
+              const renderedQuestions = await Promise.all(problemsData.map(async (p, index) => {
+                try {
+                  const rendered = await renderProblemContent(p);
+                  const { 
+                    question = p.question || 'Question content unavailable', 
+                    options = p.options || {} 
+                  } = rendered || {};
+                  
+                  return {
+                    ...p,
+                    question,
+                    options,
+                    correctAnswer: p.answer || p.correctAnswer || ''
+                  };
+                } catch (renderError) {
+                  console.error(`Error rendering problem ${index + 1}:`, renderError);
+                  return {
+                    ...p,
+                    question: p.question || 'Question content unavailable',
+                    options: p.options || {},
+                    correctAnswer: p.answer || p.correctAnswer || ''
+                  };
+                }
+              }));
+              
+              setQuestions(renderedQuestions);
+              setAnswers(Array(renderedQuestions.length).fill(null));
+            } else {
+              console.error('No problems found in the separate API call');
+              throw new Error('No problems found for this exam');
+            }
+          } catch (problemFetchError) {
+            console.error('Error fetching problems separately:', problemFetchError);
+            message.error(locale === 'zh' ? '获取考试题目失败' : 'Failed to load exam questions');
+            // Set empty questions array to avoid infinite loading
+            setQuestions([]);
+          }
+        }
+        
+        // Fetch available users for sharing if user has share permission
+        if (permissions.canShare || permissions.isOwner) {
+          try {
+            const response = await fetch('/api/users');
+            const users = await response.json();
+            setAvailableUsers(users);
+          } catch (error) {
+            console.error('Error fetching available users:', error);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching exam:', error);
+        message.error(locale === 'zh' ? '获取考试数据失败' : 'Failed to load exam data');
+        // Set empty questions array to avoid infinite loading
+        setQuestions([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    if (examId && examType) {
+      fetchExam();
+    }
+  }, [examId, examType, locale]);
+
   // Define handleSubmit and handleAutoSubmit earlier in the component, before they're used
   const handleSubmit = async () => {
     try {
       Modal.destroyAll(); // Clean up any existing modals
       
-      const score = answers.filter(a => a !== null).length * 5;
-      window.location.href = `/examresult?score=${score}`;
+      // 计算得分和正确率
+      const results = questions.map((q, index) => {
+        const userAnswer = answers[index];
+        const correctAnswer = q.correctAnswer || '';
+        const isCorrect = userAnswer === correctAnswer;
+        return {
+          userAnswer,
+          correctAnswer,
+          isCorrect
+        };
+      });
+      
+      const correctCount = results.filter(r => r.isCorrect).length;
+      const score = correctCount * 5;
+      
+      // 处理题目信息，确保包含解析
+      const processedQuestions = questions.map((q, index) => {
+        const result = results[index];
+        return {
+          ...q,
+          userAnswer: result.userAnswer,
+          correctAnswer: result.correctAnswer,
+          isCorrect: result.isCorrect
+        };
+      });
+      
+      // 创建考试结果对象
+      const examResult = {
+        timestamp: new Date().toISOString(),
+        totalQuestions: questions.length,
+        correctAnswers: correctCount,
+        score: score,
+        examId: examId,
+        examType: examType,
+        examTitle: examData?.title || 'Exam',
+        categories: [
+          { name: '代数', total: 10, correct: Math.round(correctCount * 0.4) }, // 模拟分类数据
+          { name: '几何', total: 8, correct: Math.round(correctCount * 0.32) },
+          { name: '数论', total: 7, correct: Math.round(correctCount * 0.28) }
+        ],
+        difficulties: [
+          { level: '简单', total: 10, correct: Math.round(correctCount * 0.4) }, // 模拟难度数据
+          { level: '中等', total: 10, correct: Math.round(correctCount * 0.4) },
+          { level: '困难', total: 5, correct: Math.round(correctCount * 0.2) }
+        ],
+        questions: processedQuestions
+      };
+      
+      // 保存到localStorage
+      try {
+        localStorage.setItem('exam_results', JSON.stringify(examResult));
+      } catch (e) {
+        console.error('Error saving exam results to localStorage:', e);
+      }
+      
+      // 跳转到结果页面
+      navigate(`/examresult?score=${score}`);
     } catch (error) {
       console.error('Error during submission:', error);
-      const score = answers.filter(a => a !== null).length * 5;
-      window.location.href = `/examresult?score=${score}`;
+      
+      // 发生错误时，仍然尝试跳转到结果页面
+      const correctCount = answers.filter((a, i) => 
+        a === (questions[i]?.correctAnswer || '')).length;
+      const score = correctCount * 5;
+      navigate(`/examresult?score=${score}`);
     }
   };
 
   // Wrap handleAutoSubmit in useCallback to prevent it from changing on every render
   const handleAutoSubmit = useCallback(() => {
+    // 计算得分和正确率
+    const results = questions.map((q, index) => {
+      const userAnswer = answers[index];
+      const correctAnswer = q.correctAnswer || '';
+      const isCorrect = userAnswer === correctAnswer;
+      return {
+        userAnswer,
+        correctAnswer,
+        isCorrect
+      };
+    });
+    
+    const correctCount = results.filter(r => r.isCorrect).length;
+    const score = correctCount * 5;
+    
+    // 处理题目信息，确保包含解析
+    const processedQuestions = questions.map((q, index) => {
+      const result = results[index];
+      return {
+        ...q,
+        userAnswer: result.userAnswer,
+        correctAnswer: result.correctAnswer,
+        isCorrect: result.isCorrect
+      };
+    });
+    
+    // 创建考试结果对象
+    const examResult = {
+      timestamp: new Date().toISOString(),
+      totalQuestions: questions.length,
+      correctAnswers: correctCount,
+      score: score,
+      examId: examId,
+      examType: examType,
+      examTitle: examData?.title || 'Exam',
+      categories: [
+        { name: '代数', total: 10, correct: Math.round(correctCount * 0.4) }, // 模拟分类数据
+        { name: '几何', total: 8, correct: Math.round(correctCount * 0.32) },
+        { name: '数论', total: 7, correct: Math.round(correctCount * 0.28) }
+      ],
+      difficulties: [
+        { level: '简单', total: 10, correct: Math.round(correctCount * 0.4) }, // 模拟难度数据
+        { level: '中等', total: 10, correct: Math.round(correctCount * 0.4) },
+        { level: '困难', total: 5, correct: Math.round(correctCount * 0.2) }
+      ],
+      questions: processedQuestions
+    };
+    
+    // 保存到localStorage
+    try {
+      localStorage.setItem('exam_results', JSON.stringify(examResult));
+    } catch (e) {
+      console.error('Error saving exam results to localStorage:', e);
+    }
+    
     Modal.info({
       title: t('exam.autoSubmit.title'),
       content: t('exam.autoSubmit.content'),
       onOk: () => {
-        const score = answers.filter(a => a !== null).length * 5;
-        window.location.href = `/examresult?score=${score}`;
+        navigate(`/examresult?score=${score}`);
       },
     });
-  }, [t, answers]);
+  }, [t, answers, questions, examId, examType, examData, navigate]);
 
   // Toggle fullscreen mode - with safety check for test environment
   const toggleFullscreen = () => {
@@ -166,54 +447,6 @@ const OnlineExamSystem = () => {
     }
   };
 
-  // Fetch exam questions on component mount
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      try {
-        const examQuestions = await getRandomExamQuestions(25);
-        
-        // Only render formulas when content contains math expressions
-        const renderedQuestions = await Promise.all(examQuestions.map(async q => {
-          try {
-            const rendered = await renderProblemContent(q);
-            // Provide default values in case renderProblemContent returns undefined or missing properties
-            const { 
-              question = q.question || 'Question content unavailable', 
-              options = q.options || {} 
-            } = rendered || {};
-            
-            return {
-              ...q,
-              question,
-              options
-            };
-          } catch (renderError) {
-            console.error('Error rendering problem content:', renderError);
-            // Return the original question with fallback rendering
-            return {
-              ...q,
-              question: q.question || 'Question content unavailable',
-              options: q.options || {}
-            };
-          }
-        }));
-
-        setQuestions(renderedQuestions);
-        setAnswers(Array(examQuestions.length).fill(null));
-      } catch (error) {
-        console.error('Error fetching exam questions:', error);
-        // Set questions to empty array to trigger error state display
-        setQuestions([]);
-        // Show error message to the user
-        message.error(locale === 'zh' ? '获取考试题目失败' : 'Failed to load exam questions');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchQuestions();
-  }, [locale]);
-
   // Timer control - runs only when not loading and questions are loaded
   useEffect(() => {
     // Skip timer in test environment
@@ -240,7 +473,9 @@ const OnlineExamSystem = () => {
       const saveData = {
         timestamp: new Date().getTime(),
         answers,
-        remainingTime: timeLeft
+        remainingTime: timeLeft,
+        examId,
+        examType
       };
       try {
         localStorage.setItem('exam_autosave', JSON.stringify(saveData));
@@ -248,7 +483,7 @@ const OnlineExamSystem = () => {
         console.error('Error saving to localStorage:', error);
       }
     }
-  }, [answers, timeLeft, loading, questions]);
+  }, [answers, timeLeft, loading, questions, examId, examType]);
 
   // Navigation prevention function
   const preventNavigation = useCallback((e) => {
@@ -294,6 +529,39 @@ const OnlineExamSystem = () => {
     return `${hours > 0 ? hours + ':' : ''}${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Handle permission modal actions
+  const handleOpenShareModal = () => {
+    setPermissionModalVisible(true);
+  };
+  
+  const handlePermissionChanged = () => {
+    // Refresh exam data to update permissions
+    const fetchExamPermissions = async () => {
+      try {
+        const apiExamType = examType?.replace('-', '_');
+        
+        // Get updated exam data
+        const exam = await getExamById(examId, apiExamType, { forceRefresh: true });
+        
+        // Check permissions again
+        const permissions = {
+          canView: await hasExamPermission(exam, 'view'),
+          canEdit: await hasExamPermission(exam, 'edit'),
+          canShare: await hasExamPermission(exam, 'share'),
+          isOwner: exam.user_id === localStorage.getItem('user_id')
+        };
+        
+        setExamPermissions(permissions);
+        setExamData(exam);
+      } catch (error) {
+        console.error('Error updating exam permissions:', error);
+      }
+    };
+    
+    fetchExamPermissions();
+  };
+
+  // Render loading state
   if (loading) {
     return (
       <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
@@ -304,7 +572,7 @@ const OnlineExamSystem = () => {
         </Header>
         <Layout>
           <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
-            <Progress type="circle" percent={0} status="active" />
+            <Spin size="large" />
             <Paragraph style={{ marginTop: 16 }}>{t('exam.loading')}</Paragraph>
           </Flex>
         </Layout>
@@ -312,7 +580,8 @@ const OnlineExamSystem = () => {
     );
   }
 
-  if (!examStarted) {
+  // Render permission denied state
+  if (!examPermissions.canView) {
     return (
       <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
         <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
@@ -322,10 +591,91 @@ const OnlineExamSystem = () => {
         </Header>
         <Layout>
           <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
+            <Alert
+              message={t('exam.permissionDenied')}
+              description={t('exam.permissionDeniedDesc')}
+              type="error"
+              showIcon
+              style={{ maxWidth: 500 }}
+            />
+            <Button 
+              type="primary" 
+              onClick={() => navigate('/exams')} 
+              style={{ marginTop: 20 }}
+            >
+              {t('exam.backToExams')}
+            </Button>
+          </Flex>
+        </Layout>
+      </Layout>
+    );
+  }
+
+  // Render exam landing page (before starting)
+  if (!examStarted) {
+    return (
+      <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+        <Header style={{ background: token.colorBgContainer, padding: '0 24px', boxShadow: token.boxShadow }}>
+          <Flex justify="space-between" align="center" style={{ maxWidth: 1200, margin: '0 auto' }}>
+            <Flex align="center" gap={16}>
+              <Title level={3} style={{ margin: 0, color: token.colorPrimary }}>{t('exam.title')}</Title>
+            </Flex>
+            <Space>
+              <Button type="default" onClick={() => navigate('/exams')}>
+                {t('exam.backToExams')}
+              </Button>
+              {(examPermissions.canShare || examPermissions.isOwner) && (
+                <Button 
+                  icon={<ShareAltOutlined />} 
+                  onClick={handleOpenShareModal}
+                >
+                  {t('exam.share')}
+                </Button>
+              )}
+            </Space>
+          </Flex>
+        </Header>
+        <Layout>
+          <Flex vertical align="center" justify="center" style={{ padding: 50 }}>
             <Card style={{ width: '100%', maxWidth: 600, borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
               <Flex vertical align="center">
-                <Title level={2}>{t('exam.description')}</Title>
+                <Title level={2}>{examData?.title || t('exam.description')}</Title>
+                
+                <Space size="small" style={{ marginBottom: 16 }}>
+                  {examData?.competition_name && (
+                    <Tag color="blue">{examData.competition_name}</Tag>
+                  )}
+                  {examData?.year && (
+                    <Tag color="cyan">{examData.year}</Tag>
+                  )}
+                  {examData?.is_public !== undefined && (
+                    <Tag color={examData.is_public ? "green" : "orange"} icon={examData.is_public ? null : <LockOutlined />}>
+                      {examData.is_public ? t('exam.public') : t('exam.private')}
+                    </Tag>
+                  )}
+                </Space>
+                
+                {examData?.description && (
+                  <Paragraph style={{ textAlign: 'center', marginBottom: 16 }}>
+                    {examData.description}
+                  </Paragraph>
+                )}
+                
+                <Flex gap={24} style={{ marginBottom: 16 }}>
+                  <Statistic 
+                    title={t('exam.questions')} 
+                    value={questions.length} 
+                    suffix={t('exam.questionsUnit')}
+                  />
+                  <Statistic 
+                    title={t('exam.duration')} 
+                    value={examData?.duration_minutes || 75} 
+                    suffix={t('exam.minutesUnit')}
+                  />
+                </Flex>
+                
                 <Divider />
+                
                 <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                   <Alert 
                     type="info" 
@@ -365,6 +715,20 @@ const OnlineExamSystem = () => {
             </Card>
           </Flex>
         </Layout>
+        
+        {/* Permission Modal */}
+        {examData && (
+          <ExamPermissionModal
+            visible={permissionModalVisible}
+            exam={{
+              ...examData,
+              type: examType?.replace('-', '_')
+            }}
+            onClose={() => setPermissionModalVisible(false)}
+            onPermissionChanged={handlePermissionChanged}
+            availableUsers={availableUsers}
+          />
+        )}
       </Layout>
     );
   }
@@ -482,8 +846,8 @@ const OnlineExamSystem = () => {
         
         <div className="exam-progress">
           <Progress
-            percent={(answers.filter(Boolean).length / 25) * 100}
-            format={() => `${answers.filter(Boolean).length}/25`}
+            percent={(answers.filter(Boolean).length / questions.length) * 100}
+            format={() => `${answers.filter(Boolean).length}/${questions.length}`}
             status="active"
             strokeColor={safeTheme.colorPrimary} // 使用当前主题的主色
           />
@@ -617,6 +981,53 @@ const OnlineExamSystem = () => {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   };
 
+  const isChineseText = (text) => {
+    if (!text) return false;
+    return /^[\s]*[\u4e00-\u9fff]/.test(text);
+  };
+
+  const renderSolution = (question) => {
+    const { solution, solutionZh, solutionEn } = question;
+    
+    if (!solution && !solutionZh && !solutionEn) {
+      return <Typography.Text type="secondary">暂无解析 / No solution available</Typography.Text>;
+    }
+    
+    const hasBilingualSolution = solutionZh && solutionEn;
+    
+    if (hasBilingualSolution) {
+      return (
+        <Tabs
+          defaultActiveKey="zh"
+          items={[
+            {
+              key: 'zh',
+              label: '中文解析',
+              children: (
+                <div 
+                  className="problem-solution"
+                  dangerouslySetInnerHTML={{ __html: solutionZh }} 
+                />
+              ),
+            },
+            {
+              key: 'en',
+              label: 'English Solution',
+              children: (
+                <div 
+                  className="problem-solution"
+                  dangerouslySetInnerHTML={{ __html: solutionEn }} 
+                />
+              ),
+            },
+          ]}
+        />
+      );
+    }
+    
+    return <div dangerouslySetInnerHTML={{ __html: solution }} />;
+  };
+
   return (
     <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
       <Header style={{ 
@@ -636,6 +1047,7 @@ const OnlineExamSystem = () => {
                 type="text"
               />
             )}
+            <Text strong style={{ fontSize: 16 }}>{examData?.title}</Text>
           </Flex>
           <Flex align="center" gap={16}>
             <Button 
@@ -761,9 +1173,20 @@ const OnlineExamSystem = () => {
         >
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
             <Flex vertical gap={8}>
-              <Text strong>{t('exam.duration')}</Text>
-              <Text>75{locale === 'zh' ? '分钟' : ' minutes'}</Text>
+              <Text strong>{t('exam.examTitle')}</Text>
+              <Text>{examData?.title || '-'}</Text>
             </Flex>
+            
+            <Flex vertical gap={8}>
+              <Text strong>{t('exam.competition')}</Text>
+              <Text>{examData?.competition_name || '-'}</Text>
+            </Flex>
+            
+            <Flex vertical gap={8}>
+              <Text strong>{t('exam.duration')}</Text>
+              <Text>{examData?.duration_minutes || 75}{locale === 'zh' ? '分钟' : ' minutes'}</Text>
+            </Flex>
+            
             <Flex vertical gap={8}>
               <Text strong>{t('exam.timeRemaining')}</Text>
               <Statistic.Countdown 
@@ -772,15 +1195,18 @@ const OnlineExamSystem = () => {
                 valueStyle={{ color: timeLeft < 300 ? token.colorError : undefined }}
               />
             </Flex>
+            
             <Flex vertical gap={8}>
               <Text strong>{t('exam.progress')}</Text>
               <Progress 
-                percent={answeredPercentage}
+                percent={(answers.filter(Boolean).length / questions.length) * 100}
                 format={() => `${answers.filter(Boolean).length}/${questions.length}`}
-                status={answeredPercentage === 100 ? 'success' : 'active'}
+                status={answers.filter(Boolean).length === questions.length ? 'success' : 'active'}
               />
             </Flex>
+            
             <Divider />
+            
             <Button 
               type="primary" 
               danger

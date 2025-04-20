@@ -1,7 +1,7 @@
 import React from 'react';
-import { Button, Dropdown, Space, Tooltip } from 'antd';
+import { Button, Dropdown, Space } from 'antd';
 import { BgColorsOutlined, CheckOutlined } from '@ant-design/icons';
-import { useTheme, colorThemes } from '../../context/ThemeContext';
+import { useTheme, colorThemes, gradientPalette } from '../../context/ThemeContext';
 
 /**
  * ThemeSwitcher组件，用于切换Ant Design的颜色主题
@@ -11,7 +11,10 @@ import { useTheme, colorThemes } from '../../context/ThemeContext';
  */
 const ThemeSwitcher = ({ size = 'middle', style = {} }) => {
   // 使用我们自定义的useTheme钩子获取theme上下文
-  const { currentTheme, changeTheme } = useTheme();
+  const { currentTheme, changeTheme, isDarkMode } = useTheme();
+  
+  // Get the appropriate gradient palette based on dark/light mode
+  const currentPalette = isDarkMode ? gradientPalette.dark : gradientPalette.light;
   
   // 下拉菜单项
   const items = colorThemes.map((theme, index) => ({
@@ -20,37 +23,72 @@ const ThemeSwitcher = ({ size = 'middle', style = {} }) => {
       <Space>
         <div
           style={{
-            width: 16,
-            height: 16,
-            borderRadius: '50%',
-            background: theme.colorPrimary,
-            display: 'inline-block',
-            marginRight: 8,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
           }}
-        />
-        <span>{theme.name}</span>
-        {currentTheme.colorPrimary === theme.colorPrimary && <CheckOutlined />}
+        >
+          <div
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: '4px',
+              background: currentPalette[theme.gradientType],
+              display: 'inline-block',
+              border: '1px solid rgba(0,0,0,0.1)',
+              position: 'relative',
+            }}
+          >
+            {currentTheme.name === theme.name && (
+              <CheckOutlined 
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  color: '#fff',
+                  textShadow: '0 0 2px rgba(0,0,0,0.5)'
+                }}
+              />
+            )}
+          </div>
+          <div>
+            <div style={{ fontWeight: 'bold' }}>{theme.label}</div>
+            <div 
+              style={{ 
+                width: 16, 
+                height: 4, 
+                background: theme.colorPrimary, 
+                borderRadius: 2,
+                marginTop: 2
+              }}
+            />
+          </div>
+        </div>
       </Space>
     ),
     onClick: () => changeTheme(index),
   }));
 
+  // Get current theme label
+  const currentThemeLabel = currentTheme.label || currentTheme.name;
+  
   // 渲染下拉菜单
   return (
     <Dropdown
       menu={{ items }}
       placement="bottomRight"
       arrow
-      trigger={['click']}
+      trigger={['hover']}
     >
-      <Tooltip title="更换主题颜色">
-        <Button
-          type="text"
-          icon={<BgColorsOutlined />}
-          size={size}
-          style={style}
-        />
-      </Tooltip>
+      <Button
+        type="text"
+        icon={<BgColorsOutlined style={{ color: currentTheme.colorPrimary }} />}
+        size={size}
+        style={style}
+      >
+        {currentThemeLabel}
+      </Button>
     </Dropdown>
   );
 };

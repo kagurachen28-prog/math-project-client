@@ -1,43 +1,136 @@
 import React, { createContext, useState, useContext } from 'react';
+import { theme } from 'antd';
+
+const { defaultConfig } = theme;
+
+// 定义所有渐变配色方案（亮色/暗色）
+export const gradientPalette = {
+  light: {
+    tech: 'linear-gradient(137deg, #F0F7FF 0%, #EDE2FF 100%)',
+    nature: 'linear-gradient(137deg, #F2FFE5 0%, #E8FFEF 100%)',
+    warm: 'linear-gradient(137deg, #FFF8E5 0%, #FFEFE7 100%)',
+    minimal: 'linear-gradient(137deg, #FAFAFA 0%, #F0F0F0 100%)',
+    dreamy: 'linear-gradient(137deg, #FFF0FB 0%, #F5E7FF 100%)',
+    ocean: 'linear-gradient(137deg, #E5FFFF 0%, #E7F9FF 100%)',
+    earth: 'linear-gradient(137deg, #FFF5E5 0%, #FFEFE0 100%)',
+    vibrant: 'linear-gradient(137deg, #FFEEF0 0%, #FFE7F5 100%)',
+    cool: 'linear-gradient(137deg, #F0F9FF 0%, #E5F0FF 100%)',
+    neutral: 'linear-gradient(137deg, #F5F5FF 0%, #F0F0FF 100%)',
+  },
+  dark: {
+    tech: 'linear-gradient(137deg, #0A1942 0%, #1E0B3D 100%)',
+    nature: 'linear-gradient(137deg, #1A3A1D 0%, #0D2E1A 100%)',
+    warm: 'linear-gradient(137deg, #3A2600 0%, #3D1A0B 100%)',
+    minimal: 'linear-gradient(137deg, #262626 0%, #1F1F1F 100%)',
+    dreamy: 'linear-gradient(137deg, #3D0B3A 0%, #2E0B3D 100%)',
+    ocean: 'linear-gradient(137deg, #0B3D3D 0%, #0A2D42 100%)',
+    earth: 'linear-gradient(137deg, #3D2E0B 0%, #42210A 100%)',
+    vibrant: 'linear-gradient(137deg, #420A1A 0%, #3D0B2E 100%)',
+    cool: 'linear-gradient(137deg, #0A1F42 0%, #0B1A3D 100%)',
+    neutral: 'linear-gradient(137deg, #1F1F3D 0%, #1A1A3D 100%)',
+  },
+};
 
 // 预定义的颜色主题
 export const colorThemes = [
   { 
-    name: 'Default Blue', 
-    colorPrimary: '#1890ff', 
+    name: 'tech',
+    label: 'Tech',
+    colorPrimary: '#1890ff', // 蓝色
     colorSuccess: '#52c41a', 
     colorWarning: '#faad14', 
-    colorError: '#ff4d4f' 
+    colorError: '#ff4d4f',
+    gradientType: 'tech'
   },
   { 
-    name: 'Purple', 
-    colorPrimary: '#722ed1', 
+    name: 'dreamy',
+    label: 'Dreamy', 
+    colorPrimary: '#722ed1', // 紫色
     colorSuccess: '#52c41a', 
     colorWarning: '#faad14', 
-    colorError: '#ff4d4f' 
+    colorError: '#ff4d4f',
+    gradientType: 'dreamy'
   },
   { 
-    name: 'Green', 
-    colorPrimary: '#13c2c2', 
+    name: 'nature',
+    label: 'Nature', 
+    colorPrimary: '#52c41a', // 绿色
     colorSuccess: '#52c41a', 
     colorWarning: '#faad14', 
-    colorError: '#ff4d4f' 
+    colorError: '#ff4d4f',
+    gradientType: 'nature'
   },
   { 
-    name: 'Red', 
-    colorPrimary: '#f5222d', 
+    name: 'vibrant',
+    label: 'Vibrant', 
+    colorPrimary: '#f5222d', // 红色
     colorSuccess: '#52c41a', 
     colorWarning: '#faad14', 
-    colorError: '#ff4d4f' 
+    colorError: '#ff4d4f',
+    gradientType: 'vibrant'
   },
   { 
-    name: 'Orange', 
-    colorPrimary: '#fa8c16', 
+    name: 'warm',
+    label: 'Warm', 
+    colorPrimary: '#fa8c16', // 橙色
     colorSuccess: '#52c41a', 
     colorWarning: '#faad14', 
-    colorError: '#ff4d4f' 
+    colorError: '#ff4d4f',
+    gradientType: 'warm'
+  },
+  { 
+    name: 'ocean',
+    label: 'Ocean', 
+    colorPrimary: '#13c2c2', // 青色
+    colorSuccess: '#52c41a', 
+    colorWarning: '#faad14', 
+    colorError: '#ff4d4f',
+    gradientType: 'ocean'
+  },
+  { 
+    name: 'earth',
+    label: 'Earth', 
+    colorPrimary: '#a8734b', // 棕色
+    colorSuccess: '#52c41a', 
+    colorWarning: '#faad14', 
+    colorError: '#ff4d4f',
+    gradientType: 'earth'
+  },
+  { 
+    name: 'cool',
+    label: 'Cool', 
+    colorPrimary: '#096dd9', // 深蓝色
+    colorSuccess: '#52c41a', 
+    colorWarning: '#faad14', 
+    colorError: '#ff4d4f',
+    gradientType: 'cool'
+  },
+  { 
+    name: 'minimal',
+    label: 'Minimal', 
+    colorPrimary: '#595959', // 灰色
+    colorSuccess: '#52c41a', 
+    colorWarning: '#faad14', 
+    colorError: '#ff4d4f',
+    gradientType: 'minimal'
+  },
+  { 
+    name: 'neutral',
+    label: 'Neutral', 
+    colorPrimary: '#6b66c6', // 紫蓝色
+    colorSuccess: '#52c41a', 
+    colorWarning: '#faad14', 
+    colorError: '#ff4d4f',
+    gradientType: 'neutral'
   },
 ];
+
+// Helper function to determine if in dark mode
+export const isDarkMode = () => {
+  // We can check if the current colorBgBase matches the dark theme's colorBgBase
+  const systemTheme = document.documentElement.getAttribute('data-theme');
+  return systemTheme === 'dark';
+};
 
 // 将十六进制颜色转换为RGB对象的辅助函数
 const hexToRgb = (hex) => {
@@ -68,6 +161,13 @@ export const ThemeProvider = ({ children }) => {
   const warningRgb = hexToRgb(currentTheme.colorWarning);
   const errorRgb = hexToRgb(currentTheme.colorError);
   
+  // Get current gradient based on theme and dark/light mode
+  const isDark = isDarkMode();
+  const gradientType = currentTheme.gradientType || 'tech';
+  const currentGradient = isDark ? 
+    gradientPalette.dark[gradientType] : 
+    gradientPalette.light[gradientType];
+  
   // 创建一个CSS变量字符串，可以应用到根元素
   const themeStyles = {
     '--primary-color': currentTheme.colorPrimary,
@@ -78,10 +178,18 @@ export const ThemeProvider = ({ children }) => {
     '--warning-color-rgb': `${warningRgb.r}, ${warningRgb.g}, ${warningRgb.b}`,
     '--error-color': currentTheme.colorError,
     '--error-color-rgb': `${errorRgb.r}, ${errorRgb.g}, ${errorRgb.b}`,
+    '--theme-gradient': currentGradient,
   };
   
   return (
-    <ThemeContext.Provider value={{ currentTheme, changeTheme, themeStyles }}>
+    <ThemeContext.Provider value={{ 
+      currentTheme, 
+      changeTheme, 
+      themeStyles, 
+      currentGradient,
+
+      isDarkMode: isDark
+    }}>
       <div style={themeStyles} className="theme-container">
         {children}
       </div>

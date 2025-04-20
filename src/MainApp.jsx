@@ -32,6 +32,7 @@ import PastPapersPage from './components/PastPapersPage';
 import PastPaperExam from './components/PastPaperExam';
 import PastPaperHistory from './components/PastPaperHistory';
 import PastPaperResult from './components/PastPaperResult';
+import ExamsManager from './components/ExamsManager';
 import { useI18n } from './i18n';
 import { useTheme } from './context/ThemeContext';
 
@@ -123,6 +124,12 @@ const getCompetitionsRoutes = (t) => ({
   icon: <BookOutlined />,
 });
 
+const getExamsRoutes = (t) => ({
+  path: '/exams',
+  name: t('exams.examManagement'),
+  icon: <FileTextOutlined />,
+});
+
 const getRoutes = (t) => ({
   path: '/',
   routes: [
@@ -137,6 +144,7 @@ const getRoutes = (t) => ({
     getOnlineExamRoutes(t),
     getPastPapersRoutes(t),
     getCompetitionsRoutes(t),
+    getExamsRoutes(t),
   ],
 });
 
@@ -271,6 +279,8 @@ const MainApp = ({ username, onLogout }) => {
             <Route path="/settings/profile" element={<PersonalSettingsPage />} />
             <Route path="/competitions" element={<CompetitionInfoIndex />} />
             <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
+            <Route path="/exams" element={<ExamsManager />} />
+            <Route path="/exams/:type/:id" element={<OnlineExam />} />
             <Route index element={<Navigate to="/welcome" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

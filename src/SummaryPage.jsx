@@ -1,10 +1,17 @@
-import { StatisticCard, ProCard } from '@ant-design/pro-components';
+import { ProCard } from '@ant-design/pro-components';
 import React, {useState} from 'react';
 import RcResizeObserver from 'rc-resize-observer';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTechGradient, useNatureGradient, useWarmGradient } from './components/MyTheme';
+import { useTechGradient, useNatureGradient, useWarmGradient, useCoolGradient } from './components/MyTheme';
 import * as mathService from './api/mathService';
+import SummaryCard from './components/SummaryCard';
+
+// Import subject icons
+import algebraIcon from './res/algebra_logo.png';
+import geometryIcon from './res/geometry_logo.png';
+import countingProbabilityIcon from './res/counting_and_probability_logo.png';
+import numberIcon from './res/number_logo.png';
 
 const imgStyle = {
   display: 'block',
@@ -17,16 +24,19 @@ const LandingPage = () => {
   const [problemsCount, setProblemsCount] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const warmGradient = useWarmGradient();
-  const techGradient = useTechGradient();
-  const natureGradient = useNatureGradient();
-  const imageUrls = [
-    "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*dr_0RKvVzVwAAAAAAAAAAABkARQnAQ",
-    "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*pUkAQpefcx8AAAAAAAAAAABkARQnAQ",
-    "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*dr_0RKvVzVwAAAAAAAAAAABkARQnAQ",
-    "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*-jVKQJgA1UgAAAAAAAAAAABkARQnAQ",
-    "https://gw.alipayobjects.com/mdn/rms_7bc6d8/afts/img/A*FPlYQoTNlBEAAAAAAAAAAABkARQnAQ"
-  ];
+  
+  // Map categories to their corresponding icons
+  const categoryIcons = {
+    'algebra': algebraIcon,
+    'geometry': geometryIcon,
+    'counting_and_probability': countingProbabilityIcon,
+    'numbers': numberIcon
+  };
+
+  // Get icon for a category, with fallback
+  const getIconForCategory = (category) => {
+    return categoryIcons[category] || numberIcon; // Use number icon as default fallback
+  };
 
   // Fetch counts and knowledge points on component mount
   useEffect(() => {
@@ -96,6 +106,10 @@ const LandingPage = () => {
     navigate(`/formulas/${category}`);
   };
 
+  const goToMarkItDown = () => {
+    navigate('/markitdown');
+  };
+
   return (
     <>
       <RcResizeObserver
@@ -104,27 +118,19 @@ const LandingPage = () => {
           // Responsive layout handling removed as it wasn't being used
         }}
       >
-        <ProCard.Group title="知识点统计" gutter={16} wrap style={{ marginBottom: 16 }}>
-        {Object.keys(knowledgePointsCount).map(category => (
-          <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}} loading={loading}>
-            <StatisticCard
-              style={{background: warmGradient}}
-              statistic={{
-                title: `${category.replace('_', ' ')} 知识点`,
-                value: knowledgePointsCount[category],
-                icon: (
-                  <img
-                    style={imgStyle}
-                    src={imageUrls[Math.floor(Math.random() * imageUrls.length)]}
-                    alt="icon"
-                  />
-                ),
-              }}
-              onClick={() => handleCardClick(category)}
-            />
-          </ProCard>
-        ))}
-        </ProCard.Group>
+        <ProCard title="知识点统计" gutter={16} wrap style={{ marginBottom: 16 }}>
+          {Object.keys(knowledgePointsCount).map(category => (
+            <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}} loading={loading}>
+              <SummaryCard
+                title={`${category.replace('_', ' ')} 知识点`}
+                description={`共有 ${knowledgePointsCount[category]} 个知识点`}
+                logo={getIconForCategory(category)}
+                author="Math++"
+                onClick={() => handleCardClick(category)}
+              />
+            </ProCard>
+          ))}
+        </ProCard>
       </RcResizeObserver>
       
       <RcResizeObserver
@@ -133,27 +139,41 @@ const LandingPage = () => {
           // Responsive layout handling removed as it wasn't being used
         }}
       >
-        <ProCard.Group title="题目统计" gutter={16} wrap style={{ marginTop: 16 }}>
-        {Object.keys(problemsCount).map(category => (
-          <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
-            <StatisticCard
-            style={{background: techGradient}} 
-              statistic={{
-                title: `${category.replace('_', ' ')} 题目`,
-                value: problemsCount[category],
-                icon: (
-                  <img
-                    style={imgStyle}
-                    src={imageUrls[Math.floor(Math.random() * imageUrls.length)]}
-                    alt="icon"
-                  />
-                ),
-              }}
-              onClick={() => handleCardClick(category)}
+        <ProCard title="题目统计" gutter={16} wrap style={{ marginTop: 16 }}>
+          {Object.keys(problemsCount).map(category => (
+            <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
+              <SummaryCard
+                title={`${category.replace('_', ' ')} 题目`}
+                description={`共有 ${problemsCount[category]} 个题目`}
+                logo={getIconForCategory(category)}
+                author="Math++"
+                onClick={() => handleCardClick(category)}
+              />
+            </ProCard>
+          ))}
+        </ProCard>
+      </RcResizeObserver>
+
+      <RcResizeObserver
+        key="tools-observer"
+        onResize={(offset) => {
+          // Responsive layout handling removed as it wasn't being used
+        }}
+      >
+        <ProCard title="实用工具" gutter={16} wrap style={{ marginTop: 16 }}>
+          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
+            <SummaryCard
+              title="MarkItDown"
+              description="将文件和办公文档转换为Markdown的Python工具"
+              logo="https://upload.wikimedia.org/wikipedia/commons/2/25/Microsoft_icon.svg"
+              author="microsoft"
+              stars={48417}
+              date="2024-11-14"
+              githubUrl="https://github.com/microsoft/markitdown"
+              onClick={goToMarkItDown}
             />
           </ProCard>
-        ))}
-        </ProCard.Group>
+        </ProCard>
       </RcResizeObserver>
     </>
   );

@@ -1,4 +1,4 @@
-export default {
+const chineseTranslations = {
   common: {
     welcome: "欢迎",
     login: "登录",
@@ -153,3 +153,5 @@ export default {
     incorrect: "错误"
   }
 }
+
+export default chineseTranslations;

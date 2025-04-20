@@ -20,7 +20,7 @@ const Competitions = () => {
       try {
         const count = await getCompetitionCount();
         setCount(count);
-        const competitions = await getCompetitionList();
+        const competitions = await getCompetitionList(locale);
         setCompetitions(competitions);
         // Set the first competition as default selected if available
         if (competitions.length > 0) {
@@ -130,7 +130,10 @@ const Competitions = () => {
                         <div className="competition-tab-info">
                           <div className="competition-abbr">{comp.abbreviation}</div>
                           <div className="competition-title">
-                            {locale === 'zh' ? comp.title_cn : comp.title_en}
+                            {locale === 'zh' 
+                              ? (comp.details?.zh?.title || comp.abbreviation)
+                              : (comp.details?.en?.title || comp.abbreviation)
+                            }
                           </div>
                         </div>
                       </div>

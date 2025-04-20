@@ -118,7 +118,31 @@ jest.mock('@ant-design/pro-components', () => {
       </div>
     )
   };
-});
+}));
+
+// Mock the antd Typography components
+jest.mock('antd', () => ({
+  ...jest.requireActual('antd'),
+  Typography: {
+    Text: ({ children, type, strong }) => <span data-testid="typography-text" data-type={type} data-strong={strong}>{children}</span>,
+    Title: ({ children, level }) => <div data-testid={`typography-title-${level}`}>{children}</div>,
+    Paragraph: ({ children }) => <p data-testid="typography-paragraph">{children}</p>
+  },
+  Card: ({ children, className, hoverable, onClick }) => (
+    <div data-testid="card" className={className} data-hoverable={hoverable} onClick={onClick}>
+      {children}
+    </div>
+  ),
+  Avatar: ({ size, src, className }) => (
+    <div data-testid="avatar" data-size={size} data-src={src} className={className}></div>
+  ),
+  Space: ({ children }) => (
+    <div data-testid="space">{children}</div>
+  ),
+  Divider: ({ style }) => (
+    <hr data-testid="divider" style={style} />
+  )
+}));
 
 // Import LandingPage after the mocks are set up
 import LandingPage from '../SummaryPage';

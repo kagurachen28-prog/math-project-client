@@ -1,4 +1,4 @@
-export default {
+const englishTranslations = {
   common: {
     welcome: "Welcome",
     login: "Login",
@@ -153,3 +153,5 @@ export default {
     incorrect: "Incorrect"
   }
 }
+
+export default englishTranslations;

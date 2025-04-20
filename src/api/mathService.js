@@ -110,7 +110,10 @@ export const getAggregatedMockProblemsData = async (forceRefresh = false) => {
   }
 
   try {
-    const response = await apiClient.get(`/mock-problems/aggregate`);
+    // Use the unified problems/aggregate endpoint with type=mock parameter
+    const response = await apiClient.get(`/problems/aggregate`, {
+      params: { type: 'mock' }
+    });
     
     // Cache the response data
     apiCache.mockProblemsAggregate = response.data;
@@ -258,6 +261,52 @@ export const getProblemCountByCategory = getMockProblemCountByCategory;
 export const getProblemsByCategory = getMockProblemsByCategory;
 export const getPaginatedProblemsByCategory = getPaginatedMockProblemsByCategory;
 
+// New Problems APIs based on updated schema
+export const getProblemsCount = async (filters = {}) => {
+  const response = await apiClient.get('/problems/count', { params: filters });
+  return response.data.count;
+};
+
+export const getProblems = async (params = {}) => {
+  const response = await apiClient.get('/problems', { params });
+  return response.data;
+};
+
+export const getProblemById = async (id) => {
+  const response = await apiClient.get(`/problems/${id}`);
+  return response.data;
+};
+
+export const createProblem = async (problemData) => {
+  const response = await apiClient.post('/problems', problemData);
+  return response.data;
+};
+
+export const updateProblem = async (id, problemData) => {
+  const response = await apiClient.put(`/problems/${id}`, problemData);
+  return response.data;
+};
+
+export const deleteProblem = async (id) => {
+  const response = await apiClient.delete(`/problems/${id}`);
+  return response.data;
+};
+
+export const getKnowledgeTags = async () => {
+  const response = await apiClient.get('/problems/tags');
+  return response.data;
+};
+
+export const getBatchProblems = async (ids) => {
+  const response = await apiClient.post('/problems/batch', { ids });
+  return response.data;
+};
+
+export const getLegacyProblem = async (id, type = 'mock') => {
+  const response = await apiClient.get(`/problems/legacy/${id}`, { params: { type } });
+  return response.data;
+};
+
 // Past Paper Problems APIs
 export const getPastPaperProblems = async (paperId) => {
   const response = await apiClient.get(`/past-paper-problems/list`, {
@@ -307,8 +356,10 @@ export const getCompetitionCount = async () => {
   return response.data.count;
 };
 
-export const getCompetitionList = async () => {
-  const response = await apiClient.get(`/competitions/list`);
+export const getCompetitionList = async (lang) => {
+  const response = await apiClient.get(`/competitions/list`, {
+    params: { lang }
+  });
   return response.data;
 };
 
@@ -316,6 +367,44 @@ export const getCompetitionDetail = async (abbr) => {
   const response = await apiClient.get(`/competitions/detail`, {
     params: { abbr }
   });
+  return response.data;
+};
+
+export const createCompetition = async (competitionData) => {
+  const response = await apiClient.post('/competitions', competitionData);
+  return response.data;
+};
+
+export const updateCompetition = async (id, competitionData) => {
+  const response = await apiClient.put(`/competitions/${id}`, competitionData);
+  return response.data;
+};
+
+export const deleteCompetition = async (id) => {
+  const response = await apiClient.delete(`/competitions/${id}`);
+  return response.data;
+};
+
+// Competition Rules APIs
+export const getCompetitionRules = async (competitionId, year) => {
+  const response = await apiClient.get(`/competitions/${competitionId}/rules`, {
+    params: { year }
+  });
+  return response.data;
+};
+
+export const createCompetitionRule = async (competitionId, ruleData) => {
+  const response = await apiClient.post(`/competitions/${competitionId}/rules`, ruleData);
+  return response.data;
+};
+
+export const updateCompetitionRule = async (competitionId, ruleId, ruleData) => {
+  const response = await apiClient.put(`/competitions/${competitionId}/rules/${ruleId}`, ruleData);
+  return response.data;
+};
+
+export const deleteCompetitionRule = async (competitionId, ruleId) => {
+  const response = await apiClient.delete(`/competitions/${competitionId}/rules/${ruleId}`);
   return response.data;
 };
 
