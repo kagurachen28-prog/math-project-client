@@ -1,85 +1,88 @@
+/**
+ * Feature Flags Context
+ * 
+ * This context provides a way to toggle features on and off throughout the application.
+ * It's used for managing feature rollouts and A/B testing.
+ */
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-// Define default feature flags
-const defaultFeatureFlags = {
-  // Knowledge points internationalization feature flag
-  enableKnowledgePointsI18n: false
+// Default feature flags
+const defaultFlags = {
+  enableKnowledgePointsI18n: false, // Default to off
 };
 
-// Create context for feature flags
+// Create the context
 const FeatureFlagsContext = createContext({
-  ...defaultFeatureFlags,
-  toggleFeature: () => {}
+  ...defaultFlags,
+  toggleFeature: () => {},
 });
 
-// Create a provider component
+/**
+ * Feature Flags Provider Component
+ */
 export const FeatureFlagsProvider = ({ children, initialFlags = {} }) => {
-  // Try to get flags from localStorage or use defaults
-  const getInitialFlags = () => {
+  // Initialize state with defaults merged with provided initial flags
+  const [featureFlags, setFeatureFlags] = useState({
+    ...defaultFlags,
+    ...initialFlags,
+  });
+  
+  // Load flags from localStorage on mount
+  useEffect(() => {
     try {
-      const storedFlags = localStorage.getItem('featureFlags');
-      return storedFlags 
-        ? { ...defaultFeatureFlags, ...JSON.parse(storedFlags), ...initialFlags }
-        : { ...defaultFeatureFlags, ...initialFlags };
-    } catch (e) {
-      console.error('Error parsing feature flags from localStorage:', e);
-      return { ...defaultFeatureFlags, ...initialFlags };
+      const savedFlags = localStorage.getItem('featureFlags');
+      if (savedFlags) {
+        setFeatureFlags(flags => ({
+          ...flags,
+          ...JSON.parse(savedFlags),
+        }));
+      }
+    } catch (error) {
+      console.error('Error loading feature flags from localStorage:', error);
     }
-  };
-
-  const [featureFlags, setFeatureFlags] = useState(getInitialFlags);
+  }, []);
   
-  // Function to toggle a specific feature flag
-  const toggleFeature = (featureKey, value) => {
-    if (!(featureKey in featureFlags)) {
-      console.warn(`Feature flag '${featureKey}' is not defined.`);
-      return;
-    }
-    
-    setFeatureFlags(prevFlags => {
-      const newFlags = { 
-        ...prevFlags, 
-        [featureKey]: value !== undefined ? value : !prevFlags[featureKey] 
-      };
-      
-      // Save to localStorage
-      localStorage.setItem('featureFlags', JSON.stringify(newFlags));
-      
-      return newFlags;
-    });
-  };
-  
-  // Save flags to localStorage when they change
+  // Save flags to localStorage whenever they change
   useEffect(() => {
     localStorage.setItem('featureFlags', JSON.stringify(featureFlags));
   }, [featureFlags]);
   
-  // The value we'll provide to consumers
-  const value = {
+  // Toggle a specific feature flag
+  const toggleFeature = (flagName, value) => {
+    if (!(flagName in featureFlags)) {
+      console.warn(`Attempted to toggle unknown feature flag: ${flagName}`);
+      return;
+    }
+    
+    setFeatureFlags(flags => ({
+      ...flags,
+      [flagName]: value !== undefined ? value : !flags[flagName],
+    }));
+  };
+  
+  // Create the value object for the context provider
+  const contextValue = {
     ...featureFlags,
-    toggleFeature
+    toggleFeature,
   };
   
   return (
-    <FeatureFlagsContext.Provider value={value}>
+    <FeatureFlagsContext.Provider value={contextValue}>
       {children}
     </FeatureFlagsContext.Provider>
   );
 };
 
-// Custom hook for using feature flags
+/**
+ * Hook for using feature flags
+ */
 export const useFeatureFlags = () => {
   const context = useContext(FeatureFlagsContext);
-  if (!context) {
+  if (context === undefined) {
     throw new Error('useFeatureFlags must be used within a FeatureFlagsProvider');
   }
   return context;
 };
 
-// HOC for class components
-export const withFeatureFlags = (Component) => {
-  return (props) => {
-    const featureFlags = useFeatureFlags();
-    return <Component {...props} featureFlags={featureFlags} />;
-  };
-};
+export default FeatureFlagsContext;
