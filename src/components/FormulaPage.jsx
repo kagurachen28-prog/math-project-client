@@ -29,8 +29,7 @@ const FormulaPage = () => {
       
       try {
         setLoading(true);
-        // Use the new internationalized KnowledgeService with the subcategory 'formulas'
-        const knowledgePoints = await KnowledgeService.getKnowledgePoints(category, 'formulas', locale);
+        const knowledgePoints = await KnowledgeService.getKnowledgePoints(category, locale);
         
         // Map the knowledge points to the expected formula structure
         const formulaData = knowledgePoints.map(kp => ({
@@ -43,10 +42,17 @@ const FormulaPage = () => {
         
         setFormulas(formulaData);
         
-        // Pre-render formulas
+        // Pre-render formulas with improved LaTeX rendering
         const rendered = {};
         for (const formula of formulaData) {
-          rendered[formula.id] = await renderFormula(formula.description);
+          if (formula.description) {
+            try {
+              rendered[formula.id] = await renderFormula(formula.description);
+            } catch (err) {
+              console.error(`Error rendering formula ${formula.id}:`, err);
+              rendered[formula.id] = formula.description;
+            }
+          }
         }
         setRenderedFormulas(rendered);
       } catch (error) {
@@ -58,6 +64,36 @@ const FormulaPage = () => {
 
     fetchFormulas();
   }, [location.pathname, getCurrentCategory, locale]); // Add locale to dependency array
+
+  // Pre-process selected formula to ensure proper rendering in KnowledgeDetailDrawer
+  const prepareFormulaForDrawer = (formula) => {
+    // Make sure detailedDescription is properly formatted
+    let processedDetailedDescription = formula.detailedDescription;
+    
+    // Handle the case where detailedDescription is a JSON string
+    if (typeof formula.detailedDescription === 'string' && formula.detailedDescription.startsWith('{')) {
+      try {
+        processedDetailedDescription = JSON.parse(formula.detailedDescription);
+      } catch (err) {
+        console.error("Error parsing detailedDescription JSON:", err);
+        // Create a simple object with the description as fallback
+        processedDetailedDescription = {
+          Description: formula.detailedDescription
+        };
+      }
+    } else if (!formula.detailedDescription) {
+      // If no detailed description, use the regular description as fallback
+      processedDetailedDescription = {
+        Description: formula.description
+      };
+    }
+    
+    return {
+      ...formula,
+      detailedDescription: processedDetailedDescription,
+      examples: formula.examples || []
+    };
+  };
 
   return (
     <>
@@ -86,8 +122,8 @@ const FormulaPage = () => {
                         <ProFormSwitch
                           name="Learnt"
                           noStyle
-                          checkedChildren={'已学'}
-                          unCheckedChildren={'未学'}
+                          checkedChildren={locale === 'zh' ? '已学' : 'Learned'}
+                          unCheckedChildren={locale === 'zh' ? '未学' : 'Not learned'}
                         />
                       </ProFormGroup>
                     }
@@ -97,20 +133,16 @@ const FormulaPage = () => {
                       cursor: 'pointer'
                     }}
                     onClick={() => {
-                      const knowledgePoint = {
-                        ...formula,
-                        detailedDescription: formula.detailedDescription || [{
-                          language: locale,
-                          content: formula.description
-                        }],
-                        examples: formula.examples || []
-                      };
+                      const knowledgePoint = prepareFormulaForDrawer(formula);
                       setSelectedFormula(knowledgePoint);
                       setDrawerVisible(true);
                     }}
                   >
                     {formula.description && (
-                      <div dangerouslySetInnerHTML={{ __html: renderedFormulas[formula.id] || formula.description }} />
+                      <div 
+                        dangerouslySetInnerHTML={{ __html: renderedFormulas[formula.id] || formula.description }} 
+                        style={{ overflow: 'hidden' }}
+                      />
                     )}
                   </ProCard>
                 </Col>

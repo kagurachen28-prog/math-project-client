@@ -33,8 +33,45 @@ export const FormulaItem = (props) => {
 };
 
 export const renderFormula = async (formulaText) => {
-  // Skip processing if content doesn't contain LaTeX
-  if (!formulaText.includes('$') && !formulaText.includes('\\[') && !formulaText.includes('\\(')) {
+  if (!formulaText) return '';
+
+  // Pre-process text to wrap LaTeX-like notations in math delimiters if they aren't already
+  let processedText = formulaText;
+
+  // Check if content has LaTeX-like notation but isn't already properly delimited
+  const hasLaTeXLikeNotation = (
+    processedText.includes('\\{') || 
+    processedText.includes('\\}') ||
+    /\\[a-zA-Z]+/.test(processedText)  // LaTeX commands like \frac, \sum, etc.
+  );
+
+  // Process LaTeX notations that are outside math delimiters
+  if (hasLaTeXLikeNotation) {
+    // Protect existing math environments
+    const mathPlaceholders = [];
+    
+    // Save existing math environments and replace with placeholders
+    processedText = processedText.replace(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\\begin\{.*?\}[\s\S]*?\\end\{.*?\}|\\[[\s\S]*?\\]|\\([\s\S]*?\\))/g, 
+      (match) => {
+        mathPlaceholders.push(match);
+        return `__MATH_PLACEHOLDER_${mathPlaceholders.length - 1}__`;
+      }
+    );
+
+    // Handle set notation like \{1, 2, 3\}
+    processedText = processedText.replace(/\\{([^}]*)\\}/g, '$\\{$1\\}$');
+    
+    // Handle other LaTeX commands not in math mode
+    processedText = processedText.replace(/(?<!\$|\\)\\([a-zA-Z]+)(?!\$|\\|[a-zA-Z])/g, '$\\$1$');
+    
+    // Restore math environments
+    mathPlaceholders.forEach((value, index) => {
+      processedText = processedText.replace(`__MATH_PLACEHOLDER_${index}__`, value);
+    });
+  }
+
+  // Skip processing if content doesn't contain any LaTeX after our pre-processing
+  if (!processedText.includes('$') && !processedText.includes('\\[') && !processedText.includes('\\(') && !hasLaTeXLikeNotation) {
     return formulaText;
   }
 
@@ -52,7 +89,7 @@ export const renderFormula = async (formulaText) => {
 
   try {
     // Handle both $$...$$ and \[...\] delimiters
-    const processedText = formulaText
+    const mathText = processedText
       .replace(/^\$\$(.*)\$\$$/, '$1')
       .replace(/^\\\[(.*)\\\]$/, '$1');
       
@@ -70,7 +107,7 @@ export const renderFormula = async (formulaText) => {
       })
       .use(replaceRootParagraphWithSpan) // 应用自定义插件
       .use(rehypeStringify)
-      .process(processedText);
+      .process(mathText);
     return result.toString();
   } catch (err) {
     console.error('Error rendering LaTeX:', err);

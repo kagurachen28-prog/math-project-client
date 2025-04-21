@@ -1,5 +1,5 @@
-import React from 'react';
-import { List, Card, Spin, Empty, Button } from 'antd';
+import React, { useState } from 'react';
+import { List, Card, Spin, Empty, Button, Pagination } from 'antd';
 import { useKnowledgePoints, useKnowledgePointsUi } from '../../hooks/useKnowledgePointsI18n';
 import { useFeatureFlags } from '../../context/FeatureFlagsContext';
 import styled from 'styled-components';
@@ -34,9 +34,28 @@ const KnowledgePointsList = ({
   className,
   style
 }) => {
-  const { knowledgePoints, loading, error } = useKnowledgePoints(categoryKey, subcategoryKey);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  
+  // Convert page to start index (0-based)
+  const start = (page - 1) * pageSize;
+  
+  const { 
+    knowledgePoints, 
+    pagination, 
+    loading, 
+    error, 
+    loadMore 
+  } = useKnowledgePoints(categoryKey, subcategoryKey, { start, limit: pageSize });
+  
   const ui = useKnowledgePointsUi();
   const { enableKnowledgePointsI18n } = useFeatureFlags();
+  
+  // Handle page change
+  const handlePageChange = (newPage, newPageSize) => {
+    setPage(newPage);
+    setPageSize(newPageSize);
+  };
   
   // If no category or subcategory is selected, show a placeholder
   if (!categoryKey || !subcategoryKey) {
@@ -80,29 +99,38 @@ const KnowledgePointsList = ({
   }
   
   return (
-    <StyledList
-      className={className}
-      style={style}
-      dataSource={knowledgePoints}
-      renderItem={item => (
-        <List.Item key={enableKnowledgePointsI18n ? item.id : item.id}>
-          <StyledCard
-            title={item.title}
-            onClick={() => onSelectKnowledgePoint(item)}
-            hoverable
-          >
-            <p>{item.description}</p>
-            <Button type="link" onClick={(e) => {
-              e.stopPropagation();
-              onSelectKnowledgePoint(item);
-            }}>
-              {ui.details}
-            </Button>
-          </StyledCard>
-        </List.Item>
-      )}
-      data-testid="knowledge-points-list"
-    />
+    <>
+      <StyledList
+        className={className}
+        style={style}
+        dataSource={knowledgePoints}
+        renderItem={item => (
+          <List.Item key={enableKnowledgePointsI18n ? item.id : item.id}>
+            <StyledCard
+              title={item.title}
+              onClick={() => onSelectKnowledgePoint(item)}
+              hoverable
+            >
+              <p>{item.description}</p>
+              <Button type="link" onClick={(e) => {
+                e.stopPropagation();
+                onSelectKnowledgePoint(item);
+              }}>
+                {ui.details}
+              </Button>
+            </StyledCard>
+          </List.Item>
+        )}
+        data-testid="knowledge-points-list"
+      />
+      <Pagination
+        current={page}
+        pageSize={pageSize}
+        total={pagination.total}
+        onChange={handlePageChange}
+        style={{ textAlign: 'center', marginTop: '16px' }}
+      />
+    </>
   );
 };
 

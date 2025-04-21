@@ -3,6 +3,7 @@
  * 
  * This file provides custom React hooks for accessing internationalized knowledge points
  * and integrating with the feature flags system.
+ * Note: The Knowledge Points API is read-only.
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -177,22 +178,34 @@ export const useKnowledgeSubcategories = (categoryKey) => {
 };
 
 /**
- * Hook for using knowledge points with i18n support
+ * Hook for using knowledge points with i18n support and pagination
  * @param {string} categoryKey - The category key
  * @param {string} subcategoryKey - The subcategory key
- * @returns {Object} Knowledge points data and loading state
+ * @param {Object} paginationOptions - Pagination options
+ * @param {number} paginationOptions.start - Starting index (0-based)
+ * @param {number} paginationOptions.limit - Number of items per page
+ * @returns {Object} Knowledge points data, pagination info, and loading state
  */
-export const useKnowledgePoints = (categoryKey, subcategoryKey) => {
+export const useKnowledgePoints = (categoryKey, subcategoryKey, paginationOptions = {}) => {
   const [knowledgePoints, setKnowledgePoints] = useState([]);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    start: 0,
+    limit: 20,
+    hasMore: false
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { t } = useI18n();
   const { enableKnowledgePointsI18n } = useFeatureFlags();
+  
+  // Set default pagination options
+  const { start = 0, limit = 20 } = paginationOptions;
 
   // Fetch knowledge points
   useEffect(() => {
     const fetchKnowledgePoints = async () => {
-      if (!categoryKey || !subcategoryKey) {
+      if (!categoryKey) {
         setKnowledgePoints([]);
         setLoading(false);
         return;
@@ -209,14 +222,37 @@ export const useKnowledgePoints = (categoryKey, subcategoryKey) => {
             subcategoryKey
           );
           setKnowledgePoints(knowledgePointsData);
+          // For i18n service, we don't have pagination yet, so set default values
+          setPagination({
+            total: knowledgePointsData.length,
+            start: 0,
+            limit: knowledgePointsData.length,
+            hasMore: false
+          });
         } else {
-          // Use legacy service
-          const knowledgePointsData = await KnowledgeService.getKnowledgePoints(categoryKey, subcategoryKey);
-          setKnowledgePoints(knowledgePointsData);
+          // Use legacy service with new pagination
+          if (subcategoryKey) {
+            // If subcategory is provided, use the subcategory-specific method
+            const result = await KnowledgeService.getKnowledgePointsBySubcategory(
+              categoryKey, 
+              subcategoryKey,
+              { start, limit }
+            );
+            setKnowledgePoints(result.knowledgePoints);
+            setPagination(result.pagination);
+          } else {
+            // Otherwise use the category method
+            const result = await KnowledgeService.getKnowledgePointsByCategory(
+              categoryKey,
+              { start, limit }
+            );
+            setKnowledgePoints(result.knowledgePoints);
+            setPagination(result.pagination);
+          }
         }
       } catch (err) {
         console.error(
-          `Error fetching knowledge points for category '${categoryKey}' and subcategory '${subcategoryKey}':`,
+          `Error fetching knowledge points for category '${categoryKey}'${subcategoryKey ? ` and subcategory '${subcategoryKey}'` : ''}:`,
           err
         );
         setError(err);
@@ -226,14 +262,14 @@ export const useKnowledgePoints = (categoryKey, subcategoryKey) => {
     };
 
     fetchKnowledgePoints();
-  }, [categoryKey, subcategoryKey, enableKnowledgePointsI18n]);
+  }, [categoryKey, subcategoryKey, start, limit, enableKnowledgePointsI18n]);
 
   // Helper to get content key for a knowledge point
   const getContentKey = useCallback((knowledgePoint) => {
     if (enableKnowledgePointsI18n) {
       return knowledgePoint.content_key;
     }
-    return `${categoryKey}_${subcategoryKey}_${knowledgePoint.id}`;
+    return `${categoryKey}_${subcategoryKey || 'all'}_${knowledgePoint.id}`;
   }, [categoryKey, subcategoryKey, enableKnowledgePointsI18n]);
 
   // Transform knowledge points with translations
@@ -252,24 +288,86 @@ export const useKnowledgePoints = (categoryKey, subcategoryKey) => {
     return knowledgePoint;
   });
 
+  // Function to load more items (for pagination)
+  const loadMore = useCallback(async () => {
+    if (!categoryKey || loading || !pagination.hasMore) return;
+    
+    const nextStart = pagination.start + pagination.limit;
+    
+    setLoading(true);
+    try {
+      let result;
+      
+      if (enableKnowledgePointsI18n) {
+        // For i18n service we don't have pagination yet
+        return;
+      } else {
+        // Use legacy service with pagination
+        if (subcategoryKey) {
+          result = await KnowledgeService.getKnowledgePointsBySubcategory(
+            categoryKey, 
+            subcategoryKey,
+            { start: nextStart, limit }
+          );
+        } else {
+          result = await KnowledgeService.getKnowledgePointsByCategory(
+            categoryKey, 
+            { start: nextStart, limit }
+          );
+        }
+        
+        // Append new items to existing list
+        setKnowledgePoints(prevPoints => [...prevPoints, ...result.knowledgePoints]);
+        setPagination(result.pagination);
+      }
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [categoryKey, subcategoryKey, pagination, loading, limit, enableKnowledgePointsI18n]);
+
   return {
     knowledgePoints: transformedKnowledgePoints,
+    pagination,
     loading,
     error,
-    refetch: async () => {
-      if (!categoryKey || !subcategoryKey) return;
+    loadMore,
+    refetch: async (newStart = 0, newLimit = limit) => {
+      if (!categoryKey) return;
       
       setLoading(true);
       try {
         if (enableKnowledgePointsI18n) {
+          // Use i18n service (no pagination)
           const knowledgePointsData = await KnowledgePointsI18nService.getKnowledgePointsBySubcategory(
             categoryKey,
             subcategoryKey
           );
           setKnowledgePoints(knowledgePointsData);
+          setPagination({
+            total: knowledgePointsData.length,
+            start: 0,
+            limit: knowledgePointsData.length,
+            hasMore: false
+          });
         } else {
-          const knowledgePointsData = await KnowledgeService.getKnowledgePoints(categoryKey, subcategoryKey);
-          setKnowledgePoints(knowledgePointsData);
+          // Use legacy service with pagination
+          let result;
+          if (subcategoryKey) {
+            result = await KnowledgeService.getKnowledgePointsBySubcategory(
+              categoryKey, 
+              subcategoryKey,
+              { start: newStart, limit: newLimit }
+            );
+          } else {
+            result = await KnowledgeService.getKnowledgePointsByCategory(
+              categoryKey,
+              { start: newStart, limit: newLimit }
+            );
+          }
+          setKnowledgePoints(result.knowledgePoints);
+          setPagination(result.pagination);
         }
         setError(null);
       } catch (err) {

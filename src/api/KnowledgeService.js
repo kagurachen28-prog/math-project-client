@@ -20,7 +20,8 @@ authAxios.interceptors.request.use((config) => {
 /**
  * Knowledge Service
  * 
- * This service provides methods to interact with the internationalized knowledge points API
+ * This service provides methods to interact with the internationalized knowledge points API.
+ * Note: The API is read-only - all write operations have been removed from the server.
  */
 class KnowledgeService {
   /**
@@ -104,15 +105,15 @@ class KnowledgeService {
    * @param {string} appLangCode - Optional app language code (defaults to current language)
    * @returns {Promise<Array>} Array of knowledge point objects
    */
-  static async getKnowledgePoints(category, subcategory, appLangCode) {
+  static async getKnowledgePoints(category, appLangCode, subcategory=null) {
     try {
       const apiLangCode = appLangCode 
         ? this.toApiLanguage(appLangCode)
         : this.getCurrentApiLanguage();
         
-      // Updated API pattern - use subcategory as a query parameter
+      // Use the new simplified API path
       const response = await authAxios.get(
-        `/knowledge/knowledge-points/${category}?subcategory=${subcategory}&lang=${apiLangCode}`
+        `/knowledge/${category}?lang=${apiLangCode}`+ (subcategory ? `&subcategory=${subcategory}` : '')
       );
       return response.data.knowledge_points;
     } catch (error) {
@@ -147,92 +148,80 @@ class KnowledgeService {
   }
   
   /**
-   * Get all knowledge points for a category
+   * Get knowledge points for a category 
    * @param {string} category - The category name
-   * @param {string} appLangCode - Optional app language code (defaults to current language)
-   * @returns {Promise<Object>} Object with subcategories as keys and arrays of knowledge points as values
+   * @param {Object} options - Optional parameters
+   * @param {number} options.start - Starting index for pagination (0-based)
+   * @param {number} options.limit - Number of items to return
+   * @param {string} options.appLangCode - Optional app language code (defaults to current language)
+   * @returns {Promise<Object>} Object containing knowledge points array and pagination info
    */
-  static async getCategoryKnowledgePoints(category, appLangCode) {
+  static async getKnowledgePointsByCategory(category, options = {}) {
     try {
+      const { start = 0, limit = 20, appLangCode } = options;
       const apiLangCode = appLangCode 
         ? this.toApiLanguage(appLangCode)
         : this.getCurrentApiLanguage();
         
+      // Use the new API path with pagination
       const response = await authAxios.get(
-        `/knowledge/category-knowledge-points/${category}?lang=${apiLangCode}`
+        `/knowledge/${category}?lang=${apiLangCode}&start=${start}&limit=${limit}`
       );
-      return response.data.knowledge_points_by_subcategory;
+      
+      return {
+        knowledgePoints: response.data.knowledge_points,
+        pagination: response.data.pagination || {
+          total: response.data.knowledge_points?.length || 0,
+          start,
+          limit,
+          hasMore: false
+        }
+      };
     } catch (error) {
-      console.error(`Error fetching knowledge points for category '${category}':`, error);
-      throw error;
-    }
-  }
-  
-  /**
-   * Create a new knowledge point
-   * @param {Object} knowledgePoint - The base knowledge point data
-   * @param {Object} translations - Translations object with app language codes as keys
-   * @returns {Promise<Object>} The created knowledge point
-   */
-  static async createKnowledgePoint(knowledgePoint, translations) {
-    try {
-      // Convert app language codes to API language codes in translations
-      const apiTranslations = {};
-      
-      Object.entries(translations).forEach(([appLangCode, translation]) => {
-        const apiLangCode = this.toApiLanguage(appLangCode);
-        apiTranslations[apiLangCode] = translation;
-      });
-      
-      const response = await authAxios.post(`/knowledge/knowledge-point`, {
-        knowledgePoint,
-        translations: apiTranslations
-      });
-      return response.data.knowledge_point;
-    } catch (error) {
-      console.error('Error creating knowledge point:', error);
-      throw error;
-    }
-  }
-  
-  /**
-   * Update translations for a knowledge point
-   * @param {number} id - The knowledge point ID
-   * @param {Object} translations - Translations object with app language codes as keys
-   * @returns {Promise<boolean>} True if successful
-   */
-  static async updateKnowledgePointTranslations(id, translations) {
-    try {
-      // Convert app language codes to API language codes in translations
-      const apiTranslations = {};
-      
-      Object.entries(translations).forEach(([appLangCode, translation]) => {
-        const apiLangCode = this.toApiLanguage(appLangCode);
-        apiTranslations[apiLangCode] = translation;
-      });
-      
-      const response = await authAxios.put(
-        `/knowledge/knowledge-point/${id}/translations`,
-        { translations: apiTranslations }
+      console.error(
+        `Error fetching knowledge points for category '${category}':`,
+        error
       );
-      return response.data.success;
-    } catch (error) {
-      console.error(`Error updating translations for knowledge point with ID '${id}':`, error);
       throw error;
     }
   }
   
   /**
-   * Delete a knowledge point
-   * @param {number} id - The knowledge point ID
-   * @returns {Promise<boolean>} True if successful
+   * Get knowledge points for a specific category and subcategory with pagination
+   * @param {string} category - The category name
+   * @param {string} subcategory - The subcategory name
+   * @param {Object} options - Optional parameters
+   * @param {number} options.start - Starting index for pagination (0-based)
+   * @param {number} options.limit - Number of items to return
+   * @param {string} options.appLangCode - Optional app language code (defaults to current language)
+   * @returns {Promise<Object>} Object containing knowledge points array and pagination info
    */
-  static async deleteKnowledgePoint(id) {
+  static async getKnowledgePointsBySubcategory(category, subcategory, options = {}) {
     try {
-      const response = await authAxios.delete(`/knowledge/knowledge-point/${id}`);
-      return response.data.success;
+      const { start = 0, limit = 20, appLangCode } = options;
+      const apiLangCode = appLangCode 
+        ? this.toApiLanguage(appLangCode)
+        : this.getCurrentApiLanguage();
+        
+      // Use the API path with subcategory and pagination
+      const response = await authAxios.get(
+        `/knowledge/${category}?subcategory=${subcategory}&lang=${apiLangCode}&start=${start}&limit=${limit}`
+      );
+      
+      return {
+        knowledgePoints: response.data.knowledge_points,
+        pagination: response.data.pagination || {
+          total: response.data.knowledge_points?.length || 0,
+          start,
+          limit,
+          hasMore: false
+        }
+      };
     } catch (error) {
-      console.error(`Error deleting knowledge point with ID '${id}':`, error);
+      console.error(
+        `Error fetching knowledge points for category '${category}' and subcategory '${subcategory}':`,
+        error
+      );
       throw error;
     }
   }
