@@ -1,0 +1,118 @@
+@import './common/ResponsiveText.css';
+
+.target-card {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  border-radius: 12px !important;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.target-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+.target-card-content {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.5rem;
+  height: 240px;
+  position: relative;
+}
+
+.target-card-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 1.25rem;
+  max-width: 60%;
+}
+
+.target-card-title {
+  color: white !important;
+  margin: 0 0 8px 0 !important;
+  font-size: 28px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+}
+
+.target-card-subtitle {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+
+/* Target icon styling */
+.target-card-icon {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  width: 120px;
+  height: 120px;
+  position: relative;
+}
+
+.target-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 6px solid #6b87ff;
+}
+
+.outer-circle {
+  width: 110px;
+  height: 110px;
+  top: 0;
+  left: 0;
+  clip-path: polygon(0 0, 80% 0, 80% 100%, 0 100%);
+}
+
+.middle-circle {
+  width: 80px;
+  height: 80px;
+  top: 15px;
+  left: 15px;
+  clip-path: polygon(0 0, 80% 0, 80% 100%, 0 100%);
+}
+
+.inner-circle {
+  width: 50px;
+  height: 50px;
+  top: 30px;
+  left: 30px;
+  clip-path: polygon(0 0, 80% 0, 80% 100%, 0 100%);
+}
+
+.target-dot {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background-color: #78c4ff;
+  border-radius: 50%;
+  top: 45px;
+  left: 45px;
+  box-shadow: 0 0 10px rgba(120, 196, 255, 0.8);
+}
+
+.target-arrow {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  bottom: 0;
+  right: 0;
+  background-color: #78c4ff;
+  transform: rotate(45deg);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 60%,
+    60% 60%,
+    60% 100%,
+    0 100%
+  );
+  transform-origin: center;
+  transform: rotate(315deg) translate(40px, -10px);
+  box-shadow: 0 0 10px rgba(120, 196, 255, 0.8);
+}

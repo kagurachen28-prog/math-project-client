@@ -6,12 +6,21 @@ import { useNavigate } from 'react-router-dom';
 import { useTechGradient, useNatureGradient, useWarmGradient, useCoolGradient } from './components/MyTheme';
 import * as mathService from './api/mathService';
 import SummaryCard from './components/SummaryCard';
+import ExploreCard from './components/ExploreCard';
+import TargetCard from './components/TargetCard';
+import SimpleCard from './components/SimpleCard';
 
 // Import subject icons
 import algebraIcon from './res/algebra_logo.png';
 import geometryIcon from './res/geometry_logo.png';
 import countingProbabilityIcon from './res/counting_and_probability_logo.png';
 import numberIcon from './res/number_logo.png';
+
+// Import background images
+import algebraBackground from './res/algebra_background.png';
+import numbersBackground from './res/numbers_background.png';
+import geometryBackground from './res/geometry_background.png';
+import countingProbabilityBackground from './res/counting_and_probability_background.png';
 
 const imgStyle = {
   display: 'block',
@@ -33,9 +42,22 @@ const LandingPage = () => {
     'numbers': numberIcon
   };
 
+  // Map categories to their corresponding background images
+  const categoryBackgrounds = {
+    'algebra': algebraBackground,
+    'geometry': geometryBackground,
+    'counting_and_probability': countingProbabilityBackground,
+    'numbers': numbersBackground
+  };
+
   // Get icon for a category, with fallback
   const getIconForCategory = (category) => {
     return categoryIcons[category] || numberIcon; // Use number icon as default fallback
+  };
+
+  // Get background for a category, with fallback
+  const getBackgroundForCategory = (category) => {
+    return categoryBackgrounds[category] || numbersBackground; // Use numbers background as default fallback
   };
 
   // Fetch counts and knowledge points on component mount
@@ -121,11 +143,13 @@ const LandingPage = () => {
         <ProCard title="知识点统计" gutter={16} wrap style={{ marginBottom: 16 }}>
           {Object.keys(knowledgePointsCount).map(category => (
             <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}} loading={loading}>
-              <SummaryCard
-                title={`${category.replace('_', ' ')} 知识点`}
-                description={`共有 ${knowledgePointsCount[category]} 个知识点`}
-                logo={getIconForCategory(category)}
-                author="Math++"
+              <ExploreCard
+                title={`${category.replace('_', ' ')}`}
+                description="知识点"
+                backgroundImage={getBackgroundForCategory(category)}
+                chapters={knowledgePointsCount[category] || 0}
+                items={knowledgePointsCount[category] || 0}
+                progress={0}
                 onClick={() => handleCardClick(category)}
               />
             </ProCard>
@@ -171,6 +195,37 @@ const LandingPage = () => {
               date="2024-11-14"
               githubUrl="https://github.com/microsoft/markitdown"
               onClick={goToMarkItDown}
+            />
+          </ProCard>
+          
+          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
+            <ExploreCard
+              title="Data Structures and Algorithms"
+              description="LeetCode's Interview Crash Course"
+              backgroundImage="https://assets.leetcode.com/explore/cards/leetcodes-interview-crash-course-data-structures-and-algorithms/img-1663091244.png"
+              chapters={13}
+              items={149}
+              progress={0}
+              link="https://leetcode.com/explore/featured/card/leetcodes-interview-crash-course-data-structures-and-algorithms/"
+            />
+          </ProCard>
+          
+          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
+            <TargetCard
+              title="LeetCode 75"
+              subtitle="Ace Coding Interview with 75 Qs"
+              backgroundColor="#3a4cb2"
+              link="https://leetcode.com/studyplan/leetcode-75/"
+            />
+          </ProCard>
+
+          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
+            <SimpleCard
+              title="Introduction to Pandas"
+              subtitle="Learn Basic Pandas in 15 Qs"
+              icon="https://pandas.pydata.org/static/img/pandas_mark.svg"
+              backgroundColor="#0f4c5c"
+              link="https://pandas.pydata.org/docs/getting_started/index.html"
             />
           </ProCard>
         </ProCard>

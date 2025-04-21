@@ -1,0 +1,69 @@
+/* 
+ * ResponsiveText.css
+ * A utility CSS file with responsive text classes that automatically scale based on viewport width
+ */
+
+/* Base responsive font sizes using clamp (min, preferred, max) */
+.text-responsive-xs {
+  font-size: clamp(0.75rem, 1vw, 0.875rem);
+}
+
+.text-responsive-sm {
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+}
+
+.text-responsive-md {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+}
+
+.text-responsive-lg {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+
+.text-responsive-xl {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+.text-responsive-2xl {
+  font-size: clamp(2rem, 3vw, 2.5rem);
+}
+
+/* Responsive title styles for different components */
+.card-title-responsive {
+  font-size: clamp(1rem, 1.5vw + 0.25rem, 1rem) !important;
+  line-height: 1.2 !important;
+}
+
+.card-subtitle-responsive {
+  font-size: clamp(0.875rem, 1vw + 0.5rem, 1rem) !important;
+  line-height: 1.4 !important;
+}
+
+.card-stats-responsive {
+  font-size: clamp(0.8rem, 1.2vw + 0.25rem, 1rem);
+}
+
+.card-label-responsive {
+  font-size: clamp(0.7rem, 0.8vw + 0.3rem, 0.875rem);
+}
+
+/* Media query breakpoints for more fine-tuned control */
+@media (max-width: 576px) {
+  .card-title-responsive {
+    font-size: 1.125rem !important;
+  }
+  
+  .card-subtitle-responsive {
+    font-size: 0.875rem !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .card-title-responsive {
+    font-size: 1.5rem !important;
+  }
+  
+  .card-subtitle-responsive {
+    font-size: 1rem !important;
+  }
+}
