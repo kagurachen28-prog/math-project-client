@@ -7,6 +7,7 @@ import {
   ChromeFilled,
   CrownFilled,
   FileTextOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons';
 import {
   ProConfigProvider,
@@ -33,6 +34,7 @@ import PastPaperExam from './components/PastPaperExam';
 import PastPaperHistory from './components/PastPaperHistory';
 import PastPaperResult from './components/PastPaperResult';
 import ExamsManager from './components/ExamsManager';
+import { SchemaList, SchemaEditor } from './components/schema-editor';
 import { useI18n } from './i18n';
 import { useTheme } from './context/ThemeContext';
 
@@ -130,6 +132,12 @@ const getExamsRoutes = (t) => ({
   icon: <FileTextOutlined />,
 });
 
+const getSchemaEditorRoutes = (t) => ({
+  path: '/admin/schema-editor',
+  name: '验证规则编辑器',
+  icon: <DatabaseOutlined />,
+});
+
 const getRoutes = (t) => ({
   path: '/',
   routes: [
@@ -145,6 +153,7 @@ const getRoutes = (t) => ({
     getPastPapersRoutes(t),
     getCompetitionsRoutes(t),
     getExamsRoutes(t),
+    getSchemaEditorRoutes(t),
   ],
 });
 
@@ -281,6 +290,9 @@ const MainApp = ({ username, onLogout }) => {
             <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
             <Route path="/exams" element={<ExamsManager />} />
             <Route path="/exams/:type/:id" element={<OnlineExam />} />
+            {/* 添加Schema编辑器路由 */}
+            <Route path="/admin/schema-editor" element={<SchemaList />} />
+            <Route path="/admin/schema-editor/:schemaName" element={<SchemaEditor />} />
             <Route index element={<Navigate to="/welcome" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

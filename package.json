@@ -5,18 +5,25 @@
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
     "@ant-design/pro-components": "^2.8.7",
+    "@hookform/resolvers": "^5.0.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^13.5.0",
+    "ace-builds": "^1.40.1",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
     "antd": "^5.24.6",
     "axios": "^1.8.4",
     "github-markdown-css": "^5.8.1",
     "highlight.js": "^11.11.1",
+    "json-schema-to-yup": "^1.8.8",
     "katex": "^0.16.21",
     "marked": "^15.0.8",
     "react": "^19.1.0",
+    "react-ace": "^14.0.1",
     "react-dom": "^19.1.0",
+    "react-hook-form": "^7.56.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.5.0",
     "react-scripts": "^5.0.1",
@@ -28,13 +35,15 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "sanitize-html": "^2.15.0",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^2.1.4",
+    "yup": "^1.6.1"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "schema:sync": "node ../scripts/schema-sync/sync-schemas.js"
   },
   "eslintConfig": {
     "extends": [

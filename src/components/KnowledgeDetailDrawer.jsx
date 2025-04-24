@@ -33,11 +33,9 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   // Parse string props into JSON objects with useMemo and error handling
   const knowledgePoint = React.useMemo(() => {
     try {
+      // Only do synchronous operations in useMemo
       return {
         ...rawKnowledgePoint,
-        detailedDescription: typeof rawKnowledgePoint.detailedDescription === 'string' 
-          ? safeJsonParse(rawKnowledgePoint.detailedDescription, {}) 
-          : rawKnowledgePoint.detailedDescription,
         examples: safeJsonParse(rawKnowledgePoint.examples, [])
       };
     } catch (err) {
@@ -45,7 +43,6 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
       setParseError(true);
       return {
         ...rawKnowledgePoint,
-        detailedDescription: {},
         examples: []
       };
     }
@@ -54,6 +51,16 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   useEffect(() => {
     const renderAllContent = async () => {
       setLoading(true);
+      
+      // Render the detailedDescription that was previously in useMemo
+      let description = rawKnowledgePoint.detailedDescription;
+      try {
+        if (typeof description === 'string') {
+          description = await renderFormula(description);
+        }
+      } catch (err) {
+        console.error("Error rendering formula in detailedDescription:", err);
+      }
       
       // Render descriptions
       const newRenderedDescriptions = {};

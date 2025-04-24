@@ -1,0 +1,155 @@
+{
+  "type": "object",
+  "required": ["id", "user_id", "exam_id", "status", "start_time"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "考试结果唯一标识"
+    },
+    "user_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "用户ID"
+    },
+    "exam_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "考试ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["in_progress", "completed", "graded", "expired"],
+      "description": "考试状态（进行中/已完成/已评分/已过期）"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "开始时间"
+    },
+    "submit_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "提交时间"
+    },
+    "total_score": {
+      "type": "number",
+      "minimum": 0,
+      "description": "总分"
+    },
+    "passing_score": {
+      "type": "number",
+      "minimum": 0,
+      "description": "及格分数线"
+    },
+    "is_passed": {
+      "type": "boolean",
+      "description": "是否通过"
+    },
+    "graded_by": {
+      "type": "integer",
+      "description": "评分教师ID"
+    },
+    "graded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "评分时间"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "time_spent_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总用时（秒）"
+        },
+        "problem_results": {
+          "type": "array",
+          "description": "题目作答结果",
+          "items": {
+            "type": "object",
+            "required": ["problem_id", "score"],
+            "properties": {
+              "problem_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "题目ID"
+              },
+              "user_answer": {
+                "type": ["string", "array", "number", "boolean", "null"],
+                "description": "用户答案"
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "description": "该题得分"
+              },
+              "max_score": {
+                "type": "number",
+                "minimum": 0,
+                "description": "该题满分"
+              },
+              "is_correct": {
+                "type": "boolean",
+                "description": "是否正确"
+              },
+              "time_spent_seconds": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "该题用时（秒）"
+              },
+              "feedback": {
+                "type": "string",
+                "description": "教师反馈"
+              }
+            }
+          }
+        },
+        "analytics": {
+          "type": "object",
+          "description": "分析数据",
+          "properties": {
+            "correct_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "正确题目数量"
+            },
+            "incorrect_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "错误题目数量"
+            },
+            "unanswered_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "未作答题目数量"
+            },
+            "knowledge_point_analysis": {
+              "type": "array",
+              "description": "知识点掌握情况分析",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "knowledge_tag": {
+                    "type": "string",
+                    "description": "知识点标签"
+                  },
+                  "score_percentage": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "得分百分比"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "teacher_comments": {
+          "type": "string",
+          "description": "教师评语"
+        }
+      }
+    }
+  }
+}
