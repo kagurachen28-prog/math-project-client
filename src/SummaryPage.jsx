@@ -140,9 +140,9 @@ const LandingPage = () => {
           // Responsive layout handling removed as it wasn't being used
         }}
       >
-        <ProCard title="知识点统计" gutter={16} wrap style={{ marginBottom: 16 }}>
+        <ProCard title="知识点统计" gutter={16} wrap style={{ marginBottom: 6 }}>
           {Object.keys(knowledgePointsCount).map(category => (
-            <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}} loading={loading}>
+            <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 4, xl: 4, xxl: 4 }} style={{margin: '4px 4px 4px 4px'}} loading={loading}>
               <ExploreCard
                 title={`${category.replace('_', ' ')}`}
                 description="知识点"

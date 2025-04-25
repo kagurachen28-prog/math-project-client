@@ -58,10 +58,10 @@ const ExploreCard = ({
               <Progress 
                 type="circle" 
                 percent={progress} 
-                width={50} 
+                width={60} 
                 strokeColor="#1890ff"
                 trailColor="#f0f2f5"
-                strokeWidth={6}
+                strokeWidth={2}
               />
             </div>
           </div>
@@ -75,10 +75,6 @@ const ExploreCard = ({
             <div className="explore-card-stat">
               <div className="explore-card-stat-number card-stats-responsive">{items}</div>
               <div className="explore-card-stat-label card-label-responsive">Items</div>
-            </div>
-            
-            <div className="explore-card-completion">
-              <div className="explore-card-completion-text card-stats-responsive">{progress}%</div>
             </div>
           </div>
         </div>

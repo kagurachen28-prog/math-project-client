@@ -10,6 +10,8 @@
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
+  min-width: 200px;
+  max-width: 300px;
 }
 
 .explore-card:hover {
@@ -19,15 +21,15 @@
 
 .explore-card-top {
   position: relative;
-  aspect-ratio: 16/9;
-  min-height: 140px;
+  min-height: 150px;
   background-color: #4f46e5;
   background-repeat: no-repeat;
-  background-size: contain;
-  background-position: right center;
+  background-size: cover;
+  background-position: center;
   padding: 1rem;
   display: flex;
   align-items: flex-end;
+  padding: 4px 4px 4px 4px;
 }
 
 .explore-card-content {
@@ -45,11 +47,10 @@
 .explore-card-title {
   color: white !important;
   margin: 0 !important;
-  font-weight: 600 !important;
+  font-weight: 300 !important;
 }
 
 .explore-card-bottom {
-  padding: 1rem;
   background-color: white;
 }
 
@@ -59,7 +60,6 @@
   cursor: pointer;
   display: flex;
   justify-content: center;
-  height: 2.5rem;
 }
 
 .explore-card-progress {
@@ -102,7 +102,7 @@
 }
 
 .explore-card-completion {
-  min-width: 3rem;
+  min-width: 2rem;
   text-align: right;
 }
 
