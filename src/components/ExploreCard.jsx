@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card, Progress, Typography } from 'antd';
-import { PlayCircleOutlined } from '@ant-design/icons';
 import './ExploreCard.css';
 
 const { Text, Title } = Typography;

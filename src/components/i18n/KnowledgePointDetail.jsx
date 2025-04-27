@@ -1,9 +1,10 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { Card, Tabs, Typography, Button, Spin, Image, Tag } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useKnowledgePointsUi } from '../../hooks/useKnowledgePointsI18n';
 import { useFeatureFlags } from '../../context/FeatureFlagsContext';
 import { useI18n } from '../../i18n';
+import { renderFormula } from '../FormulaUtils';
 import styled from 'styled-components';
 
 const { Title, Paragraph, Text } = Typography;
@@ -37,6 +38,12 @@ const KnowledgePointDetail = ({
   const ui = useKnowledgePointsUi();
   const { enableKnowledgePointsI18n } = useFeatureFlags();
   const { t } = useI18n();
+  
+  const [renderedTitle, setRenderedTitle] = useState('');
+  const [renderedDescription, setRenderedDescription] = useState('');
+  const [renderedDetailedDescription, setRenderedDetailedDescription] = useState({});
+  const [renderedExamples, setRenderedExamples] = useState([]);
+  const [loading, setLoading] = useState(false);
   
   // Handle no knowledge point selected
   if (!knowledgePoint) {
@@ -98,10 +105,88 @@ const KnowledgePointDetail = ({
       onRelatedClick(conceptKey);
     }
   }, [onRelatedClick]);
+
+  // Render LaTeX in all fields
+  useEffect(() => {
+    const renderContent = async () => {
+      setLoading(true);
+      
+      try {
+        // Render title
+        if (knowledgePoint.title) {
+          const renderedTitleText = await renderFormula(knowledgePoint.title);
+          setRenderedTitle(renderedTitleText);
+        }
+        
+        // Render description
+        if (knowledgePoint.description) {
+          const renderedDescriptionText = await renderFormula(knowledgePoint.description);
+          setRenderedDescription(renderedDescriptionText);
+        }
+        
+        // Render detailed description
+        const detailedDesc = parseDetailedDescription();
+        const renderedDetailed = {};
+        
+        for (const [key, value] of Object.entries(detailedDesc)) {
+          if (typeof value === 'string') {
+            renderedDetailed[key] = await renderFormula(value);
+          } else {
+            renderedDetailed[key] = value;
+          }
+        }
+        
+        setRenderedDetailedDescription(renderedDetailed);
+        
+        // Render examples
+        const examples = parseExamples();
+        const rendered = [];
+        
+        for (const example of examples) {
+          const renderedExample = { ...example };
+          
+          if (example.problem) {
+            renderedExample.problem = await renderFormula(example.problem);
+          }
+          
+          if (example.text) {
+            renderedExample.text = await renderFormula(example.text);
+          }
+          
+          if (example.solution) {
+            renderedExample.solution = await renderFormula(example.solution);
+          }
+          
+          if (example.answer) {
+            renderedExample.answer = await renderFormula(example.answer);
+          }
+          
+          rendered.push(renderedExample);
+        }
+        
+        setRenderedExamples(rendered);
+      } catch (err) {
+        console.error('Error rendering LaTeX in knowledge point:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    renderContent();
+  }, [knowledgePoint]);
   
   const detailedDescription = parseDetailedDescription();
   const examples = parseExamples();
   const relatedConcepts = parseRelatedConcepts();
+  
+  if (loading) {
+    return (
+      <div className={className} style={{ textAlign: 'center', padding: '40px', ...style }}>
+        <Spin size="large" />
+        <div style={{ marginTop: '16px' }}>Loading content...</div>
+      </div>
+    );
+  }
   
   return (
     <div className={className} style={style}>
@@ -115,17 +200,26 @@ const KnowledgePointDetail = ({
       </Button>
       
       <StyledCard>
-        <Title level={3}>{knowledgePoint.title}</Title>
-        <Paragraph>{knowledgePoint.description}</Paragraph>
+        <Title level={3} dangerouslySetInnerHTML={{ __html: renderedTitle || knowledgePoint.title }} />
+        <Paragraph dangerouslySetInnerHTML={{ __html: renderedDescription || knowledgePoint.description }} />
         
         <Tabs defaultActiveKey="details">
           <TabPane tab={ui.details} key="details">
-            {Object.entries(detailedDescription).map(([section, content]) => (
-              <div key={section}>
-                <Title level={4}>{section}</Title>
-                <Paragraph>{content}</Paragraph>
-              </div>
-            ))}
+            {Object.entries(renderedDetailedDescription).length > 0 ? 
+              Object.entries(renderedDetailedDescription).map(([section, content]) => (
+                <div key={section}>
+                  <Title level={4}>{section}</Title>
+                  <Paragraph dangerouslySetInnerHTML={{ __html: content }} />
+                </div>
+              ))
+              :
+              Object.entries(detailedDescription).map(([section, content]) => (
+                <div key={section}>
+                  <Title level={4}>{section}</Title>
+                  <Paragraph>{content}</Paragraph>
+                </div>
+              ))
+            }
             
             {/* If there are images, display them */}
             {knowledgePoint.images && knowledgePoint.images.map((image, index) => (
@@ -134,37 +228,56 @@ const KnowledgePointDetail = ({
                   src={image.url || `/api/images/${image.path}`}
                   alt={`${knowledgePoint.title} - ${index + 1}`}
                   style={{ maxWidth: '100%' }}
-                  fallback="data:image/png;base64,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"
+                  fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCY"
                 />
               </ImageContainer>
             ))}
             
             {/* If no sections and no images, show a message */}
-            {Object.keys(detailedDescription).length === 0 && 
+            {Object.keys(renderedDetailedDescription).length === 0 && 
+             Object.keys(detailedDescription).length === 0 && 
              (!knowledgePoint.images || knowledgePoint.images.length === 0) && (
               <Paragraph>No detailed information available.</Paragraph>
             )}
           </TabPane>
           
           <TabPane tab={ui.examples} key="examples">
-            {examples.length > 0 ? (
-              examples.map((example, index) => (
+            {renderedExamples.length > 0 ? (
+              renderedExamples.map((example, index) => (
                 <Card key={index} style={{ marginBottom: 16 }}>
                   <Title level={5}>{ui.examplePrefix} {index + 1}</Title>
                   <Paragraph>
                     <Text strong>{ui.problemLabel}: </Text>
-                    {example.text || example.problem}
+                    <span dangerouslySetInnerHTML={{ __html: example.text || example.problem }} />
                   </Paragraph>
                   {(example.solution || example.answer) && (
                     <Paragraph>
                       <Text strong>{ui.solutionLabel}: </Text>
-                      {example.solution || example.answer}
+                      <span dangerouslySetInnerHTML={{ __html: example.solution || example.answer }} />
                     </Paragraph>
                   )}
                 </Card>
               ))
             ) : (
-              <Paragraph>{ui.noExamples}</Paragraph>
+              examples.length > 0 ? (
+                examples.map((example, index) => (
+                  <Card key={index} style={{ marginBottom: 16 }}>
+                    <Title level={5}>{ui.examplePrefix} {index + 1}</Title>
+                    <Paragraph>
+                      <Text strong>{ui.problemLabel}: </Text>
+                      {example.text || example.problem}
+                    </Paragraph>
+                    {(example.solution || example.answer) && (
+                      <Paragraph>
+                        <Text strong>{ui.solutionLabel}: </Text>
+                        {example.solution || example.answer}
+                      </Paragraph>
+                    )}
+                  </Card>
+                ))
+              ) : (
+                <Paragraph>{ui.noExamples}</Paragraph>
+              )
             )}
           </TabPane>
           

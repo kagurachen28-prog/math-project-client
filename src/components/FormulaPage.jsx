@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import KnowledgeDetailDrawer from './KnowledgeDetailDrawer';
-import { Button, Row, Col } from 'antd';
+import { Row, Col } from 'antd';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
 import { renderFormula } from './FormulaUtils';
 import KnowledgeService from '../api/KnowledgeService';
@@ -45,6 +45,7 @@ const FormulaPage = () => {
         // Pre-render formulas with improved LaTeX rendering
         const rendered = {};
         for (const formula of formulaData) {
+          // Render descriptions
           if (formula.description) {
             try {
               rendered[formula.id] = await renderFormula(formula.description);
@@ -53,7 +54,18 @@ const FormulaPage = () => {
               rendered[formula.id] = formula.description;
             }
           }
+          
+          // Pre-render titles as well for better performance
+          if (formula.title) {
+            try {
+              rendered[`title_${formula.id}`] = await renderFormula(formula.title);
+            } catch (err) {
+              console.error(`Error rendering title for formula ${formula.id}:`, err);
+              rendered[`title_${formula.id}`] = formula.title;
+            }
+          }
         }
+        
         setRenderedFormulas(rendered);
       } catch (error) {
         console.error('Error loading formulas:', error);
@@ -113,7 +125,11 @@ const FormulaPage = () => {
                 >
                   <ProCard
                     layout="center"
-                    title={formula.title}
+                    title={
+                      <span dangerouslySetInnerHTML={{ 
+                        __html: renderedFormulas[`title_${formula.id}`] || formula.title 
+                      }} />
+                    }
                     hoverable
                     bordered
                     headerBordered

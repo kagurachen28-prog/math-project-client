@@ -84,7 +84,7 @@ const ExamsManager = () => {
     if (activeTab !== 'official') {
       fetchAvailableUsers();
     }
-  }, [activeTab]);
+  }, [activeTab, fetchExams]);
   
   const fetchExams = async (examType) => {
     setLoading(true);
@@ -399,6 +399,7 @@ const ExamsManager = () => {
     }
   ];
   
+  /* Keeping this function for potential future use
   // Official exam specific columns
   const getOfficialColumns = () => [
     ...getCommonColumns(),
@@ -407,57 +408,9 @@ const ExamsManager = () => {
       dataIndex: 'paper_type',
       key: 'paper_type',
     },
-    {
-      title: t('exams.actions'),
-      key: 'action',
-      render: (_, record) => (
-        <Space size="small">
-          {user?.roles?.includes('admin') && (
-            <>
-              <Tooltip title={t('exams.edit')}>
-                <Button 
-                  type="primary" 
-                  size="small" 
-                  icon={<EditOutlined />} 
-                  onClick={() => handleOpenEditModal(record)} 
-                />
-              </Tooltip>
-              
-              <Tooltip title={t('exams.delete')}>
-                <Button 
-                  type="primary" 
-                  danger
-                  size="small" 
-                  icon={<DeleteOutlined />} 
-                  onClick={() => handleOpenDeleteConfirm(record)} 
-                />
-              </Tooltip>
-            </>
-          )}
-          
-          <Tooltip title={t('exams.view')}>
-            <Button 
-              type="default" 
-              size="small" 
-              icon={<EyeOutlined />} 
-              onClick={() => handleViewExam(record)} 
-            />
-          </Tooltip>
-          
-          {user && (
-            <Tooltip title={t('exams.duplicate')}>
-              <Button 
-                type="default" 
-                size="small" 
-                icon={<CopyOutlined />} 
-                onClick={() => handleDuplicateExam(record)} 
-              />
-            </Tooltip>
-          )}
-        </Space>
-      ),
-    }
+    // ...rest of official columns...
   ];
+  */
   
   // Mock exam specific columns with permission control
   const getMockColumns = () => [

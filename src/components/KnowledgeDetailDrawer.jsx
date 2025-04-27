@@ -5,7 +5,7 @@ import { useI18n } from '../i18n';
 
 const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClose }) => {
   // Get the current locale from the website's language setting
-  const { locale, t } = useI18n();
+  const { locale } = useI18n();
   const currentLanguage = locale === 'zh' ? 'cn' : 'en'; // Map 'zh' to 'cn' for database compatibility
   
   const [exampleActiveTab, setExampleActiveTab] = useState(0);
@@ -15,6 +15,8 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   const [selectedOption, setSelectedOption] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [parseError, setParseError] = useState(false);
+  const [renderedTitle, setRenderedTitle] = useState('');
+  const [renderedDescription, setRenderedDescription] = useState('');
 
   // Safely parse JSON with error handling
   const safeJsonParse = (jsonString, fallback = null) => {
@@ -51,6 +53,30 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   useEffect(() => {
     const renderAllContent = async () => {
       setLoading(true);
+      
+      // Render the title with LaTeX
+      if (rawKnowledgePoint.title) {
+        try {
+          const renderedTitleText = await renderFormula(rawKnowledgePoint.title);
+          setRenderedTitle(renderedTitleText);
+        } catch (err) {
+          console.error("Error rendering formula in title:", err);
+          setRenderedTitle(rawKnowledgePoint.title);
+        }
+      } else {
+        setRenderedTitle(locale === 'zh' ? "知识点" : "Knowledge Point");
+      }
+      
+      // Render the description field
+      if (rawKnowledgePoint.description) {
+        try {
+          const renderedDescriptionText = await renderFormula(rawKnowledgePoint.description);
+          setRenderedDescription(renderedDescriptionText);
+        } catch (err) {
+          console.error("Error rendering formula in description:", err);
+          setRenderedDescription(rawKnowledgePoint.description);
+        }
+      }
       
       // Render the detailedDescription that was previously in useMemo
       let description = rawKnowledgePoint.detailedDescription;
@@ -144,7 +170,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
     };
 
     renderAllContent();
-  }, [knowledgePoint]);
+  }, [knowledgePoint, rawKnowledgePoint, currentLanguage, locale]);
 
   const renderDescription = () => {
     if (loading) return <div>{locale === 'zh' ? '加载中...' : 'Loading...'}</div>;
@@ -251,7 +277,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
 
   return (
     <Drawer
-      title={knowledgePoint.title || (locale === 'zh' ? "知识点" : "Knowledge Point")}
+      title={<span dangerouslySetInnerHTML={{ __html: renderedTitle }} />}
       placement="right"
       size="large"
       onClose={onClose}
@@ -271,6 +297,18 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
+        />
+      )}
+      
+      {/* Render the description with LaTeX formatting */}
+      {renderedDescription && (
+        <div 
+          style={{ 
+            lineHeight: '1.6',
+            fontSize: '16px',
+            marginBottom: '16px'
+          }}
+          dangerouslySetInnerHTML={{ __html: renderedDescription }}
         />
       )}
       
