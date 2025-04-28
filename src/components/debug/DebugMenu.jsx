@@ -3,10 +3,12 @@ import { Button, Dropdown } from 'antd';
 import { BugOutlined } from '@ant-design/icons';
 import { useI18n } from '../../i18n';
 import LaTeXTestPanel from './LaTeXTestPanel';
+import CardsTestPanel from './CardsTestPanel';
 
 const DebugMenu = () => {
   const { locale } = useI18n();
   const [isTestPanelVisible, setIsTestPanelVisible] = useState(false);
+  const [isCardsTestPanelVisible, setIsCardsTestPanelVisible] = useState(false);
 
   const showTestPanel = () => {
     setIsTestPanelVisible(true);
@@ -16,11 +18,24 @@ const DebugMenu = () => {
     setIsTestPanelVisible(false);
   };
 
+  const showCardsTestPanel = () => {
+    setIsCardsTestPanelVisible(true);
+  };
+
+  const hideCardsTestPanel = () => {
+    setIsCardsTestPanelVisible(false);
+  };
+
   const menuItems = [
     {
       key: 'renderFormula',
       label: 'Latex Rendering',
       onClick: showTestPanel,
+    },
+    {
+      key: 'cards',
+      label: locale === 'zh' ? '卡片组件' : 'Cards',
+      onClick: showCardsTestPanel,
     },
     // Add more debug menu items as needed
   ];
@@ -44,6 +59,11 @@ const DebugMenu = () => {
       <LaTeXTestPanel
         visible={isTestPanelVisible}
         onClose={hideTestPanel}
+      />
+
+      <CardsTestPanel
+        visible={isCardsTestPanelVisible}
+        onClose={hideCardsTestPanel}
       />
     </>
   );

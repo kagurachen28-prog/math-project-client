@@ -3,12 +3,8 @@ import React, {useState} from 'react';
 import RcResizeObserver from 'rc-resize-observer';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTechGradient, useNatureGradient, useWarmGradient, useCoolGradient } from './components/MyTheme';
 import * as mathService from './api/mathService';
-import SummaryCard from './components/SummaryCard';
-import ExploreCard from './components/ExploreCard';
-import TargetCard from './components/TargetCard';
-import SimpleCard from './components/SimpleCard';
+import ExploreCard from './components/cards/ExploreCard';
 
 // Import subject icons
 import algebraIcon from './res/algebra_logo.png';
@@ -21,12 +17,6 @@ import algebraBackground from './res/algebra_background.png';
 import numbersBackground from './res/numbers_background.png';
 import geometryBackground from './res/geometry_background.png';
 import countingProbabilityBackground from './res/counting_and_probability_background.png';
-
-const imgStyle = {
-  display: 'block',
-  width: 42,
-  height: 42,
-};
 
 const LandingPage = () => {
   const [knowledgePointsCount, setKnowledgePointsCount] = useState({});
@@ -128,10 +118,6 @@ const LandingPage = () => {
     navigate(`/formulas/${category}`);
   };
 
-  const goToMarkItDown = () => {
-    navigate('/markitdown');
-  };
-
   return (
     <>
       <RcResizeObserver
@@ -154,80 +140,6 @@ const LandingPage = () => {
               />
             </ProCard>
           ))}
-        </ProCard>
-      </RcResizeObserver>
-      
-      <RcResizeObserver
-        key="problems-observer"
-        onResize={(offset) => {
-          // Responsive layout handling removed as it wasn't being used
-        }}
-      >
-        <ProCard title="题目统计" gutter={16} wrap style={{ marginTop: 16 }}>
-          {Object.keys(problemsCount).map(category => (
-            <ProCard key={category} colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} loading={loading}>
-              <SummaryCard
-                title={`${category.replace('_', ' ')} 题目`}
-                description={`共有 ${problemsCount[category]} 个题目`}
-                logo={getIconForCategory(category)}
-                author="Math++"
-                onClick={() => handleCardClick(category)}
-              />
-            </ProCard>
-          ))}
-        </ProCard>
-      </RcResizeObserver>
-
-      <RcResizeObserver
-        key="tools-observer"
-        onResize={(offset) => {
-          // Responsive layout handling removed as it wasn't being used
-        }}
-      >
-        <ProCard title="实用工具" gutter={16} wrap style={{ marginTop: 16 }}>
-          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
-            <SummaryCard
-              title="MarkItDown"
-              description="将文件和办公文档转换为Markdown的Python工具"
-              logo="https://upload.wikimedia.org/wikipedia/commons/2/25/Microsoft_icon.svg"
-              author="microsoft"
-              stars={48417}
-              date="2024-11-14"
-              githubUrl="https://github.com/microsoft/markitdown"
-              onClick={goToMarkItDown}
-            />
-          </ProCard>
-          
-          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
-            <ExploreCard
-              title="Data Structures and Algorithms"
-              description="LeetCode's Interview Crash Course"
-              backgroundImage="https://assets.leetcode.com/explore/cards/leetcodes-interview-crash-course-data-structures-and-algorithms/img-1663091244.png"
-              chapters={13}
-              items={149}
-              progress={0}
-              link="https://leetcode.com/explore/featured/card/leetcodes-interview-crash-course-data-structures-and-algorithms/"
-            />
-          </ProCard>
-          
-          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
-            <TargetCard
-              title="LeetCode 75"
-              subtitle="Ace Coding Interview with 75 Qs"
-              backgroundColor="#3a4cb2"
-              link="https://leetcode.com/studyplan/leetcode-75/"
-            />
-          </ProCard>
-
-          <ProCard colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }} style={{margin: '4px 4px 4px 4px'}}>
-            <SimpleCard
-              title="Introduction to Pandas"
-              subtitle="Learn Basic Pandas in 15 Qs"
-              icon="https://pandas.pydata.org/static/img/pandas_mark.svg"
-              backgroundColor="#0f4c5c"
-              link="https://pandas.pydata.org/docs/getting_started/index.html"
-            />
-          </ProCard>
         </ProCard>
       </RcResizeObserver>
     </>

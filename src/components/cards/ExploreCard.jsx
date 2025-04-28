@@ -17,6 +17,7 @@ const { Text, Title } = Typography;
  * @param {number} props.progress - Progress percentage (0-100)
  * @param {string} props.link - URL to navigate to when clicked
  * @param {Function} props.onClick - Function to execute when clicked (optional)
+ * @param {string} props.size - Card size: 'small', 'medium'(default), or 'large'
  */
 const ExploreCard = ({
   title,
@@ -27,6 +28,7 @@ const ExploreCard = ({
   progress = 0,
   link,
   onClick,
+  size = 'medium',
 }) => {
   const handleClick = () => {
     if (onClick) {
@@ -36,8 +38,39 @@ const ExploreCard = ({
     }
   };
 
+  // Size configuration
+  const sizeStyles = {
+    small: {
+      container: { 
+        width: '220px',
+        transform: 'scale(0.7)',
+        transformOrigin: 'top center'
+      },
+      progress: { width: 50 }
+    },
+    medium: {
+      container: { 
+        width: '280px',
+        transform: 'scale(1)',
+        transformOrigin: 'top center'
+      },
+      progress: { width: 60 }
+    },
+    large: {
+      container: { 
+        width: '340px',
+        transform: 'scale(1.2)',
+        transformOrigin: 'top center' 
+      },
+      progress: { width: 70 }
+    }
+  };
+
+  // Get current size style (default to medium if invalid size)
+  const currentSizeStyle = sizeStyles[size] || sizeStyles.medium;
+
   return (
-    <div className="explore-card-container">
+    <div className="explore-card-container" style={currentSizeStyle.container}>
       <Card className="explore-card" bordered={false} bodyStyle={{ padding: 0 }}>
         <div 
           className="explore-card-top" 
@@ -57,7 +90,7 @@ const ExploreCard = ({
               <Progress 
                 type="circle" 
                 percent={progress} 
-                width={60} 
+                width={currentSizeStyle.progress.width}
                 strokeColor="#1890ff"
                 trailColor="#f0f2f5"
                 strokeWidth={2}

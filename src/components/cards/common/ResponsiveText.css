@@ -1,0 +1,26 @@
+/* Common responsive text utility classes for card components */
+
+/* Responsive card title text */
+.card-title-responsive {
+  font-size: clamp(1.25rem, 2vw, 1.75rem) !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+}
+
+/* Responsive card subtitle text */
+.card-subtitle-responsive {
+  font-size: clamp(0.875rem, 1.5vw, 1rem) !important;
+  line-height: 1.4 !important;
+}
+
+/* Responsive stats numbers */
+.card-stats-responsive {
+  font-size: clamp(1rem, 1.5vw, 1.25rem) !important;
+  font-weight: 500 !important;
+}
+
+/* Responsive stats labels */
+.card-label-responsive {
+  font-size: clamp(0.75rem, 1vw, 0.875rem) !important;
+  color: #8c8c8c !important;
+}

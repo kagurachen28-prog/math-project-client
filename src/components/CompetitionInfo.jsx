@@ -167,21 +167,6 @@ const CompetitionInfo = ({ competition }) => {
             <TrophyOutlined className="competition-trophy-icon" />
           </div>
           
-          <Descriptions column={2} className="competition-info-descriptions">
-            <Descriptions.Item 
-              label={<><GlobalOutlined /> {locale === 'zh' ? '官方网站' : 'Official Website'}</>}
-              span={2}
-            >
-              <a href={competitionData.website} target="_blank" rel="noopener noreferrer">
-                {competitionData.website}
-              </a>
-            </Descriptions.Item>
-          </Descriptions>
-          
-          <Divider orientation="left">
-            {locale === 'zh' ? '竞赛介绍' : 'Competition Introduction'}
-          </Divider>
-          
           <div className="competition-description markdown-body">
             <ReactMarkdown 
               remarkPlugins={[remarkGfm]} 
