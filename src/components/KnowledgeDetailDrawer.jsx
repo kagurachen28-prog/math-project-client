@@ -8,6 +8,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   const { locale } = useI18n();
   const currentLanguage = locale === 'zh' ? 'cn' : 'en'; // Map 'zh' to 'cn' for database compatibility
   
+  const [mainActiveTab, setMainActiveTab] = useState('description'); // Default tab is description
   const [exampleActiveTab, setExampleActiveTab] = useState(0);
   const [renderedDescriptions, setRenderedDescriptions] = useState({});
   const [renderedExamples, setRenderedExamples] = useState({});
@@ -78,17 +79,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
         }
       }
       
-      // Render the detailedDescription that was previously in useMemo
-      let description = rawKnowledgePoint.detailedDescription;
-      try {
-        if (typeof description === 'string') {
-          description = await renderFormula(description);
-        }
-      } catch (err) {
-        console.error("Error rendering formula in detailedDescription:", err);
-      }
-      
-      // Render descriptions
+      // Process and render detailed description
       const newRenderedDescriptions = {};
       if (knowledgePoint.detailedDescription) {
         // Handle JSON object with Description field
@@ -143,23 +134,47 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
       }
       setRenderedDescriptions(newRenderedDescriptions);
 
-      // Render examples - including question, options and solution
+      // Render examples - ensure all LaTeX content is properly processed
       const newRenderedExamples = {};
       if (Array.isArray(knowledgePoint.examples)) {
         for (let i = 0; i < knowledgePoint.examples.length; i++) {
           const example = knowledgePoint.examples[i];
           if (!example) continue;
           
+          // Process question text
+          let renderedQuestion = '';
+          try {
+            renderedQuestion = example.question ? await renderFormula(example.question) : '';
+          } catch (err) {
+            console.error(`Error rendering LaTeX in example ${i} question:`, err);
+            renderedQuestion = example.question || '';
+          }
+          
+          // Process solution text
+          let renderedSolution = '';
+          try {
+            renderedSolution = example.solution ? await renderFormula(example.solution) : '';
+          } catch (err) {
+            console.error(`Error rendering LaTeX in example ${i} solution:`, err);
+            renderedSolution = example.solution || '';
+          }
+          
+          // Create new example entry with rendered content
           newRenderedExamples[i] = {
-            question: example.question ? await renderFormula(example.question) : '',
+            question: renderedQuestion,
             options: {},
-            solution: example.solution ? await renderFormula(example.solution) : ''
+            solution: renderedSolution
           };
           
-          // Render each option if they exist
+          // Process each option if they exist
           if (example.options && typeof example.options === 'object') {
             for (const [key, value] of Object.entries(example.options)) {
-              newRenderedExamples[i].options[key] = await renderFormula(value);
+              try {
+                newRenderedExamples[i].options[key] = await renderFormula(value);
+              } catch (err) {
+                console.error(`Error rendering LaTeX in example ${i} option ${key}:`, err);
+                newRenderedExamples[i].options[key] = value;
+              }
             }
           }
         }
@@ -180,8 +195,6 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
       return <Alert message={locale === 'zh' ? '没有详细描述' : 'No detailed description available'} type="info" />;
     }
     
-    // Instead of splitting by newlines (which can break LaTeX expressions),
-    // wrap the entire content in a single div
     return (
       <div 
         style={{ 
@@ -275,6 +288,28 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
     );
   };
 
+  const renderExamplesSection = () => {
+    return (
+      <div>
+        {Array.isArray(knowledgePoint.examples) && knowledgePoint.examples.length > 0 ? (
+          <>
+            <Tabs
+              activeKey={String(exampleActiveTab)}
+              onChange={(key) => setExampleActiveTab(Number(key))}
+              items={knowledgePoint.examples.map((example, index) => ({
+                key: String(index),
+                label: locale === 'zh' ? `例题 ${index + 1}` : `Example ${index + 1}`,
+              }))}
+            />
+            {renderExamples()}
+          </>
+        ) : (
+          <Alert message={locale === 'zh' ? '没有例题' : 'No examples available'} type="info" />
+        )}
+      </div>
+    );
+  };
+
   return (
     <Drawer
       title={<span dangerouslySetInnerHTML={{ __html: renderedTitle }} />}
@@ -300,34 +335,23 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
         />
       )}
       
-      {/* Render the description with LaTeX formatting */}
-      {renderedDescription && (
-        <div 
-          style={{ 
-            lineHeight: '1.6',
-            fontSize: '16px',
-            marginBottom: '16px'
-          }}
-          dangerouslySetInnerHTML={{ __html: renderedDescription }}
-        />
-      )}
-      
-      {renderDescription()}
-      
-      {Array.isArray(knowledgePoint.examples) && knowledgePoint.examples.length > 0 && (
-        <div style={{ marginTop: 24 }}>
-          <h3>{locale === 'zh' ? '例题' : 'Examples'}</h3>
-          <Tabs
-            activeKey={String(exampleActiveTab)}
-            onChange={(key) => setExampleActiveTab(Number(key))}
-            items={knowledgePoint.examples.map((example, index) => ({
-              key: String(index),
-              label: locale === 'zh' ? `例题 ${index + 1}` : `Example ${index + 1}`,
-            }))}
-          />
-          {renderExamples()}
-        </div>
-      )}
+      {/* Main TabGroup for Description and Examples */}
+      <Tabs
+        activeKey={mainActiveTab}
+        onChange={setMainActiveTab}
+        items={[
+          {
+            key: 'description',
+            label: locale === 'zh' ? '详细描述' : 'Description',
+            children: renderDescription()
+          },
+          {
+            key: 'examples',
+            label: locale === 'zh' ? '例题' : 'Examples',
+            children: renderExamplesSection()
+          }
+        ]}
+      />
     </Drawer>
   );
 };

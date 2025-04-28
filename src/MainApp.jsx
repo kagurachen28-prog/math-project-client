@@ -29,6 +29,7 @@ import CompetitionInfo from './components/CompetitionInfo';
 import CompetitionInfoIndex from './components/CompetitionsPage';
 import LanguageSwitcher from './components/common/LanguageSwitcher';
 import ThemeSwitcher from './components/common/ThemeSwitcher';
+import DebugMenu from './components/debug/DebugMenu';
 import PastPapersPage from './components/PastPapersPage';
 import PastPaperExam from './components/PastPaperExam';
 import PastPaperHistory from './components/PastPaperHistory';
@@ -237,6 +238,7 @@ const MainApp = ({ username, onLogout }) => {
                 ),
               }}
               actionsRender={() => [
+                <DebugMenu key="debug" />,
                 <LanguageSwitcher key="language" />,
                 <ThemeSwitcher key="theme" />,
               ]}
