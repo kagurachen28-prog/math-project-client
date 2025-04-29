@@ -19,7 +19,7 @@ import { Space, Tabs, message, theme, Button, Layout, Typography, Switch } from 
 import { useState } from 'react';
 import axios from 'axios';
 import MathCCGenerator from './components/MathCCGenerator';
-import LanguageSwitcher from './components/common/LanguageSwitcher';
+import LanguageSwitcher from './components/LanguageSwitcher';
 import { useI18n } from './i18n';
 import { prefetchEssentialData } from './api/mathService';
 

@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '../index';
 import React from 'react';
-import LanguageSwitcher from '../../components/i18n/LanguageSwitcher';
+import { I18nLanguageSwitcher } from '../../components/LanguageSwitcher';
 import KnowledgePointDetail from '../../components/i18n/KnowledgePointDetail';
 import CategorySelector from '../../components/i18n/CategorySelector';
 import SubcategorySelector from '../../components/i18n/SubcategorySelector';
@@ -20,7 +20,7 @@ describe('Chinese Translations', () => {
     render(
       <I18nextProvider i18n={i18n}>
         <div>
-          <LanguageSwitcher />
+          <I18nLanguageSwitcher />
           <div data-testid="title">{i18n.t('knowledgePoints.ui.title')}</div>
         </div>
       </I18nextProvider>

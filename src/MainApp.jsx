@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-  BookOutlined,
+  BookOutlined, 
+  CrownFilled,
+  UserOutlined,
   QuestionCircleOutlined,
   LogoutOutlined,
-  UserOutlined,
   ChromeFilled,
-  CrownFilled,
   FileTextOutlined,
   DatabaseOutlined,
 } from '@ant-design/icons';
@@ -27,7 +27,7 @@ import ServerErrorPage from './components/ErrorPages/500';
 import PersonalSettingsPage from './components/PersonalSettingsPage';
 import CompetitionInfo from './components/CompetitionInfo';
 import CompetitionInfoIndex from './components/CompetitionsPage';
-import LanguageSwitcher from './components/common/LanguageSwitcher';
+import LanguageSwitcher from './components/LanguageSwitcher';
 import ThemeSwitcher from './components/common/ThemeSwitcher';
 import DebugMenu from './components/debug/DebugMenu';
 import PastPapersPage from './components/PastPapersPage';
