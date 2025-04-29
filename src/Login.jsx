@@ -22,17 +22,19 @@ import MathCCGenerator from './components/MathCCGenerator';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useI18n } from './i18n';
 import { prefetchEssentialData } from './api/mathService';
+import { useAuth } from './context/AuthContext';
 
 const { Header } = Layout;
 const { Text } = Typography;
 
-const Login = ({ onLogin }) => {
+const Login = () => {
   const { token } = theme.useToken();
   const [darkMode, setDarkMode] = useState(false);
   const [loginType, setLoginType] = useState('account');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { t } = useI18n();
+  const { onLogin } = useAuth(); // Get onLogin from AuthContext
 
   const handleLogin = async (values) => {
     console.log('Login attempt with:', values.username);

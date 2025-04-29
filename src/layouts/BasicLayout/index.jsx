@@ -1,0 +1,263 @@
+import React, { useState } from 'react';
+import {
+  BookOutlined, 
+  UserOutlined,
+  QuestionCircleOutlined,
+  LogoutOutlined,
+  FileTextOutlined,
+  DatabaseOutlined,
+} from '@ant-design/icons';
+import {
+  ProConfigProvider,
+  ProLayout,
+  SettingDrawer,
+} from '@ant-design/pro-components';
+import { ConfigProvider, Dropdown } from 'antd';
+import { useNavigate } from 'react-router-dom';
+import LanguageSwitcher from '../../components/LanguageSwitcher';
+import ThemeSwitcher from '../../components/common/ThemeSwitcher';
+import DebugMenu from '../../components/debug/DebugMenu';
+import { useI18n } from '../../i18n';
+import { useTheme } from '../../context/ThemeContext';
+
+/**
+ * BasicLayout - Main layout component following Ant Design Pro principles
+ * Handles menu configuration, layout settings, and user navigation
+ */
+const BasicLayout = ({ 
+  children, 
+  username, 
+  onLogout, 
+  pathname, 
+  onPathChange 
+}) => {
+  const navigate = useNavigate();
+  const { t } = useI18n();
+  const { currentTheme } = useTheme();
+  const [settings, setSetting] = useState({
+    fixSiderbar: true,
+    layout: 'mix',
+    splitMenus: false,
+  });
+
+  // Menu route definitions - moved from MainApp
+  const getFormulaRoutes = (t) => ({
+    path: '/formulas',
+    name: t('menu.formulas'),
+    icon: <BookOutlined />,
+    routes: [
+      {
+        path: '/formulas/geometry',
+        name: t('menu.geometry'),
+        key: 'formulas-geometry',
+      },
+      {
+        path: '/formulas/algebra',
+        name: t('menu.algebra'),
+        key: 'formulas-algebra',
+      },
+      {
+        path: '/formulas/numbers',
+        name: t('menu.numbers'),
+        key: 'formulas-numbers',
+      },
+      {
+        path: '/formulas/counting_and_probability',
+        name: t('menu.countingAndProbability'),
+        key: 'formulas-counting_and_probability',
+      },
+      {
+        path: '/formulas/problem_solving',
+        name: t('menu.problemSolving'),
+        key: 'problem solving',
+      },
+    ],
+  });
+
+  const getProblemsRoutes = (t) => ({
+    path: '/problems',
+    name: t('menu.problems'),
+    icon: <QuestionCircleOutlined />,
+    routes: [
+      {
+        path: '/problems/geometry',
+        name: t('menu.geometry'),
+        key: 'problems-geometry',
+      },
+      {
+        path: '/problems/algebra',
+        name: t('menu.algebra'),
+        key: 'problems-algebra',
+      },
+      {
+        path: '/problems/numbers',
+        name: t('menu.numbers'),
+        key: 'problems-numbers',
+      },
+      {
+        path: '/problems/counting_and_probability',
+        name: t('menu.countingAndProbability'),
+        key: 'problems-counting_and_probability',
+      },
+    ],
+  });
+
+  const getOnlineExamRoutes = (t) => ({
+    path: '/online-exam',
+    name: t('menu.onlineExam'),
+    icon: <QuestionCircleOutlined />,
+  });
+
+  const getPastPapersRoutes = (t) => ({
+    path: '/past-papers',
+    name: t('menu.pastPapers'),
+    icon: <FileTextOutlined />,
+  });
+
+  const getCompetitionsRoutes = (t) => ({
+    path: '/competitions',
+    name: t('menu.competitions'),
+    icon: <BookOutlined />,
+  });
+
+  const getExamsRoutes = (t) => ({
+    path: '/exams',
+    name: t('exams.examManagement'),
+    icon: <FileTextOutlined />,
+  });
+
+  const getSchemaEditorRoutes = (t) => ({
+    path: '/admin/schema-editor',
+    name: '验证规则编辑器',
+    icon: <DatabaseOutlined />,
+  });
+
+  const routes = {
+    path: '/',
+    routes: [
+      {
+        path: '/welcome',
+        name: t('menu.summary'),
+        icon: <BookOutlined />,
+      },
+      getFormulaRoutes(t),
+      getProblemsRoutes(t),
+      getOnlineExamRoutes(t),
+      getPastPapersRoutes(t),
+      getCompetitionsRoutes(t),
+      getExamsRoutes(t),
+      getSchemaEditorRoutes(t),
+    ],
+  };
+
+  // Handle menu item click
+  const handleMenuItemClick = (path) => {
+    navigate(path);
+    onPathChange(path);
+  };
+
+  return (
+    <div
+      id="math-pro-layout"
+      style={{
+        height: '100vh',
+        overflow: 'auto',
+      }}
+    >
+      <ProConfigProvider hashed={false}>
+        <ConfigProvider
+          getTargetContainer={() => {
+            return document.getElementById('math-pro-layout') || document.body;
+          }}
+        >
+          <ProLayout
+            prefixCls="math-prefix"
+            route={{
+              path: '/',
+              routes: routes.routes
+            }}
+            title="Math++"
+            location={{ pathname }}
+            siderWidth={208}
+            breakpoint="lg"
+            collapsedButtonRender={false}
+            hideMenuWhenCollapsed={false}
+            fixedHeader={true}
+            fixSiderbar={true}
+            avatarProps={{
+              src: 'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
+              size: 'medium',
+              title: username,
+              render: (_, dom) => (
+                <Dropdown
+                  menu={{
+                    items: [
+                      {
+                        key: 'profile',
+                        icon: <UserOutlined />,
+                        label: t('profile.userProfile'),
+                        onClick: () => handleMenuItemClick('/settings/profile'),
+                      },
+                      {
+                        key: 'logout',
+                        icon: <LogoutOutlined />,
+                        label: t('profile.logout'),
+                        onClick: () => onLogout(),
+                      },
+                    ],
+                  }}
+                >
+                  {dom}
+                </Dropdown>
+              ),
+            }}
+            actionsRender={() => [
+              <DebugMenu key="debug" />,
+              <LanguageSwitcher key="language" />,
+              <ThemeSwitcher key="theme" />,
+            ]}
+            menuItemRender={(item, dom) => {
+              const isActive = pathname.startsWith(item.path) || 
+                (item.routes && item.routes.some(route => pathname.startsWith(route.path)));
+              // Add a safe fallback for currentTheme in tests
+              const primaryColor = currentTheme?.colorPrimary || '#1890ff';
+              
+              return (
+                <div 
+                  onClick={() => {
+                    if (item.path) {
+                      handleMenuItemClick(item.path);
+                    }
+                  }}
+                  style={{
+                    color: isActive ? primaryColor : undefined,
+                    fontWeight: isActive ? 'bold' : undefined
+                  }}
+                >
+                  {dom}
+                </div>
+              );
+            }}
+            onMenuHeaderClick={() => {
+              handleMenuItemClick('/welcome');
+            }}
+            {...settings}
+          >
+            {children}
+          </ProLayout>
+          {pathname !== '/welcome' && (
+            <SettingDrawer
+              pathname={pathname}
+              enableDarkTheme
+              settings={settings}
+              onSettingChange={setSetting}
+              disableUrlParams
+            />
+          )}
+        </ConfigProvider>
+      </ProConfigProvider>
+    </div>
+  );
+};
+
+export default BasicLayout;
