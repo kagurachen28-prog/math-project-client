@@ -1,28 +1,44 @@
-import {
-  LockOutlined,
-  MobileOutlined,
-  UserOutlined,
-  WechatOutlined,
-  BulbOutlined,
-  InfoCircleOutlined
+import { 
+  Tabs, Form, Input, Button, Checkbox, message, ConfigProvider, 
+  Space, Layout, Typography, Switch
+} from 'antd';
+import React, { useState } from 'react';
+import { 
+  UserOutlined, LockOutlined, InfoCircleOutlined, 
+  BulbOutlined, MobileOutlined, WechatOutlined
 } from '@ant-design/icons';
-import {
-  LoginForm,
-  ProConfigProvider,
-  ProFormCaptcha,
-  ProFormCheckbox,
-  ProFormText,
-  setAlpha,
-} from '@ant-design/pro-components';
 import { useNavigate } from 'react-router-dom';
-import { Space, Tabs, message, theme, Button, Layout, Typography, Switch } from 'antd';
-import { useState } from 'react';
+import { LoginForm, ProConfigProvider, ProFormText, ProFormCaptcha, ProFormCheckbox } from '@ant-design/pro-components';
 import axios from 'axios';
-import MathCCGenerator from './components/MathCCGenerator';
-import LanguageSwitcher from './components/LanguageSwitcher';
-import { useI18n } from './i18n';
-import { prefetchEssentialData } from './api/mathService';
-import { useAuth } from './context/AuthContext';
+import { theme } from 'antd';
+import MathCCGenerator from '../../components/MathCCGenerator';
+import LanguageSwitcher from '../../components/LanguageSwitcher';
+import { useI18n } from '../../i18n';
+import * as mathService from '../../api/mathService';
+import { useAuth } from '../../context/AuthContext';
+
+// Helper function to prefetch essential data
+const prefetchEssentialData = async () => {
+  try {
+    // Prefetch categories and other common data
+    await mathService.getKnowledgeCategoryList();
+    await mathService.getProblemCategoryList();
+    return true;
+  } catch (error) {
+    console.error('Error prefetching essential data:', error);
+    return false;
+  }
+};
+
+// Helper function to set alpha color
+const setAlpha = (color, alpha) => {
+  // Convert hex to rgba
+  const hex = color.replace('#', '');
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
 
 const { Header } = Layout;
 const { Text } = Typography;

@@ -3,10 +3,10 @@ import { LoginForm, ProConfigProvider } from '@ant-design/pro-components';
 import { message, Button, ConfigProvider, Space } from 'antd';
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import SignUpForm from './components/SignUpForm';
+import SignUpForm from '../../components/SignUpForm';
 import { theme } from 'antd';
-import { useI18n } from './i18n';
-import LanguageSwitcher from './components/LanguageSwitcher';
+import { useI18n } from '../../i18n';
+import LanguageSwitcher from '../../components/LanguageSwitcher';
 import axios from 'axios';
 
 const SignUpPage = () => {

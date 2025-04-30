@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Card, Select, Button, Divider, Space, message, Typography, Row, Col } from 'antd';
+import { Card, Typography, Timeline, Tag, Button, Input, Space, Table, Select, DatePicker, Badge, message, Spin, Divider, Row, Col } from 'antd';
+import { SearchOutlined, HistoryOutlined, FileTextOutlined, ClockCircleOutlined, CalendarOutlined, GlobalOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getPaperYears, getPapersList, getCompetitionList } from '../api/mathService';
-import { useI18n } from '../i18n';
+import * as mathService from '../../api/mathService';
+import { useI18n } from '../../i18n';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -22,7 +23,7 @@ const PastPapersPage = () => {
   useEffect(() => {
     const fetchCompetitions = async () => {
       try {
-        const competitionsData = await getCompetitionList();
+        const competitionsData = await mathService.getCompetitionList();
         setCompetitions(competitionsData);
       } catch (error) {
         console.error('Failed to fetch competitions:', error);
@@ -47,7 +48,7 @@ const PastPapersPage = () => {
     const fetchYears = async () => {
       try {
         setLoading(true);
-        const yearsData = await getPaperYears();
+        const yearsData = await mathService.getPaperYears();
         setYears(yearsData);
         if (yearsData.length > 0) {
           setSelectedYear(yearsData[0]);
@@ -68,7 +69,7 @@ const PastPapersPage = () => {
     const fetchPapers = async () => {
       try {
         setLoading(true);
-        const papersData = await getPapersList(selectedYear, selectedCompetition);
+        const papersData = await mathService.getPapersList(selectedYear, selectedCompetition);
         setPapers(papersData);
       } catch (error) {
         console.error('Failed to fetch papers:', error);

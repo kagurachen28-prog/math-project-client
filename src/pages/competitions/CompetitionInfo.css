@@ -1,0 +1,140 @@
+.competition-info-container {
+  padding: 0 20px;
+}
+
+.competition-info-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+}
+
+.competition-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.competition-info-tags {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.competition-trophy-icon {
+  font-size: 32px;
+  color: #faad14;
+  margin-left: 16px;
+}
+
+.competition-info-descriptions {
+  margin: 16px 0 24px;
+}
+
+.competition-markdown {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #333;
+}
+
+.competition-description {
+  padding: 0 8px;
+  margin-bottom: 24px;
+}
+
+.competition-description img {
+  max-width: 100%;
+  border-radius: 4px;
+  margin: 16px 0;
+}
+
+.competition-description.markdown-body {
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.competition-description.markdown-body pre {
+  margin: 16px 0;
+}
+
+.competition-description.markdown-body table {
+  display: block;
+  width: 100%;
+  overflow: auto;
+  border-spacing: 0;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.competition-description.markdown-body table th,
+.competition-description.markdown-body table td {
+  padding: 6px 13px;
+  border: 1px solid #dfe2e5;
+}
+
+.competition-description.markdown-body table tr:nth-child(2n) {
+  background-color: #f6f8fa;
+}
+
+.past-papers-actions {
+  margin-bottom: 24px;
+}
+
+.year-papers-container {
+  margin-bottom: 24px;
+  background-color: #fafafa;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.papers-list {
+  background-color: white;
+  border-radius: 6px;
+  padding: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.view-more-container {
+  text-align: center;
+  margin: 16px 0 24px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .competition-info-container {
+    padding: 0 12px;
+  }
+  
+  .competition-trophy-icon {
+    font-size: 28px;
+  }
+  
+  .year-papers-container {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 576px) {
+  .competition-info-container {
+    padding: 0 8px;
+  }
+  
+  .competition-info-header {
+    flex-direction: column;
+  }
+  
+  .competition-trophy-icon {
+    display: none;
+  }
+  
+  .competition-info-descriptions {
+    margin: 12px 0 16px;
+  }
+  
+  .year-papers-container {
+    padding: 8px;
+  }
+}

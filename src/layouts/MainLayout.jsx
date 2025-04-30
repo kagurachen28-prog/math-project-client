@@ -25,22 +25,22 @@ import DebugMenu from '../components/debug/DebugMenu';
 import { getMenuConfig } from '../routes';
 
 // Import route components
-import SummaryPage from '../SummaryPage';
-import FormulaPage from '../components/FormulaPage';
-import ProblemsPage from '../components/ProblemsPage';
-import OnlineExam from '../OnlineExam';
-import SignUpPage from '../SignUpPage';
-import ForbiddenPage from '../components/ErrorPages/403';
-import NotFoundPage from '../components/ErrorPages/404';
-import ServerErrorPage from '../components/ErrorPages/500';
-import PersonalSettingsPage from '../components/PersonalSettingsPage';
-import CompetitionInfo from '../components/CompetitionInfo';
-import CompetitionInfoIndex from '../components/CompetitionsPage';
-import PastPapersPage from '../components/PastPapersPage';
-import PastPaperExam from '../components/PastPaperExam';
-import PastPaperHistory from '../components/PastPaperHistory';
-import PastPaperResult from '../components/PastPaperResult';
-import ExamsManager from '../components/ExamsManager';
+import SummaryPage from '../pages/SummaryPage';
+import FormulaPage from '../pages/formulas/FormulaPage';
+import ProblemsPage from '../pages/problems/ProblemsPage';
+import OnlineExam from '../pages/OnlineExam';
+import SignUpPage from '../pages/auth/SignUpPage';
+import ForbiddenPage from '../pages/errors/403';
+import NotFoundPage from '../pages/errors/404';
+import ServerErrorPage from '../pages/errors/500';
+import PersonalSettingsPage from '../pages/settings/PersonalSettingsPage';
+import CompetitionInfo from '../pages/competitions/CompetitionInfo';
+import CompetitionInfoIndex from '../pages/competitions/CompetitionsPage';
+import PastPapersPage from '../pages/pastpapers/PastPapersPage';
+import PastPaperExam from '../pages/pastpapers/PastPaperExam';
+import PastPaperHistory from '../pages/pastpapers/PastPaperHistory';
+import PastPaperResult from '../pages/pastpapers/PastPaperResult';
+import ExamsManager from '../pages/ExamsManager';
 import { SchemaList, SchemaEditor } from '../components/schema-editor';
 
 const MainLayout = ({ username, onLogout }) => {

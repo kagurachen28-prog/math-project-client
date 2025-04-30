@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Tag, Space, Modal, Form, Input, Select, InputNumber, Tabs, Switch, Tooltip, message } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, CopyOutlined, EyeOutlined, ShareAltOutlined, LockOutlined, GlobalOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
-import { useI18n } from '../i18n'; 
-import ExamPermissionModal from './ExamPermissionModal';
 import { 
-  hasExamPermission, 
-  getExams, 
-  getExamById, 
-  createExam, 
-  updateExam, 
-  deleteExam
-} from '../api/examService';
+  Button, Table, Space, Modal, Form, Input, Select, message, Dropdown,
+  Tabs, Tag, Tooltip, InputNumber, Switch 
+} from 'antd';
+import { 
+  PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, 
+  ShareAltOutlined, GlobalOutlined, LockOutlined, EyeOutlined,
+  CopyOutlined 
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import * as examService from '../api/examService';
+import ExamPermissionModal from '../components/ExamPermissionModal';
+import { useI18n } from '../i18n';
 
 const { Option } = Select;
 const { TabPane } = Tabs;
@@ -94,7 +94,7 @@ const ExamsManager = () => {
       const apiExamType = examType === 'aiGenerated' ? 'ai_generated' : examType;
       
       // Use the new unified examService instead of axios
-      const data = await getExams({
+      const data = await examService.getExams({
         type: apiExamType,
         user_id: user?.id, // Filter by user for non-official exams
         forceRefresh: true // Force a fresh fetch
@@ -124,9 +124,9 @@ const ExamsManager = () => {
     for (const exam of examsList) {
       const examWithType = { ...exam, type };
       try {
-        const canEdit = await hasExamPermission(examWithType, 'edit', user);
-        const canDelete = await hasExamPermission(examWithType, 'delete', user);
-        const canShare = await hasExamPermission(examWithType, 'share', user);
+        const canEdit = await examService.hasExamPermission(examWithType, 'edit', user);
+        const canDelete = await examService.hasExamPermission(examWithType, 'delete', user);
+        const canShare = await examService.hasExamPermission(examWithType, 'share', user);
         
         permissions[exam.id] = { edit: canEdit, delete: canDelete, share: canShare };
       } catch (error) {
@@ -171,7 +171,7 @@ const ExamsManager = () => {
       };
       
       // Use the new unified createExam method
-      const createdExam = await createExam(examData);
+      const createdExam = await examService.createExam(examData);
       
       message.success(t('exams.createSuccess'));
       
@@ -207,7 +207,7 @@ const ExamsManager = () => {
       };
       
       // Use the new unified updateExam method
-      const updatedExam = await updateExam(selectedExam.id, examData);
+      const updatedExam = await examService.updateExam(selectedExam.id, examData);
       
       message.success(t('exams.updateSuccess'));
       
@@ -239,7 +239,7 @@ const ExamsManager = () => {
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
       
       // Use the new unified deleteExam method
-      await deleteExam(selectedExam.id, examType);
+      await examService.deleteExam(selectedExam.id, examType);
       
       message.success(t('exams.deleteSuccess'));
       
@@ -279,7 +279,7 @@ const ExamsManager = () => {
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
       
       // Get the full exam data with all fields
-      const fullExamData = await getExamById(exam.id, examType, { forceRefresh: true });
+      const fullExamData = await examService.getExamById(exam.id, examType, { forceRefresh: true });
       
       // Set the form values
       editForm.setFieldsValue({
@@ -328,7 +328,7 @@ const ExamsManager = () => {
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
       
       // Get full exam details
-      const fullExam = await getExamById(exam.id, examType);
+      const fullExam = await examService.getExamById(exam.id, examType);
       
       // Create a duplicate with a new title
       const duplicateData = {
@@ -342,7 +342,7 @@ const ExamsManager = () => {
       delete duplicateData.id;
       
       // Use the unified createExam method
-      const createdExam = await createExam(duplicateData);
+      const createdExam = await examService.createExam(duplicateData);
       
       message.success(t('exams.duplicateSuccess'));
       

@@ -1,0 +1,88 @@
+.personal-settings {
+  padding: 24px;
+}
+
+.account-setting {
+  margin-bottom: 16px;
+}
+
+.account-setting.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-setting section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard_danger-zone {
+  margin-top: 32px;
+}
+
+.main_section {
+  margin-bottom: 32px;
+}
+
+.main_layout {
+  margin-top: 16px;
+}
+
+.invoices {
+  margin-top: 16px;
+}
+
+.id-column {
+  width: 100px;
+}
+
+.date-column {
+  width: 150px;
+}
+
+.action {
+  width: 100px;
+}
+
+.custom-divider {
+  margin: 24px 0;
+}
+
+.dashboard_section {
+  padding: 16px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px 0 rgba(0,0,0,0.03);
+}
+
+.ant-tabs-bar {
+  margin-bottom: 0;
+}
+
+.ant-tabs-content {
+  padding: 16px;
+  background: #fff;
+  border-radius: 0 0 4px 4px;
+}
+
+.ant-checkbox-wrapper {
+  margin-top: 16px;
+}
+
+.usage-section {
+  margin-bottom: 24px;
+}
+
+.ant-progress {
+  margin-top: 8px;
+}
+
+.ant-table-small .ant-table-thead > tr > th {
+  background: #fafafa;
+}
+
+.ant-table-tbody > tr > td {
+  padding: 12px 16px;
+}

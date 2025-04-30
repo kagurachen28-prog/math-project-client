@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { Drawer, Tag, Button, message } from 'antd';
+import ProblemDetailDrawer from '../../components/ProblemDetailDrawer';
 import { useLocation } from 'react-router-dom';
-import { Button, Dropdown, Tag, Drawer, message } from 'antd';
-import ProblemDetailDrawer from './ProblemDetailDrawer';
+import { FormulaItem, renderFormula } from '../../components/FormulaUtils';
 import { ProTable } from '@ant-design/pro-components';
-import { getProblems, getKnowledgeTags } from '../api/mathService';
+import * as mathService from '../../api/mathService';
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
-import { renderFormula } from './FormulaUtils';
 import {
-  EllipsisOutlined,
   SortAscendingOutlined,
   SortDescendingOutlined,
   FilterOutlined
@@ -66,7 +65,7 @@ const ProblemsPage = () => {
         queryParams.tag = category;
       }
       
-      const response = await getProblems(queryParams);
+      const response = await mathService.getProblems(queryParams);
       
       // Extract problems array and total count
       const { problems: problemsArray, total } = response;
@@ -80,6 +79,7 @@ const ProblemsPage = () => {
       if (Array.isArray(problemsArray)) {
         for (const problem of problemsArray) {
           if (problem.content) {
+            // 检查不同可能的题目内容位置
             // 检查不同可能的题目内容位置
             const statement = problem.content.statement || (problem.content.core && problem.content.core.stem);
             

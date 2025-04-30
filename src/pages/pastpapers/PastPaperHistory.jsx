@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Table, Typography, Space, Button, Tag, Divider } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { getPaperHistory } from '../api/mathService';
+import * as mathService from '../../api/mathService';
 
 const { Title } = Typography;
 
@@ -14,7 +14,7 @@ const PastPaperHistory = () => {
     const fetchHistory = async () => {
       try {
         setLoading(true);
-        const data = await getPaperHistory();
+        const data = await mathService.getPaperHistory();
         setHistory(data);
       } catch (error) {
         console.error('Failed to fetch paper history:', error);
@@ -120,4 +120,4 @@ const PastPaperHistory = () => {
   );
 };
 
-export default PastPaperHistory; 
+export default PastPaperHistory;

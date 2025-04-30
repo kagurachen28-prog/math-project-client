@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { marked } from 'marked';
-import hljs from 'highlight.js';
-import sanitizeHtml from 'sanitize-html';
-import 'highlight.js/styles/github-dark.min.css';
-import 'github-markdown-css/github-markdown.css';
-import { Card, Typography, Spin, Button, Descriptions, Tag, Divider, Empty, List } from 'antd';
-import { getCompetitionDetail, getPapersByCompetition } from '../api/mathService';
-import './CompetitionInfo.css';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FilePdfOutlined, FileTextOutlined, GlobalOutlined, TrophyOutlined, CalendarOutlined } from '@ant-design/icons';
+import { 
+  Card, Typography, Tag, Divider, Button, Spin, Empty, List
+} from 'antd';
+import { 
+  TrophyOutlined, CalendarOutlined, FileTextOutlined, FilePdfOutlined
+} from '@ant-design/icons';
+import { getCompetitionDetail, getPapersByCompetition } from '../../api/mathService';
+import './CompetitionInfo.css';
+import { useI18n } from '../../i18n';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { useI18n } from '../i18n';
+import { marked } from 'marked'; // Use named import instead of default import
+import sanitizeHtml from 'sanitize-html';
+import hljs from 'highlight.js';
 
 // Markdown parser config
 marked.setOptions({

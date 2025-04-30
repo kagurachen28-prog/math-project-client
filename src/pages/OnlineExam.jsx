@@ -37,11 +37,11 @@ import {
   ShareAltOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { renderProblemContent } from './components/ProblemRenderer';
-import { useI18n } from './i18n';
-import { useTheme } from './context/ThemeContext';
-import { getExamById, hasExamPermission, shareExam } from './api/examService';
-import ExamPermissionModal from './components/ExamPermissionModal';
+import { renderProblemContent } from '../components/ProblemRenderer';
+import { useI18n } from '../i18n';
+import { useTheme } from '../context/ThemeContext';
+import { getExamById, hasExamPermission, shareExam } from '../api/examService';
+import ExamPermissionModal from '../components/ExamPermissionModal';
 
 const { useBreakpoint } = Grid;
 const { Header, Content, Sider } = Layout;

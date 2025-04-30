@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Button, Radio, Space, Progress, Typography, message, Modal, Divider } from 'antd';
 import { ClockCircleOutlined, CheckCircleOutlined } from '@ant-design/icons';
-import { getPaperDetail, submitPaperAnswers } from '../api/mathService';
+import * as mathService from '../../api/mathService';
 
 const { Title, Text } = Typography;
 const { Group: RadioGroup } = Radio;
@@ -23,7 +23,7 @@ const PastPaperExam = () => {
     const fetchPaperDetails = async () => {
       try {
         setLoading(true);
-        const data = await getPaperDetail(paperId);
+        const data = await mathService.getPaperDetail(paperId);
         setPaper(data);
         
         // 初始化倒计时
@@ -138,7 +138,7 @@ const PastPaperExam = () => {
         answer
       }));
       
-      const result = await submitPaperAnswers(paperId, formattedAnswers);
+      const result = await mathService.submitPaperAnswers(paperId, formattedAnswers);
       
       setExamFinished(true);
       message.success('试卷提交成功');
@@ -240,4 +240,4 @@ const PastPaperExam = () => {
   );
 };
 
-export default PastPaperExam; 
+export default PastPaperExam;

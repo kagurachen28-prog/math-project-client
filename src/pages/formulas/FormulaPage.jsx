@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
+import { 
+  Typography, Space, Tag, Divider, Button, Dropdown, message,
+  Spin, Tabs, Empty, Card, Popover, Tooltip, Row, Col
+} from 'antd';
+import KnowledgeDetailDrawer from '../../components/KnowledgeDetailDrawer';
+// Import directly from the module with named imports
+import { FormulaItem, renderFormula } from '../../components/FormulaUtils';
 import { useLocation } from 'react-router-dom';
-import KnowledgeDetailDrawer from './KnowledgeDetailDrawer';
-import { Row, Col } from 'antd';
+import KnowledgeService from '../../api/KnowledgeService';
+import { useI18n } from '../../i18n';
+
+// Add PageContainer and other components you need
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
-import { renderFormula } from './FormulaUtils';
-import KnowledgeService from '../api/KnowledgeService';
-import { useI18n } from '../i18n';
 
 const FormulaPage = () => {
   const location = useLocation();

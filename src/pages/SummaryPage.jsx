@@ -3,20 +3,20 @@ import React, {useState} from 'react';
 import RcResizeObserver from 'rc-resize-observer';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as mathService from './api/mathService';
-import ExploreCard from './components/cards/ExploreCard';
+import * as mathService from '../api/mathService';
+import ExploreCard from '../components/cards/ExploreCard';
 
 // Import subject icons
-import algebraIcon from './res/algebra_logo.png';
-import geometryIcon from './res/geometry_logo.png';
-import countingProbabilityIcon from './res/counting_and_probability_logo.png';
-import numberIcon from './res/number_logo.png';
+import algebraIcon from '../res/algebra_logo.png';
+import geometryIcon from '../res/geometry_logo.png';
+import countingProbabilityIcon from '../res/counting_and_probability_logo.png';
+import numberIcon from '../res/number_logo.png';
 
 // Import background images
-import algebraBackground from './res/algebra_background.png';
-import numbersBackground from './res/numbers_background.png';
-import geometryBackground from './res/geometry_background.png';
-import countingProbabilityBackground from './res/counting_and_probability_background.png';
+import algebraBackground from '../res/algebra_background.png';
+import numbersBackground from '../res/numbers_background.png';
+import geometryBackground from '../res/geometry_background.png';
+import countingProbabilityBackground from '../res/counting_and_probability_background.png';
 
 const LandingPage = () => {
   const [knowledgePointsCount, setKnowledgePointsCount] = useState({});

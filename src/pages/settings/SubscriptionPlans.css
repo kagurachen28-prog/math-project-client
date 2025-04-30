@@ -1,0 +1,87 @@
+.subscription-plans {
+  padding: 24px;
+}
+
+.plan-container {
+  position: relative;
+  padding: 24px;
+  transition: all 0.3s;
+}
+
+.plan-container.active {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.price-tag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-weight: bold;
+}
+
+.plan-title-container {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.plan-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.plan-price-container {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.plan-price-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+
+.plan-price {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.price-per {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.billing-interval {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.plan-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px 0;
+}
+
+.plan-features li {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.plan-features li:last-child {
+  margin-bottom: 0;
+}
+
+.plan-action {
+  margin-top: auto;
+}
+
+.plan-action .ant-btn {
+  height: 40px;
+}

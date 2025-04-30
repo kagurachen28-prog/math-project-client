@@ -1,10 +1,10 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { App as AntdApp } from 'antd';
-import Login from './Login';
+import Login from './pages/auth/Login';
 import MainApp from './MainApp';
-import SignUpPage from './SignUpPage';
-import CompetitionsPage from './components/CompetitionsPage';
+import SignUpPage from './pages/auth/SignUpPage';
+import CompetitionsPage from './pages/competitions/CompetitionsPage';
 import { I18nProvider } from './i18n';
 import { ThemeProvider } from './context/ThemeContext';
 import { FeatureFlagsProvider } from './context/FeatureFlagsContext';

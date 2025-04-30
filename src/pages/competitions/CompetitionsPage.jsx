@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Tabs, Typography, message, Spin, Card, Avatar, Empty } from 'antd';
+import { Card, Empty, Typography, Tabs, Avatar, Drawer, Spin, message } from 'antd';
 import { TrophyOutlined, GlobalOutlined } from '@ant-design/icons';
-import { getCompetitionCount, getCompetitionList } from '../api/mathService';
 import CompetitionInfo from './CompetitionInfo';
+import * as mathService from '../../api/mathService';
 import './CompetitionsPage.css';
-import { useI18n } from '../i18n';
+import { useI18n } from '../../i18n';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -18,9 +18,9 @@ const Competitions = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const count = await getCompetitionCount();
+        const count = await mathService.getCompetitionCount();
         setCount(count);
-        const competitions = await getCompetitionList(locale);
+        const competitions = await mathService.getCompetitionList(locale);
         setCompetitions(competitions);
         // Set the first competition as default selected if available
         if (competitions.length > 0) {
