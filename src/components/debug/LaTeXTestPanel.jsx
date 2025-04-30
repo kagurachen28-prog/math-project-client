@@ -1,79 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { Drawer, Row, Col, Card, Divider, Spin, Button, Typography, Switch } from 'antd';
+import { Drawer, Row, Col, Card, Divider, Spin, Button, Typography, Switch, Alert, Tabs } from 'antd';
 import { renderFormula } from '../FormulaUtils';
 import { useI18n } from '../../i18n';
+import { CopyOutlined, CheckOutlined } from '@ant-design/icons';
+import { Tooltip, Space } from 'antd';
+import { laTeXTestCases, legacyIdMapping } from './constants/laTexTestCases';
 
 const { Title, Paragraph, Text } = Typography;
+const { TabPane } = Tabs;
 
 const LaTeXTestPanel = ({ visible, onClose }) => {
   const { locale } = useI18n();
   const [loadingStates, setLoadingStates] = useState({});
   const [renderedResults, setRenderedResults] = useState({});
   const [showRawHTML, setShowRawHTML] = useState(false);
+  const [copyStates, setCopyStates] = useState({});
 
-  // Test cases
-  const testCases = [
-    {
-      id: 'case1',
-      name: 'Basic Formula',
-      latex: '$$ \\text{Mean} = \\text{average of all terms} = \\frac{\\text{sum of all terms}}{\\text{number of terms}} $$'
-    },
-    {
-      id: 'case2',
-      name: 'Square Brackets Notation',
-      latex: '[  \\text{Mean} = \\frac{\\text{Sum of all values}}{\\text{Number of values}}  ]'
-    },
-    {
-      id: 'case3',
-      name: 'Inline Parentheses',
-      latex: '对于一组包含 ( n ) 个数据的有序数列'
-    },
-    {
-      id: 'case4',
-      name: 'Complex Formula with parentheses',
-      latex: '如果 ( n ) 为奇数，则中位数为第 (\\left( \\frac{n+1}{2} \\right)) 个数。'
-    },
-    {
-      id: 'case5',
-      name: 'Multi-line Expressions',
-      latex: '\\begin{align} f(x) &= x^2 + 2x + 1 \\\\ &= (x + 1)^2 \\end{align}'
-    },
-    {
-      id: 'case6',
-      name: 'Matrix',
-      latex: '$$ \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} \\cdot \\begin{bmatrix} e & f \\\\ g & h \\end{bmatrix} = \\begin{bmatrix} ae+bg & af+bh \\\\ ce+dg & cf+dh \\end{bmatrix} $$'
-    },
-    {
-      id: 'case7',
-      name: 'Mixed Text and Math',
-      latex: 'The quadratic formula is $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ where $a$, $b$, and $c$ are coefficients.'
-    },
-    {
-      id: 'case8',
-      name: 'Summation',
-      latex: '$$ \\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} $$'
-    },
-    {
-      id: 'case9',
-      name: 'Complex Formula with Multiple Elements',
-      latex: '如果 ( n ) 为偶数，则中位数为第 (\\frac{n}{2}) 和第 (\\left( \\frac{n}{2}+1 \\right)) 个数的平均值。用数学表达式表示为：\n$$\\text{中位数} = \\frac{x_{\\left( \\frac{n}{2} \\right)} + x_{\\left( \\frac{n}{2}+1 \\right)}}{2} $$'
-    },
-    {
-      id: 'case10',
-      name: 'Nested Math Expressions',
-      latex: '使用二项式展开: $$(x+y)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^{n-k} y^k$$，其中 $$\\binom{n}{k} = \\frac{n!}{k!(n-k)!}$$'
-    },
-    {
-      id: 'case11',
-      name: 'Median Formula with Condition',
-      latex: '(formula: \\( \\text{Median} = \\frac{x_{\\frac{n}{2}} + x_{\\frac{n}{2}+1}}{2}\\) for even \\( n \\)).'
-    },
-    {
-      id: 'case12',
-      name: 'Arithmetic Sequence Formula',
-      latex: '\\(a_n = a_1 + (n-1)d\\)'
-    }
-  ];
+  // Map test cases to use consistent IDs with the legacy format for UI continuity
+  const mappedTestCases = laTeXTestCases.map(testCase => {
+    // Find the legacy ID for this test case if it exists
+    const legacyId = Object.keys(legacyIdMapping).find(
+      key => legacyIdMapping[key] === testCase.id
+    );
+    
+    return {
+      ...testCase,
+      // Use the legacy ID for UI display if available, otherwise use the standardized ID
+      id: legacyId || testCase.id
+    };
+  });
 
   // Render all formulas when the panel becomes visible
   useEffect(() => {
@@ -87,13 +42,13 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     const newRenderedResults = {};
     
     // Initialize loading states
-    testCases.forEach(test => {
+    mappedTestCases.forEach(test => {
       newLoadingStates[test.id] = true;
     });
     setLoadingStates(newLoadingStates);
     
     // Process each test case
-    for (const test of testCases) {
+    for (const test of mappedTestCases) {
       try {
         const result = await renderFormula(test.latex);
         newRenderedResults[test.id] = result;
@@ -118,7 +73,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
       [testId]: true
     }));
     
-    const test = testCases.find(t => t.id === testId);
+    const test = mappedTestCases.find(t => t.id === testId);
     
     try {
       const result = await renderFormula(test.latex);
@@ -140,6 +95,81 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     }
   };
 
+  // Handle copying content
+  const handleCopy = (testId, type) => {
+    let textToCopy = '';
+    
+    switch(type) {
+      case 'latex':
+        textToCopy = mappedTestCases.find(t => t.id === testId).latex;
+        break;
+      case 'html':
+        textToCopy = renderedResults[testId] || '';
+        break;
+    }
+    
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      // Show copy success state
+      setCopyStates(prev => ({
+        ...prev,
+        [testId]: {
+          ...prev[testId],
+          [type]: true
+        }
+      }));
+      
+      // Reset copy state after 2 seconds
+      setTimeout(() => {
+        setCopyStates(prev => ({
+          ...prev,
+          [testId]: {
+            ...prev[testId],
+            [type]: false
+          }
+        }));
+      }, 2000);
+    });
+  };
+
+  // Render formula result with copy buttons
+  const renderFormulaWithCopyButtons = (testId) => {
+    return (
+      <div style={{ position: 'relative' }}>
+        {renderCopyButtons(testId)}
+        <div dangerouslySetInnerHTML={{ __html: renderedResults[testId] || '' }} />
+      </div>
+    );
+  };
+
+  // Render copy buttons for different content types
+  const renderCopyButtons = (testId) => {
+    return (
+      <div style={{ 
+        position: 'absolute', 
+        top: 4, 
+        right: 4, 
+        zIndex: 10,
+        display: 'flex',
+        gap: 4
+      }}>
+        <Tooltip title={locale === 'zh' ? '复制HTML' : 'Copy HTML'}>
+          <Button
+            type="text"
+            icon={copyStates[testId]?.html ? <CheckOutlined /> : <CopyOutlined />}
+            size="small"
+            onClick={() => handleCopy(testId, 'html')}
+            style={{ 
+              padding: 4,
+              backgroundColor: 'rgba(255, 255, 255, 0.8)',
+              borderRadius: 4,
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+          />
+        </Tooltip>
+      </div>
+    );
+  };
+
   return (
     <Drawer
       title={locale === 'zh' ? "LaTeX 渲染测试" : "LaTeX Rendering Test"}
@@ -148,14 +178,23 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
       onClose={onClose}
       open={visible}
       extra={
-        <Switch 
-          checkedChildren="HTML" 
-          unCheckedChildren="Rendered" 
-          checked={showRawHTML}
-          onChange={setShowRawHTML}
-          style={{ marginRight: 16 }}
-        />
+        <Space>
+          <Button 
+            type="primary" 
+            size="small"
+            onClick={renderAllFormulas}
+          >
+            {locale === 'zh' ? "刷新全部" : "Refresh All"}
+          </Button>
+          <Switch 
+            checkedChildren="HTML" 
+            unCheckedChildren="Rendered" 
+            checked={showRawHTML}
+            onChange={setShowRawHTML}
+          />
+        </Space>
       }
+      bodyStyle={{ padding: '12px', overflowY: 'auto' }}
     >
       <div style={{ marginBottom: 16 }}>
         <Paragraph>
@@ -163,16 +202,10 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
             ? "此面板显示各种LaTeX公式的渲染结果，用于测试renderFormula函数的功能。" 
             : "This panel displays rendered LaTeX formulas to test the renderFormula function."}
         </Paragraph>
-        <Button 
-          type="primary" 
-          onClick={renderAllFormulas}
-          style={{ marginBottom: 16 }}
-        >
-          {locale === 'zh' ? "重新渲染所有公式" : "Re-render All Formulas"}
-        </Button>
       </div>
 
-      {testCases.map((test) => (
+      {/* Render all test cases */}
+      {mappedTestCases.map((test) => (
         <Card 
           key={test.id} 
           title={test.name}
@@ -188,48 +221,71 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
           }
         >
           <Row gutter={16}>
-            <Col span={12}>
+            <Col span={10}>
               <Title level={5}>{locale === 'zh' ? "原始LaTeX" : "Original LaTeX"}</Title>
               <div style={{ 
+                position: 'relative',
+                fontSize: '12px',
                 background: '#f5f5f5', 
-                padding: 16, 
+                padding: 8, 
                 borderRadius: 4,
                 fontFamily: 'monospace',
+                maxHeight: '80px',
+                overflow: 'auto',
                 whiteSpace: 'pre-wrap',
                 overflowWrap: 'break-word'
               }}>
+                <Tooltip title={locale === 'zh' ? '复制原始LaTeX' : 'Copy original LaTeX'}>
+                  <Button
+                    type="text"
+                    icon={copyStates[test.id]?.latex ? <CheckOutlined /> : <CopyOutlined />}
+                    size="small"
+                    onClick={() => handleCopy(test.id, 'latex')}
+                    style={{ 
+                      position: 'absolute',
+                      top: 4,
+                      right: 4,
+                      padding: 4,
+                      backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                      borderRadius: 4,
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                    }}
+                  />
+                </Tooltip>
                 {test.latex}
               </div>
             </Col>
-            <Col span={12}>
+            <Col span={14}>
               <Title level={5}>{locale === 'zh' ? "渲染结果" : "Rendered Result"}</Title>
-              {loadingStates[test.id] ? (
-                <div style={{ textAlign: 'center', padding: 20 }}>
-                  <Spin />
-                </div>
-              ) : (
-                showRawHTML ? (
-                  <div style={{ 
-                    background: '#f5f5f5', 
-                    padding: 16, 
-                    borderRadius: 4,
-                    fontFamily: 'monospace',
-                    whiteSpace: 'pre-wrap',
-                    overflowWrap: 'break-word'
-                  }}>
-                    {renderedResults[test.id]}
+              <div style={{ 
+                position: 'relative',
+                background: showRawHTML ? '#f5f5f5' : '#fff', 
+                padding: 8, 
+                borderRadius: 4,
+                border: '1px solid #f0f0f0',
+                maxHeight: '80px',
+                overflow: 'auto'
+              }}>
+                {renderCopyButtons(test.id)}
+                {loadingStates[test.id] ? (
+                  <div style={{ textAlign: 'center', padding: 20 }}>
+                    <Spin size="small" />
                   </div>
                 ) : (
-                  <div style={{ 
-                    background: '#fff', 
-                    padding: 16, 
-                    borderRadius: 4,
-                    border: '1px solid #f0f0f0'
-                  }}
-                  dangerouslySetInnerHTML={{ __html: renderedResults[test.id] || '' }}
-                  />
-                )
-              )}
+                  showRawHTML ? (
+                    <div style={{
+                      fontFamily: 'monospace',
+                      fontSize: '12px',
+                      whiteSpace: 'pre-wrap',
+                      overflowWrap: 'break-word'
+                    }}>
+                      {renderedResults[test.id]}
+                    </div>
+                  ) : (
+                    <div dangerouslySetInnerHTML={{ __html: renderedResults[test.id] || '' }} />
+                  )
+                )}
+              </div>
             </Col>
           </Row>
         </Card>
