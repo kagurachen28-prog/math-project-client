@@ -83,10 +83,6 @@ const ProblemsPage = () => {
             // 检查不同可能的题目内容位置
             const statement = problem.content.statement || (problem.content.core && problem.content.core.stem);
             
-            // 检查statement的结构和类型
-            console.log('Problem ID:', problem.id);
-            console.log('Content structure:', JSON.stringify(problem.content, null, 2));
-            
             if (statement) {
               // 如果statement是字符串，直接使用
               if (typeof statement === 'string') {
