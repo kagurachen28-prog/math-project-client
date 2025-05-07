@@ -15,24 +15,15 @@ import { useI18n } from '../../i18n';
  * 将顶部导航栏的按钮组织为视觉上一致的组，并添加明/暗主题切换
  */
 const NavButtonGroup = () => {
-  const { isDarkMode, themeStyles } = useTheme();
+  const { isDarkMode, toggleDarkMode } = useTheme();
   const [themeMode, setThemeMode] = useState(isDarkMode ? 'dark' : 'light');
   const { token } = theme.useToken();
   const { t, locale, setLocale, allLocales } = useI18n();
 
   // 切换明/暗模式
-  const toggleDarkMode = (value) => {
-    const mode = value === 'dark' ? 'dark' : 'light';
-    setThemeMode(mode);
-    
-    // 设置 HTML 的 data-theme 属性
-    document.documentElement.setAttribute('data-theme', mode);
-    
-    // 存储用户偏好
-    localStorage.setItem('theme-mode', mode);
-    
-    // 强制重新渲染一次主题
-    window.dispatchEvent(new Event('theme-change'));
+  const handleDarkModeChange = (value) => {
+    setThemeMode(value);
+    toggleDarkMode(value);
   };
 
   // 切换语言
@@ -40,16 +31,7 @@ const NavButtonGroup = () => {
     setLocale(value);
   };
 
-  // 组件挂载时从 localStorage 读取主题模式
-  useEffect(() => {
-    const savedMode = localStorage.getItem('theme-mode');
-    if (savedMode) {
-      setThemeMode(savedMode);
-      document.documentElement.setAttribute('data-theme', savedMode);
-    }
-  }, []);
-
-  // 组件挂载时从主题上下文获取当前暗黑模式状态
+  // 当isDarkMode变化时更新themeMode
   useEffect(() => {
     setThemeMode(isDarkMode ? 'dark' : 'light');
   }, [isDarkMode]);
@@ -122,7 +104,7 @@ const NavButtonGroup = () => {
         <Tooltip title={t?.('common.darkMode') || 'Dark Mode'}>
           <Segmented
             value={themeMode}
-            onChange={toggleDarkMode}
+            onChange={handleDarkModeChange}
             options={[
               {
                 value: 'light',

@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 import { theme } from 'antd';
 
 const { defaultConfig } = theme;
@@ -150,10 +150,56 @@ export const ThemeProvider = ({ children }) => {
   // 默认使用第一个主题（蓝色）
   const [currentTheme, setCurrentTheme] = useState(colorThemes[0]);
   
+  // 添加暗黑模式状态，初始值从localStorage或HTML属性中获取
+  const [darkMode, setDarkMode] = useState(() => {
+    const savedMode = localStorage.getItem('theme-mode');
+    if (savedMode === 'dark') return true;
+    if (savedMode === 'light') return false;
+    // 如果没有保存的模式，则使用当前HTML属性
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  });
+  
   // 更改主题的方法
   const changeTheme = (themeIndex) => {
     setCurrentTheme(colorThemes[themeIndex]);
   };
+  
+  // 切换暗黑模式的方法
+  const toggleDarkMode = (value) => {
+    const isDark = typeof value === 'boolean' ? value : value === 'dark';
+    setDarkMode(isDark);
+    
+    // 设置 HTML 的 data-theme 属性
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    
+    // 存储用户偏好
+    localStorage.setItem('theme-mode', isDark ? 'dark' : 'light');
+    
+    // 触发主题变化事件
+    window.dispatchEvent(new Event('theme-change'));
+  };
+  
+  // 监听窗口的theme-change事件
+  useEffect(() => {
+    const handleThemeChange = () => {
+      const newMode = document.documentElement.getAttribute('data-theme') === 'dark';
+      setDarkMode(newMode);
+    };
+    
+    window.addEventListener('theme-change', handleThemeChange);
+    return () => {
+      window.removeEventListener('theme-change', handleThemeChange);
+    };
+  }, []);
+  
+  // 初始化时应用主题
+  useEffect(() => {
+    const savedMode = localStorage.getItem('theme-mode');
+    if (savedMode) {
+      document.documentElement.setAttribute('data-theme', savedMode);
+      setDarkMode(savedMode === 'dark');
+    }
+  }, []);
   
   // 计算RGB值以便用于CSS变量
   const primaryRgb = hexToRgb(currentTheme.colorPrimary);
@@ -162,9 +208,8 @@ export const ThemeProvider = ({ children }) => {
   const errorRgb = hexToRgb(currentTheme.colorError);
   
   // Get current gradient based on theme and dark/light mode
-  const isDark = isDarkMode();
   const gradientType = currentTheme.gradientType || 'tech';
-  const currentGradient = isDark ? 
+  const currentGradient = darkMode ? 
     gradientPalette.dark[gradientType] : 
     gradientPalette.light[gradientType];
   
@@ -187,8 +232,8 @@ export const ThemeProvider = ({ children }) => {
       changeTheme, 
       themeStyles, 
       currentGradient,
-
-      isDarkMode: isDark
+      isDarkMode: darkMode,
+      toggleDarkMode
     }}>
       <div style={themeStyles} className="theme-container">
         {children}
