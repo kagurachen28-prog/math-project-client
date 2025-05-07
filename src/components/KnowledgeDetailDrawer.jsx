@@ -312,14 +312,18 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
 
   return (
     <Drawer
-      title={<span dangerouslySetInnerHTML={{ __html: renderedTitle }} />}
-      placement="right"
-      size="large"
-      onClose={onClose}
+      title={renderedTitle || (locale === 'zh' ? '知识点详情' : 'Knowledge Point Details')}
       open={open}
-      extra={
+      onClose={onClose}
+      width={800}
+      styles={{
+        body: { 
+          paddingBottom: 80 
+        }
+      }}
+      footer={
         <Space>
-          <Button type="primary" onClick={onClose}>
+          <Button onClick={onClose}>
             {locale === 'zh' ? '关闭' : 'Close'}
           </Button>
         </Space>

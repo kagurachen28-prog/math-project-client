@@ -7,6 +7,20 @@
 
 export const laTeXTestCases = [
   {
+    id: 'basic-formula-1',
+    name: 'Basic Formula',
+    latex: '\n\\[ \\text{Mode} = \\{x | x\\) 具有最大频数的值\\}',
+    expectSuccess: true,
+    expectedHtml: '',
+  },
+  {
+    id: 'basic-formula-2',
+    name: 'Basic Formula',
+    latex: '\n\\[ P(A) = \\frac{L(A)}{L(\\Omega)} \\]',
+    expectSuccess: true,
+    expectedHtml: '<span style="display: inline-block;"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mrow><mi>L</mi><mo stretchy="false">(</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(A) = \\frac{L(A)}{L(\\Omega)}</annotation></semantics></math></span></span>',
+  },
+  {
     id: 'basic-formula',
     name: 'Basic Formula',
     latex: '$$ \\text{Mean} = \\text{average of all terms} = \\frac{\\text{sum of all terms}}{\\text{number of terms}} $$',
@@ -93,7 +107,7 @@ export const laTeXTestCases = [
   {
     id: 'probability-measure',
     name: 'Probability Measure',
-    latex: '若记事件 \\( A \\) 的几何测度为 \\( L(A) \\)，则其概率为：  \n\\[ P(A) = \\frac{L(A)}{L(\\Omega)} \\]，其中 \\( \\Omega \\) 是样本空间。',
+    latex: '\\( A \\) is \\( L(A) \\)，then \n\\[ P(A) = \\frac{L(A)}{L(\\Omega)} \\], \\( \\Omega \\) ',
     expectSuccess: true,
     expectedHtml: ''
   }

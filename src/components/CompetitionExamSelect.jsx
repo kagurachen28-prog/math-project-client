@@ -287,40 +287,79 @@ const CompetitionExamSelect = ({
   };
   
   return (
-    <Form.Item
-      label={t('competitions.selectExam')}
-      required={required}
-      style={{ marginBottom: 16, ...style }}
-      {...formItemProps}
-    >
-      <Space direction="vertical" style={{ width: '100%' }}>
-        <Select
-          placeholder={placeholder?.competition || t('competitions.selectCompetition')}
-          value={selectedCompetition}
-          onChange={handleCompetitionChange}
-          style={{ width: '100%' }}
-          loading={externalLoading}
-          disabled={disabled}
-          showSearch
-          optionFilterProp="children"
+    <div style={style}>
+      {formItemProps.name ? (
+        <Form.Item
+          label={formItemProps.label || t('competitions.select')}
+          name={formItemProps.name}
+          rules={required ? [{ required: true, message: t('common.required') }] : undefined}
+          {...formItemProps}
         >
-          {renderCompetitionOptions()}
-        </Select>
-        
-        <Select
-          placeholder={placeholder?.exam || t('exams.selectExam')}
-          value={computeExamSelectValue()}
-          onChange={handleExamChange}
-          style={{ width: '100%' }}
-          loading={loadingExams || externalLoading}
-          disabled={!selectedCompetition || disabled}
-          showSearch
-          optionFilterProp="children"
+          <Select
+            placeholder={placeholder || t('competitions.select')}
+            onChange={handleCompetitionChange}
+            value={selectedCompetition}
+            loading={externalLoading}
+            disabled={disabled}
+            showSearch
+            optionFilterProp="children"
+          >
+            {renderCompetitionOptions()}
+          </Select>
+        </Form.Item>
+      ) : (
+        <Space direction="vertical" style={{ width: '100%' }}>
+          {formItemProps.label && <Text>{formItemProps.label || t('competitions.select')}</Text>}
+          <Select
+            placeholder={placeholder || t('competitions.select')}
+            onChange={handleCompetitionChange}
+            value={selectedCompetition}
+            loading={externalLoading}
+            disabled={disabled}
+            showSearch
+            optionFilterProp="children"
+          >
+            {renderCompetitionOptions()}
+          </Select>
+        </Space>
+      )}
+      
+      {/* 考试选择框 */}
+      {formItemProps.name ? (
+        <Form.Item
+          label={t('exams.select')}
+          name={`${formItemProps.name}_exam`}
+          rules={required && selectedCompetition ? [{ required: true, message: t('common.required') }] : undefined}
         >
-          {renderExamOptions()}
-        </Select>
-      </Space>
-    </Form.Item>
+          <Select
+            placeholder={t('exams.select')}
+            onChange={handleExamChange}
+            value={selectedValues.examId ? `${selectedValues.examType}:${selectedValues.examId}` : undefined}
+            loading={loadingExams}
+            disabled={disabled || !selectedCompetition}
+            showSearch
+            optionFilterProp="children"
+          >
+            {renderExamOptions()}
+          </Select>
+        </Form.Item>
+      ) : (
+        <Space direction="vertical" style={{ width: '100%', marginTop: 16 }}>
+          <Text>{t('exams.select')}</Text>
+          <Select
+            placeholder={t('exams.select')}
+            onChange={handleExamChange}
+            value={selectedValues.examId ? `${selectedValues.examType}:${selectedValues.examId}` : undefined}
+            loading={loadingExams}
+            disabled={disabled || !selectedCompetition}
+            showSearch
+            optionFilterProp="children"
+          >
+            {renderExamOptions()}
+          </Select>
+        </Space>
+      )}
+    </div>
   );
 };
 

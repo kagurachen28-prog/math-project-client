@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react';
  * @param {boolean} props.useFeatureFlag - Whether to check feature flag
  * @param {boolean} props.useService - Whether to use KnowledgeService directly (legacy mode)
  * @param {boolean} props.showMessage - Whether to show a success message on change
+ * @param {boolean} props.borderless - Whether to remove border from the Select component
  */
 const LanguageSwitcher = ({ 
   type = 'select', 
@@ -28,7 +29,8 @@ const LanguageSwitcher = ({
   onChange,
   useFeatureFlag = false,
   useService = false,
-  showMessage = false
+  showMessage = false,
+  borderless = false
 }) => {
   // Always call hooks at the top level
   const { locale, setLocale, allLocales } = useI18n();
@@ -91,6 +93,17 @@ const LanguageSwitcher = ({
       onChange(newLocale);
     }
   };
+
+  // Define select styles based on borderless prop
+  const selectStyles = {
+    width: useService ? 100 : 120,
+    ...(!useService && { marginLeft: 16 }),
+    ...(borderless && {
+      border: 'none',
+      boxShadow: 'none',
+    }),
+    ...style
+  };
   
   // Legacy mode using KnowledgeService directly
   if (useService) {
@@ -99,7 +112,8 @@ const LanguageSwitcher = ({
         <Select
           value={currentLanguage}
           onChange={handleServiceLanguageChange}
-          style={{ width: 100 }}
+          style={selectStyles}
+          variant={borderless ? 'borderless' : 'outlined'}
           options={[
             { value: 'en', label: 'English' },
             { value: 'cn', label: '中文' }
@@ -116,7 +130,8 @@ const LanguageSwitcher = ({
         value={locale}
         onChange={handleI18nLanguageChange}
         className={className}
-        style={{ width: 120, marginLeft: 16, ...style }}
+        style={selectStyles}
+        variant={borderless ? 'borderless' : 'outlined'}
         data-testid="language-switcher"
       >
         {allLocales.map(lang => (
@@ -183,7 +198,7 @@ export const LegacyLanguageSwitcher = (props) => {
  * Feature-flag-aware adapter for i18n integration
  */
 export const I18nLanguageSwitcher = (props) => {
-  return <LanguageSwitcher type="select" useFeatureFlag={true} {...props} />;
+  return <LanguageSwitcher type="select" useFeatureFlag={true} borderless={true} {...props} />;
 };
 
 export default LanguageSwitcher;
