@@ -19,9 +19,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import { Suspense } from 'react';
 import { useI18n } from '../i18n';
 import { useTheme } from '../context/ThemeContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import ThemeSwitcher from '../components/common/ThemeSwitcher';
-import DebugMenu from '../components/debug/DebugMenu';
+import NavButtonGroup from '../components/common/NavButtonGroup';
 import { getMenuConfig } from '../routes';
 
 // Import route components
@@ -118,15 +116,14 @@ const MainLayout = ({ username, onLogout }) => {
                         },
                       ],
                     }}
+                    arrow
                   >
                     {dom}
                   </Dropdown>
                 ),
               }}
               actionsRender={() => [
-                <DebugMenu key="debug" />,
-                <LanguageSwitcher key="language" />,
-                <ThemeSwitcher key="theme" />,
+                <NavButtonGroup key="nav-button-group" />
               ]}
               menuItemRender={(item, dom) => {
                 const isActive = pathname.startsWith(item.path) || 

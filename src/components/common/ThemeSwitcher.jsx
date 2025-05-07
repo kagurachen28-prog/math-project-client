@@ -8,8 +8,10 @@ import { useTheme, colorThemes, gradientPalette } from '../../context/ThemeConte
  * @param {Object} props - 组件属性
  * @param {string} props.size - 按钮大小
  * @param {Object} props.style - 额外的样式
+ * @param {boolean} props.iconOnly - 是否只显示图标，不显示文本
+ * @param {string} props.dropdownPlacement - 下拉菜单的显示方向
  */
-const ThemeSwitcher = ({ size = 'middle', style = {} }) => {
+const ThemeSwitcher = ({ size = 'middle', style = {}, iconOnly = false, dropdownPlacement = 'bottomRight' }) => {
   // 使用我们自定义的useTheme钩子获取theme上下文
   const { currentTheme, changeTheme, isDarkMode } = useTheme();
   
@@ -77,7 +79,7 @@ const ThemeSwitcher = ({ size = 'middle', style = {} }) => {
   return (
     <Dropdown
       menu={{ items }}
-      placement="bottomRight"
+      placement={dropdownPlacement}
       arrow
       trigger={['hover']}
     >
@@ -85,12 +87,32 @@ const ThemeSwitcher = ({ size = 'middle', style = {} }) => {
         type="text"
         icon={<BgColorsOutlined style={{ color: currentTheme.colorPrimary }} />}
         size={size}
-        style={style}
+        style={{
+          border: 'none',
+          boxShadow: 'none',
+          background: 'transparent',
+          display: 'flex',
+          alignItems: 'center',
+          ...style
+        }}
       >
-        {currentThemeLabel}
+        {!iconOnly && currentThemeLabel}
       </Button>
     </Dropdown>
   );
+};
+
+/**
+ * Icon-only variant for compact displays like NavButtonGroup 
+ */
+export const IconOnlyThemeSwitcher = (props) => {
+  return <ThemeSwitcher 
+    iconOnly={true} 
+    size="large"
+    style={{ padding: '8px 6px', minWidth: '40px', height: '36px' }}
+    dropdownPlacement="right"
+    {...props} 
+  />;
 };
 
 export default ThemeSwitcher;

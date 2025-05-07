@@ -1,0 +1,32 @@
+/* Formula page styling */
+
+/* Card header and body padding adjustment */
+.ant-pro-card-header,
+.ant-pro-card-header-border {
+  padding: 8px !important;
+}
+
+.ant-pro-card-body {
+  padding: 8px !important;
+}
+
+/* Set fixed height for the entire ProCard */
+.formula-card {
+  height: 200px !important;
+  overflow: hidden;
+}
+
+/* Theme-colored card title */
+.formula-card .ant-pro-card-title {
+  color: var(--primary-color) !important;
+}
+
+/* Card content with ellipsis overflow */
+.formula-card-content {
+  height: 100%; /* Take full height of parent */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 8; /* Adjust to fit within card */
+  -webkit-box-orient: vertical;
+}

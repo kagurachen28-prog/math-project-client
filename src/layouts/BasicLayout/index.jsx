@@ -14,9 +14,7 @@ import {
 } from '@ant-design/pro-components';
 import { ConfigProvider, Dropdown } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import LanguageSwitcher from '../../components/LanguageSwitcher';
-import ThemeSwitcher from '../../components/common/ThemeSwitcher';
-import DebugMenu from '../../components/debug/DebugMenu';
+import NavButtonGroup from '../../components/common/NavButtonGroup';
 import { useI18n } from '../../i18n';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -206,15 +204,14 @@ const BasicLayout = ({
                       },
                     ],
                   }}
+                  arrow
                 >
                   {dom}
                 </Dropdown>
               ),
             }}
             actionsRender={() => [
-              <DebugMenu key="debug" />,
-              <LanguageSwitcher key="language" />,
-              <ThemeSwitcher key="theme" />,
+              <NavButtonGroup key="nav-button-group" />
             ]}
             menuItemRender={(item, dom) => {
               const isActive = pathname.startsWith(item.path) || 

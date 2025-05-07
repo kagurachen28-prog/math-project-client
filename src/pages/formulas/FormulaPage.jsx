@@ -9,6 +9,8 @@ import { FormulaItem, renderFormula } from '../../components/FormulaUtils';
 import { useLocation } from 'react-router-dom';
 import KnowledgeService from '../../api/KnowledgeService';
 import { useI18n } from '../../i18n';
+// Import CSS file for formula page styling
+import './FormulaPage.css';
 
 // Add PageContainer and other components you need
 import { PageContainer, ProCard, ProFormGroup, ProFormSwitch } from '@ant-design/pro-components';
@@ -139,6 +141,7 @@ const FormulaPage = () => {
                     hoverable
                     bordered
                     headerBordered
+                    className="formula-card"
                     extra={
                       <ProFormGroup>
                         <ProFormSwitch
@@ -163,7 +166,7 @@ const FormulaPage = () => {
                     {formula.description && (
                       <div 
                         dangerouslySetInnerHTML={{ __html: renderedFormulas[formula.id] || formula.description }} 
-                        style={{ overflow: 'hidden' }}
+                        className="formula-card-content"
                       />
                     )}
                   </ProCard>

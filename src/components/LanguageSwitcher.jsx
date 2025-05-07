@@ -20,6 +20,8 @@ import { useState, useEffect } from 'react';
  * @param {boolean} props.useService - Whether to use KnowledgeService directly (legacy mode)
  * @param {boolean} props.showMessage - Whether to show a success message on change
  * @param {boolean} props.borderless - Whether to remove border from the Select component
+ * @param {boolean} props.iconOnly - Whether to show only the icon without text
+ * @param {string} props.dropdownPlacement - Dropdown placement direction
  */
 const LanguageSwitcher = ({ 
   type = 'select', 
@@ -30,7 +32,9 @@ const LanguageSwitcher = ({
   useFeatureFlag = false,
   useService = false,
   showMessage = false,
-  borderless = false
+  borderless = true,
+  iconOnly = false,
+  dropdownPlacement = 'bottomRight'
 }) => {
   // Always call hooks at the top level
   const { locale, setLocale, allLocales } = useI18n();
@@ -96,7 +100,7 @@ const LanguageSwitcher = ({
 
   // Define select styles based on borderless prop
   const selectStyles = {
-    width: useService ? 100 : 120,
+    width: useService ? 100 : (iconOnly ? 50 : 120),
     ...(!useService && { marginLeft: 16 }),
     ...(borderless && {
       border: 'none',
@@ -113,7 +117,7 @@ const LanguageSwitcher = ({
           value={currentLanguage}
           onChange={handleServiceLanguageChange}
           style={selectStyles}
-          variant={borderless ? 'borderless' : 'outlined'}
+          variant="borderless"
           options={[
             { value: 'en', label: 'English' },
             { value: 'cn', label: '中文' }
@@ -131,7 +135,7 @@ const LanguageSwitcher = ({
         onChange={handleI18nLanguageChange}
         className={className}
         style={selectStyles}
-        variant={borderless ? 'borderless' : 'outlined'}
+        variant="borderless"
         data-testid="language-switcher"
       >
         {allLocales.map(lang => (
@@ -150,7 +154,7 @@ const LanguageSwitcher = ({
         {allLocales.map(lang => (
           <Button 
             key={lang}
-            type={locale === lang ? 'primary' : 'default'}
+            type={locale === lang ? 'primary' : 'text'}
             size={size}
             onClick={() => handleI18nLanguageChange(lang)}
           >
@@ -172,16 +176,24 @@ const LanguageSwitcher = ({
         selectedKeys: [locale],
         onClick: handleI18nLanguageChange,
       }}
-      placement="bottomRight"
+      placement={dropdownPlacement}
+      arrow
     >
       <Button 
         type="text" 
         icon={<GlobalOutlined />}
         size={size}
-        style={style}
+        style={{
+          border: 'none',
+          boxShadow: 'none',
+          background: 'transparent',
+          display: 'flex',
+          alignItems: 'center',
+          ...style
+        }}
         className={className}
       >
-        {languageNames[locale] || locale}
+        {!iconOnly && (languageNames[locale] || locale)}
       </Button>
     </Dropdown>
   );
@@ -199,6 +211,19 @@ export const LegacyLanguageSwitcher = (props) => {
  */
 export const I18nLanguageSwitcher = (props) => {
   return <LanguageSwitcher type="select" useFeatureFlag={true} borderless={true} {...props} />;
+};
+
+/**
+ * Icon-only variant for compact displays like NavButtonGroup 
+ */
+export const IconOnlyLanguageSwitcher = (props) => {
+  return <LanguageSwitcher 
+    iconOnly={true} 
+    size="large"
+    style={{ padding: '8px 6px', minWidth: '40px', height: '36px' }}
+    dropdownPlacement="right"
+    {...props} 
+  />;
 };
 
 export default LanguageSwitcher;
