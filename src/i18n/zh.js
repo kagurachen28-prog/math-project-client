@@ -26,6 +26,63 @@ const examsTranslation = {
   aiModel: 'AI模型版本'
 };
 
+// Common UI elements translations
+const commonTranslation = {
+  close: '关闭',
+  save: '保存',
+  cancel: '取消',
+  confirm: '确定',
+  delete: '删除',
+  edit: '编辑',
+  view: '查看',
+  add: '添加',
+  refresh: '刷新',
+  search: '搜索',
+  selectAll: '全选',
+  selectNone: '全不选',
+  loading: '加载中...',
+  noData: '暂无数据',
+  success: '成功',
+  error: '错误',
+  warning: '警告',
+  info: '信息'
+};
+
+// Debug menu translations
+const debugTranslation = {
+  debug: '调试',
+  latexRendering: 'LaTeX 公式渲染',
+  cards: '卡片组件',
+  cache: {
+    cacheManagement: '缓存管理',
+    clearSpecificCache: '选择性清除缓存',
+    clearAllCache: '清除所有缓存',
+    clearAllConfirmation: '确定要清除所有缓存数据吗？这将会使应用重新加载所有数据。',
+    allCacheCleared: '所有缓存已清除',
+    selectedCacheCleared: '已清除选中的{{count}}种缓存',
+    pleaseSelectCache: '请选择要清除的缓存类型',
+    clearSelectedCache: '清除选中缓存',
+    clearSelectedCacheCount: '清除选中的缓存 ({{count}})',
+    currentCacheStatus: '当前缓存状态',
+    instructions: '缓存管理说明',
+    instructionsDesc: '缓存可以提高应用性能，减少网络请求。当你遇到数据不一致或需要强制刷新数据时，可以清除缓存。',
+    selectCacheToClear: '选择要清除的缓存',
+    problemsCache: '问题缓存',
+    problemsCacheDesc: '包括各类题目数据和分类信息',
+    knowledgeCache: '知识点缓存',
+    knowledgeCacheDesc: '包括公式、定理等知识点数据',
+    competitionsCache: '竞赛缓存',
+    competitionsCacheDesc: '包括竞赛列表和详情信息',
+    formulaListsCache: '公式列表缓存',
+    formulaListsCacheDesc: '按类别存储的公式列表',
+    cached: '已缓存',
+    notCached: '未缓存',
+    problemsCachedCount: '问题缓存数量',
+    competitionsCachedCount: '竞赛缓存数量',
+    formulaListsCachedCount: '公式列表缓存数量'
+  }
+};
+
 // Import knowledge points translations
 import { knowledgePoints } from './translations/knowledge_points_zh';
 // Import knowledge points content translations
@@ -34,5 +91,7 @@ import knowledgePointsContent from './translations/knowledge_points_content_zh';
 export default {
   exams: examsTranslation,
   knowledgePoints: knowledgePoints,
-  knowledgePointsContent: knowledgePointsContent
+  knowledgePointsContent: knowledgePointsContent,
+  common: commonTranslation,
+  debug: debugTranslation
 };

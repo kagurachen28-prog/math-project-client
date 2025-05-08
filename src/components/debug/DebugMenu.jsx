@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Button, Dropdown } from 'antd';
-import { BugOutlined } from '@ant-design/icons';
+import { Button, Dropdown, Menu, message, Modal } from 'antd';
+import { BugOutlined, ClearOutlined } from '@ant-design/icons';
 import { useI18n } from '../../i18n';
 import LaTeXTestPanel from './LaTeXTestPanel';
 import CardsTestPanel from './CardsTestPanel';
+import CacheClearPanel from './CacheClearPanel';
+import { clearCache } from '../../api/mathService';
 
 /**
  * 调试菜单组件
@@ -13,9 +15,10 @@ import CardsTestPanel from './CardsTestPanel';
  * @param {string} props.dropdownPlacement - 下拉菜单显示方向
  */
 const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRight' }) => {
-  const { locale } = useI18n();
+  const { t } = useI18n();
   const [isTestPanelVisible, setIsTestPanelVisible] = useState(false);
   const [isCardsTestPanelVisible, setIsCardsTestPanelVisible] = useState(false);
+  const [isCacheClearPanelVisible, setIsCacheClearPanelVisible] = useState(false);
 
   const showTestPanel = () => {
     setIsTestPanelVisible(true);
@@ -33,18 +36,57 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRi
     setIsCardsTestPanelVisible(false);
   };
 
+  const showCacheClearPanel = () => {
+    setIsCacheClearPanelVisible(true);
+  };
+
+  const hideCacheClearPanel = () => {
+    setIsCacheClearPanelVisible(false);
+  };
+
+  // Quick clearAll handler for direct menu action
+  const handleClearAllCache = () => {
+    Modal.confirm({
+      title: t('debug.cache.clearAllCache'),
+      content: t('debug.cache.clearAllConfirmation'),
+      okText: t('common.confirm'),
+      cancelText: t('common.cancel'),
+      onOk: () => {
+        clearCache();
+        message.success(t('debug.cache.allCacheCleared'));
+      }
+    });
+  };
+
   const menuItems = [
     {
       key: 'renderFormula',
-      label: 'Latex Rendering',
+      label: t('debug.latexRendering'),
       onClick: showTestPanel,
     },
     {
       key: 'cards',
-      label: locale === 'zh' ? '卡片组件' : 'Cards',
+      label: t('debug.cards'),
       onClick: showCardsTestPanel,
     },
-    // Add more debug menu items as needed
+    {
+      key: 'clearCache',
+      label: t('debug.cache.cacheManagement'),
+      icon: <ClearOutlined />,
+      children: [
+        {
+          key: 'clearCacheDetailed',
+          label: t('debug.cache.clearSpecificCache'),
+          onClick: showCacheClearPanel,
+        },
+        {
+          key: 'clearAllCache',
+          label: t('debug.cache.clearAllCache'),
+          danger: true,
+          onClick: handleClearAllCache,
+        }
+      ]
+    }
   ];
 
   return (
@@ -67,7 +109,7 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRi
             ...style
           }}
         >
-          {!iconOnly && (locale === 'zh' ? '调试' : 'Debug')}
+          {!iconOnly && t('debug.debug')}
         </Button>
       </Dropdown>
 
@@ -79,6 +121,11 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRi
       <CardsTestPanel
         visible={isCardsTestPanelVisible}
         onClose={hideCardsTestPanel}
+      />
+      
+      <CacheClearPanel
+        visible={isCacheClearPanelVisible}
+        onClose={hideCacheClearPanel}
       />
     </>
   );

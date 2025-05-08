@@ -26,6 +26,63 @@ const examsTranslation = {
   aiModel: 'AI Model Version'
 };
 
+// Common UI elements translations
+const commonTranslation = {
+  close: 'Close',
+  save: 'Save',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  delete: 'Delete',
+  edit: 'Edit',
+  view: 'View',
+  add: 'Add',
+  refresh: 'Refresh',
+  search: 'Search',
+  selectAll: 'Select All',
+  selectNone: 'Select None',
+  loading: 'Loading...',
+  noData: 'No Data',
+  success: 'Success',
+  error: 'Error',
+  warning: 'Warning',
+  info: 'Information'
+};
+
+// Debug menu translations
+const debugTranslation = {
+  debug: 'Debug',
+  latexRendering: 'LaTeX Rendering',
+  cards: 'Cards',
+  cache: {
+    cacheManagement: 'Cache Management',
+    clearSpecificCache: 'Clear Specific Cache',
+    clearAllCache: 'Clear All Cache',
+    clearAllConfirmation: 'Are you sure you want to clear all cached data? This will cause the app to reload all data.',
+    allCacheCleared: 'All cache cleared',
+    selectedCacheCleared: '{{count}} selected cache types cleared',
+    pleaseSelectCache: 'Please select cache types to clear',
+    clearSelectedCache: 'Clear Selected Cache',
+    clearSelectedCacheCount: 'Clear Selected Cache ({{count}})',
+    currentCacheStatus: 'Current Cache Status',
+    instructions: 'Cache Management Instructions',
+    instructionsDesc: 'Cache improves application performance and reduces network requests. You can clear cache when experiencing data inconsistencies or when you need to force data refresh.',
+    selectCacheToClear: 'Select Cache To Clear',
+    problemsCache: 'Problems Cache',
+    problemsCacheDesc: 'Includes problem data and categories',
+    knowledgeCache: 'Knowledge Points Cache',
+    knowledgeCacheDesc: 'Includes formulas, theorems and knowledge data',
+    competitionsCache: 'Competitions Cache',
+    competitionsCacheDesc: 'Includes competition list and details',
+    formulaListsCache: 'Formula Lists Cache',
+    formulaListsCacheDesc: 'Formula lists organized by category',
+    cached: 'Cached',
+    notCached: 'Not Cached',
+    problemsCachedCount: 'Problems Cached',
+    competitionsCachedCount: 'Competitions Cached',
+    formulaListsCachedCount: 'Formula Lists Cached'
+  }
+};
+
 // Import knowledge points translations
 import { knowledgePoints } from './translations/knowledge_points_en';
 // Import knowledge points content translations
@@ -34,5 +91,7 @@ import knowledgePointsContent from './translations/knowledge_points_content_en';
 export default {
   exams: examsTranslation,
   knowledgePoints: knowledgePoints,
-  knowledgePointsContent: knowledgePointsContent
+  knowledgePointsContent: knowledgePointsContent,
+  common: commonTranslation,
+  debug: debugTranslation
 };

@@ -26,16 +26,13 @@ const BaseDrawer = ({
   drawerProps = {} 
 }) => {
   const { currentTheme } = useTheme();
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   
   // 标题样式 - 使用主题主色
   const titleStyle = {
     color: currentTheme.colorPrimary,
     fontWeight: 'bold'
   };
-  
-  // 底部按钮文字
-  const closeText = locale === 'zh' ? '关闭' : 'Close';
   
   return (
     <Drawer
@@ -65,7 +62,7 @@ const BaseDrawer = ({
               borderColor: currentTheme.colorPrimary
             }}
           >
-            {t?.('common.close') || closeText}
+            {t('common.close')}
           </Button>
         </Space>
       }
@@ -76,4 +73,4 @@ const BaseDrawer = ({
   );
 };
 
-export default BaseDrawer; 
+export default BaseDrawer;
