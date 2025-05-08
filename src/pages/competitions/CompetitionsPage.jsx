@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Empty, Typography, Tabs, Avatar, Drawer, Spin, message } from 'antd';
+import { Card, Empty, Typography, Tabs, Avatar, Spin, message } from 'antd';
 import { TrophyOutlined, GlobalOutlined } from '@ant-design/icons';
 import CompetitionInfo from './CompetitionInfo';
 import * as mathService from '../../api/mathService';
@@ -13,6 +13,7 @@ const Competitions = () => {
   const [competitions, setCompetitions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCompetition, setSelectedCompetition] = useState(null);
+  const [selectedCountry, setSelectedCountry] = useState(null);
   const { locale, t } = useI18n();
 
   useEffect(() => {
@@ -22,9 +23,17 @@ const Competitions = () => {
         setCount(count);
         const competitions = await mathService.getCompetitionList(locale);
         setCompetitions(competitions);
-        // Set the first competition as default selected if available
+        
+        // 如果有竞赛数据
         if (competitions.length > 0) {
-          setSelectedCompetition(competitions[0]);
+          // 获取第一个国家和该国家的第一个竞赛
+          const groupedByCountry = groupByCountry(competitions);
+          const firstCountry = Object.keys(groupedByCountry)[0];
+          const firstCompetition = groupedByCountry[firstCountry][0];
+          
+          // 设置初始选中的国家和竞赛
+          setSelectedCountry(firstCountry);
+          setSelectedCompetition(firstCompetition);
         }
       } catch (error) {
         if (error.response?.status === 401) {
@@ -74,9 +83,21 @@ const Competitions = () => {
 
   const groupedCompetitions = groupByCountry(competitions);
 
+  // 当用户选择竞赛时
   const handleCompetitionSelect = (abbreviation) => {
     const competition = competitions.find(comp => comp.abbreviation === abbreviation);
     setSelectedCompetition(competition);
+  };
+
+  // 当用户切换国家标签时
+  const handleCountryChange = (countryKey) => {
+    setSelectedCountry(countryKey);
+    
+    // 自动选择该国家的第一个竞赛
+    if (groupedCompetitions[countryKey] && groupedCompetitions[countryKey].length > 0) {
+      const firstCompetition = groupedCompetitions[countryKey][0];
+      setSelectedCompetition(firstCompetition);
+    }
   };
 
   return (
@@ -100,6 +121,8 @@ const Competitions = () => {
           type="card"
           tabPosition="top"
           className="country-tabs"
+          activeKey={selectedCountry}
+          onChange={handleCountryChange}
           items={Object.entries(groupedCompetitions).map(([country, comps]) => ({
             key: country,
             label: (
@@ -140,6 +163,12 @@ const Competitions = () => {
                     ),
                     children: selectedCompetition && selectedCompetition.abbreviation === comp.abbreviation && (
                       <div className="competition-detail">
+                        <Title level={2} className="competition-full-title">
+                          {locale === 'zh' 
+                            ? (selectedCompetition.details?.zh?.title || selectedCompetition.abbreviation)
+                            : (selectedCompetition.details?.en?.title || selectedCompetition.abbreviation)
+                          }
+                        </Title>
                         <CompetitionInfo competition={selectedCompetition} />
                       </div>
                     )

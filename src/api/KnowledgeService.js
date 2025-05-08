@@ -225,6 +225,30 @@ class KnowledgeService {
       throw error;
     }
   }
+
+  // Add paginated knowledge point fetching
+  static async getKnowledgePointsPaginated(category, options = {}) {
+    const { offset = 0, limit = 12, locale = 'en' } = options;
+    const apiLangCode = this.toApiLanguage(locale);
+    
+    try {
+      const response = await authAxios.get(`/knowledge/category/${category}/formula/list`, {
+        params: { 
+          offset, 
+          limit, 
+          lang: apiLangCode 
+        }
+      });
+      
+      return {
+        knowledgePoints: response.data.data || [],
+        total: response.data.total || 0
+      };
+    } catch (error) {
+      console.error('Error fetching paginated knowledge points:', error);
+      throw error;
+    }
+  }
 }
 
 export default KnowledgeService;

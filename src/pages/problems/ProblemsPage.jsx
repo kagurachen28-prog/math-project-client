@@ -145,6 +145,33 @@ const ProblemsPage = () => {
     setFilters({ ...filters, ...newFilters });
   };
 
+  // 添加题目点击处理函数
+  const handleProblemClick = async (record) => {
+    console.log("题目点击事件 - 选中的题目:", record);
+    
+    try {
+      // 先设置loading状态
+      setLoading(true);
+      
+      // 从API获取完整的题目数据
+      const problemDetail = await mathService.getProblemById(record.id);
+      console.log("获取到的题目详情:", problemDetail);
+      
+      // 使用完整数据设置选中题目
+      setSelectedProblem(problemDetail);
+      setDrawerVisible(true);
+    } catch (error) {
+      console.error("获取题目详情失败:", error);
+      message.error("获取题目详情失败");
+      
+      // 如果获取失败，回退到使用列表中的数据
+      setSelectedProblem(record);
+      setDrawerVisible(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
       <div style={{ display: 'flex', height: '100%' }}>
@@ -230,10 +257,7 @@ const ProblemsPage = () => {
                       return (
                         <div 
                           style={{ cursor: 'pointer' }}
-                          onClick={() => {
-                            setSelectedProblem(record);
-                            setDrawerVisible(true);
-                          }}
+                          onClick={() => handleProblemClick(record)}
                           dangerouslySetInnerHTML={{ __html: content }} 
                         />
                       );
@@ -317,21 +341,13 @@ const ProblemsPage = () => {
         </div>
       </div>
 
-      { drawerVisible &&
-      <Drawer
-        width={600}
-        open={drawerVisible}
-        onClose={() => setDrawerVisible(false)}
-        destroyOnClose
-      >
-        {selectedProblem && (
-          <ProblemDetailDrawer 
-            problem={selectedProblem} 
-            onClose={() => setDrawerVisible(false)}
-          />
-        )}
-      </Drawer>
-      }
+      { drawerVisible && selectedProblem && (
+        <ProblemDetailDrawer 
+          problem={selectedProblem} 
+          onClose={() => setDrawerVisible(false)}
+          open={drawerVisible}
+        />
+      )}
     </>
   );
 };

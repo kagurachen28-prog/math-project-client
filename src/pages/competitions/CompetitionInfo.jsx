@@ -9,12 +9,10 @@ import {
 import { getCompetitionDetail, getPapersByCompetition } from '../../api/mathService';
 import './CompetitionInfo.css';
 import { useI18n } from '../../i18n';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
 import { marked } from 'marked'; // Use named import instead of default import
 import sanitizeHtml from 'sanitize-html';
 import hljs from 'highlight.js';
+import 'github-markdown-css/github-markdown.css'; // Add GitHub Markdown CSS
 
 // Markdown parser config
 marked.setOptions({
@@ -157,36 +155,19 @@ const CompetitionInfo = ({ competition }) => {
         <Typography>
           <div className="competition-info-header">
             <div>
-              <Title level={2}>
-                {currentLangDetails?.title || competitionData.abbreviation}
-              </Title>
               <div className="competition-info-tags">
-                <Tag color="blue">{competitionData.abbreviation}</Tag>
-                <Tag color="purple">{competitionData.level}</Tag>
-                <Tag color="green">{competitionData.country}</Tag>
+                {competitionData.abbreviation && <Tag color="blue">{competitionData.abbreviation}</Tag>}
+                {competitionData.level && <Tag color="purple">{competitionData.level}</Tag>}
+                {competitionData.country && <Tag color="green">{competitionData.country}</Tag>}
               </div>
             </div>
             <TrophyOutlined className="competition-trophy-icon" />
           </div>
           
-          <div className="competition-description markdown-body">
-            <ReactMarkdown 
-              remarkPlugins={[remarkGfm]} 
-              rehypePlugins={[rehypeRaw]}
-              components={{
-                h1: ({node, ...props}) => <h1 style={{borderBottom: '1px solid #eaecef', paddingBottom: '.3em'}} {...props}/>,
-                h2: ({node, ...props}) => <h2 style={{borderBottom: '1px solid #eaecef', paddingBottom: '.3em'}} {...props}/>,
-                pre: ({node, ...props}) => <pre style={{background: '#f6f8fa', padding: '16px'}} {...props}/>,
-                code: ({node, inline, ...props}) => 
-                  inline 
-                    ? <code style={{background: 'rgba(27,31,35,.05)', padding: '0.2em 0.4em'}} {...props}/> 
-                    : <code {...props}/>,
-                blockquote: ({node, ...props}) => <blockquote style={{borderLeft: '0.25em solid #dfe2e5', padding: '0 1em'}} {...props}/>,
-                img: ({node, ...props}) => <img style={{maxWidth: '100%'}} alt={props.alt || 'Competition related image'} {...props}/>,
-              }}
-            >
-              {currentLangDetails?.description || (locale === 'zh' ? '暂无详细介绍' : 'No description available')}
-            </ReactMarkdown>
+          <div className="competition-description">
+            <MarkdownRenderer 
+              content={currentLangDetails?.description || (locale === 'zh' ? '暂无详细介绍' : 'No description available')}
+            />
           </div>
           
           {pastPapers && pastPapers.years && pastPapers.years.length > 0 && (

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Typography, Space, Tag, Divider, Button, Dropdown, message,
-  Spin, Tabs, Empty, Card, Popover, Tooltip, Row, Col
+  Spin, Tabs, Empty, Card, Popover, Tooltip, Row, Col, Pagination
 } from 'antd';
 import KnowledgeDetailDrawer from '../../components/KnowledgeDetailDrawer';
 // Import directly from the module with named imports
@@ -23,12 +23,28 @@ const FormulaPage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [selectedFormula, setSelectedFormula] = useState(null);
   const { locale } = useI18n();
+  
+  // Pagination state
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 12,
+    total: 0
+  });
 
   // Extract category from path (e.g. /formulas/algebra -> algebra)
   const getCurrentCategory = React.useCallback(() => {
     const pathParts = location.pathname.split('/');
     return pathParts[pathParts.length - 1];
   }, [location.pathname]);
+
+  // Handle pagination change
+  const handlePageChange = (page, pageSize) => {
+    setPagination({
+      ...pagination,
+      current: page,
+      pageSize: pageSize
+    });
+  };
 
   useEffect(() => {
     const fetchFormulas = async () => {
@@ -37,10 +53,28 @@ const FormulaPage = () => {
       
       try {
         setLoading(true);
-        const knowledgePoints = await KnowledgeService.getKnowledgePoints(category, locale);
+        
+        // Calculate offset based on pagination
+        const offset = (pagination.current - 1) * pagination.pageSize;
+        
+        // Get paginated knowledge points
+        const response = await KnowledgeService.getKnowledgePointsPaginated(
+          category, 
+          {
+            offset,
+            limit: pagination.pageSize,
+            locale
+          }
+        );
+        
+        // Update total count for pagination
+        setPagination(prev => ({
+          ...prev,
+          total: response.total || 0
+        }));
         
         // Map the knowledge points to the expected formula structure
-        const formulaData = knowledgePoints.map(kp => ({
+        const formulaData = response.knowledgePoints.map(kp => ({
           id: kp.id,
           title: kp.title,
           description: kp.description,
@@ -77,13 +111,14 @@ const FormulaPage = () => {
         setRenderedFormulas(rendered);
       } catch (error) {
         console.error('Error loading formulas:', error);
+        message.error(locale === 'zh' ? '加载知识点失败' : 'Failed to load knowledge points');
       } finally {
         setLoading(false);
       }
     };
 
     fetchFormulas();
-  }, [location.pathname, getCurrentCategory, locale]); // Add locale to dependency array
+  }, [location.pathname, getCurrentCategory, locale, pagination.current, pagination.pageSize]); // Add pagination to dependency array
 
   // Pre-process selected formula to ensure proper rendering in KnowledgeDetailDrawer
   const prepareFormulaForDrawer = (formula) => {
@@ -120,7 +155,16 @@ const FormulaPage = () => {
       <div style={{ display: 'flex', height: '100%' }}>
       {/* Main Content - full width since sidebar is handled by ProLayout */}
       <div style={{ flex: 1, padding: 16 }}>
-        <PageContainer subTitle={`${getCurrentCategory()} Formulas`}>
+        <PageContainer 
+          subTitle={`${getCurrentCategory()} Formulas`}
+          content={
+            <div style={{ marginTop: 8 }}>
+              {locale === 'zh' 
+                ? `共 ${pagination.total} 个知识点` 
+                : `Total ${pagination.total} knowledge points`}
+            </div>
+          }
+        >
           <ProCard loading={loading}>
             <Row gutter={[16, 16]}>
               {formulas.map((formula) => (
@@ -173,6 +217,23 @@ const FormulaPage = () => {
                 </Col>
               ))}
             </Row>
+            
+            {/* Pagination component */}
+            <div style={{ textAlign: 'center', marginTop: 24 }}>
+              <Pagination
+                current={pagination.current}
+                pageSize={pagination.pageSize}
+                total={pagination.total}
+                onChange={handlePageChange}
+                showSizeChanger
+                pageSizeOptions={['12', '24', '36', '48']}
+                showTotal={(total, range) => 
+                  locale === 'zh' 
+                    ? `${range[0]}-${range[1]} / ${total}个项目` 
+                    : `${range[0]}-${range[1]} of ${total} items`
+                }
+              />
+            </div>
           </ProCard>
         </PageContainer>
       </div>

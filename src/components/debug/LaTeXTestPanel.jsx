@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Drawer, Row, Col, Card, Divider, Spin, Button, Typography, Switch, Alert, Tabs, Input, Space } from 'antd';
+import { Row, Col, Card, Divider, Spin, Button, Typography, Switch, Alert, Tabs, Input, Space } from 'antd';
 import { renderFormula } from '../FormulaUtils';
 import { useI18n } from '../../i18n';
 import { CopyOutlined, CheckOutlined } from '@ant-design/icons';
 import { Tooltip } from 'antd';
 import { laTeXTestCases, legacyIdMapping } from './constants/laTexTestCases';
+import BaseDrawer from '../common/BaseDrawer';
 
 const { Title, Paragraph, Text } = Typography;
 const { TabPane } = Tabs;
@@ -287,293 +288,274 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     }
   };
 
-  return (
-    <Drawer
-      title={locale === 'zh' ? "LaTeX 公式测试与调试" : "LaTeX Formula Testing & Debugging"}
-      placement="right"
-      width={900}
-      onClose={onClose}
-      open={visible}
-      extra={
-        <Space>
-          <Button 
-            type="primary" 
-            size="small"
-            onClick={activeTab === 'testCases' ? renderAllFormulas : renderCustomFormula}
-          >
-            {locale === 'zh' ? "刷新" : "Refresh"}
-          </Button>
-          {activeTab === 'testCases' && (
-            <Switch 
-              checkedChildren="HTML" 
-              unCheckedChildren="Rendered" 
-              checked={showRawHTML}
-              onChange={setShowRawHTML}
-            />
-          )}
-        </Space>
-      }
-      bodyStyle={{ padding: '12px', overflowY: 'auto' }}
-    >
-      <Tabs 
-        activeKey={activeTab} 
-        onChange={setActiveTab}
-        style={{ marginBottom: 16 }}
+  // 添加抽屉额外的操作按钮
+  const extraFooter = (
+    <>
+      <Button 
+        type="primary" 
+        size="middle"
+        onClick={activeTab === 'testCases' ? renderAllFormulas : renderCustomFormula}
       >
-        <TabPane tab={locale === 'zh' ? "测试案例" : "Test Cases"} key="testCases">
-          <div style={{ marginBottom: 16 }}>
-            <Paragraph>
-              {locale === 'zh' 
-                ? "此面板显示各种LaTeX公式的渲染结果，用于测试renderFormula函数的功能。" 
-                : "This panel displays rendered LaTeX formulas to test the renderFormula function."}
-            </Paragraph>
-          </div>
+        {locale === 'zh' ? "刷新" : "Refresh"}
+      </Button>
+      {activeTab === 'testCases' && (
+        <Switch 
+          checkedChildren="HTML" 
+          unCheckedChildren="Rendered" 
+          checked={showRawHTML}
+          onChange={setShowRawHTML}
+          style={{ marginLeft: 8 }}
+        />
+      )}
+    </>
+  );
 
-          {/* Render all test cases */}
-          {mappedTestCases.map((test) => (
-            <Card 
-              key={test.id} 
-              title={test.name}
-              size="small"
-              style={{ marginBottom: 16 }}
-              extra={
-                <Button 
-                  size="small" 
-                  onClick={() => refreshFormula(test.id)}
-                  loading={loadingStates[test.id]}
-                >
-                  {locale === 'zh' ? "刷新" : "Refresh"}
-                </Button>
-              }
-            >
-              <Row gutter={16}>
-                <Col span={10}>
-                  <Title level={5}>{locale === 'zh' ? "原始LaTeX" : "Original LaTeX"}</Title>
-                  <div style={{ 
-                    position: 'relative',
-                    fontSize: '12px',
-                    background: '#f5f5f5', 
-                    padding: 8, 
-                    borderRadius: 4,
-                    fontFamily: 'monospace',
-                    maxHeight: '80px',
-                    overflow: 'auto',
-                    whiteSpace: 'pre-wrap',
-                    overflowWrap: 'break-word'
-                  }}>
-                    <Tooltip title={locale === 'zh' ? '复制原始LaTeX' : 'Copy original LaTeX'}>
-                      <Button
-                        type="text"
-                        icon={copyStates[test.id]?.latex ? <CheckOutlined /> : <CopyOutlined />}
-                        size="small"
-                        onClick={() => handleCopy(test.id, 'latex')}
-                        style={{ 
-                          position: 'absolute',
-                          top: 4,
-                          right: 4,
-                          padding: 4,
-                          backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                          borderRadius: 4,
-                          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-                        }}
-                      />
-                    </Tooltip>
-                    {test.latex}
-                  </div>
-                </Col>
-                <Col span={14}>
-                  <Title level={5}>{locale === 'zh' ? "渲染结果" : "Rendered Result"}</Title>
-                  <div style={{ 
-                    position: 'relative',
-                    background: showRawHTML ? '#f5f5f5' : '#fff', 
-                    padding: 8, 
-                    borderRadius: 4,
-                    border: '1px solid #f0f0f0',
-                    maxHeight: '80px',
-                    overflow: 'auto'
-                  }}>
-                    {renderCopyButtons(test.id)}
-                    {loadingStates[test.id] ? (
-                      <div style={{ textAlign: 'center', padding: 20 }}>
-                        <Spin size="small" />
-                      </div>
-                    ) : (
-                      showRawHTML ? (
-                        <div style={{
-                          fontFamily: 'monospace',
-                          fontSize: '12px',
-                          whiteSpace: 'pre-wrap',
-                          overflowWrap: 'break-word'
-                        }}>
-                          {renderedResults[test.id]}
+  return (
+    <BaseDrawer
+      title={locale === 'zh' ? "LaTeX 公式测试与调试" : "LaTeX Formula Testing & Debugging"}
+      open={visible}
+      onClose={onClose}
+      width={1000}
+      extraFooter={extraFooter}
+    >
+      <div style={{ padding: '0 16px' }}>
+        <Alert
+          message={locale === 'zh' ? "公式渲染测试工具" : "Formula Rendering Test Tool"}
+          description={
+            locale === 'zh' 
+              ? "本工具用于测试各种常见LaTeX公式的渲染情况，以确保在应用中能正确显示数学公式。"
+              : "This tool is used to test the rendering of various common LaTeX formulas to ensure proper display of mathematical expressions in the application."
+          }
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+        />
+        
+        <Tabs activeKey={activeTab} onChange={setActiveTab}>
+          <TabPane tab={locale === 'zh' ? "测试案例" : "Test Cases"} key="testCases">
+            <div style={{ marginBottom: 16 }}>
+              <Paragraph>
+                {locale === 'zh' 
+                  ? "此面板显示各种LaTeX公式的渲染结果，用于测试renderFormula函数的功能。" 
+                  : "This panel displays rendered LaTeX formulas to test the renderFormula function."}
+              </Paragraph>
+              <div style={{ textAlign: 'right', marginBottom: 8 }}>
+                <Space>
+                  <Switch 
+                    checkedChildren={locale === 'zh' ? "显示HTML" : "Show HTML"} 
+                    unCheckedChildren={locale === 'zh' ? "显示渲染" : "Show Rendered"} 
+                    checked={showRawHTML}
+                    onChange={setShowRawHTML}
+                  />
+                  <Button 
+                    type="primary" 
+                    onClick={renderAllFormulas}
+                  >
+                    {locale === 'zh' ? "刷新所有" : "Refresh All"}
+                  </Button>
+                </Space>
+              </div>
+            </div>
+
+            {/* Render all test cases */}
+            {mappedTestCases.map((test) => (
+              <Card 
+                key={test.id} 
+                title={test.name}
+                size="small"
+                style={{ marginBottom: 16 }}
+                extra={
+                  <Button 
+                    size="small" 
+                    onClick={() => refreshFormula(test.id)}
+                    loading={loadingStates[test.id]}
+                  >
+                    {locale === 'zh' ? "刷新" : "Refresh"}
+                  </Button>
+                }
+              >
+                <Row gutter={16}>
+                  <Col span={10}>
+                    <Title level={5}>{locale === 'zh' ? "原始LaTeX" : "Original LaTeX"}</Title>
+                    <div style={{ 
+                      position: 'relative',
+                      fontSize: '12px',
+                      background: '#f5f5f5', 
+                      padding: 8, 
+                      borderRadius: 4,
+                      fontFamily: 'monospace',
+                      maxHeight: '80px',
+                      overflow: 'auto',
+                      whiteSpace: 'pre-wrap',
+                      overflowWrap: 'break-word'
+                    }}>
+                      <Tooltip title={locale === 'zh' ? '复制原始LaTeX' : 'Copy original LaTeX'}>
+                        <Button
+                          type="text"
+                          icon={copyStates[test.id]?.latex ? <CheckOutlined /> : <CopyOutlined />}
+                          size="small"
+                          onClick={() => handleCopy(test.id, 'latex')}
+                          style={{ 
+                            position: 'absolute',
+                            top: 4,
+                            right: 4,
+                            padding: 4,
+                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                            borderRadius: 4,
+                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                          }}
+                        />
+                      </Tooltip>
+                      {test.latex}
+                    </div>
+                  </Col>
+                  <Col span={14}>
+                    <Title level={5}>{locale === 'zh' ? "渲染结果" : "Rendered Result"}</Title>
+                    <div style={{ 
+                      position: 'relative',
+                      background: showRawHTML ? '#f5f5f5' : '#fff', 
+                      padding: 8, 
+                      borderRadius: 4,
+                      border: '1px solid #f0f0f0',
+                      maxHeight: '80px',
+                      overflow: 'auto'
+                    }}>
+                      {renderCopyButtons(test.id)}
+                      {loadingStates[test.id] ? (
+                        <div style={{ textAlign: 'center', padding: 20 }}>
+                          <Spin size="small" />
                         </div>
                       ) : (
-                        <div dangerouslySetInnerHTML={{ __html: renderedResults[test.id] || '' }} />
-                      )
-                    )}
-                  </div>
-                </Col>
-              </Row>
-            </Card>
-          ))}
-        </TabPane>
-        
-        <TabPane tab={locale === 'zh' ? "公式调试器" : "Formula Debugger"} key="debugger">
-          <Space direction="vertical" style={{ width: '100%' }}>
-            <Alert
-              type="info"
-              showIcon
-              message={locale === 'zh' ? "公式调试工具" : "Formula Debugging Tool"}
-              description={locale === 'zh' 
-                ? "该工具可以帮助您测试和修复LaTeX公式渲染问题，特别是概率公式渲染错误。" 
-                : "This tool helps you test and fix LaTeX formula rendering issues, especially for problematic probability formulas."}
-              style={{ marginBottom: 16 }}
-            />
-            
-            <Card size="small" title={locale === 'zh' ? "常用测试公式" : "Common Test Formulas"}>
-              <Space wrap>
-                {exampleFormulas.map((formula, index) => (
-                  <Button
-                    key={index}
-                    size="small"
-                    onClick={() => setCustomFormula(formula.value)}
-                  >
-                    {formula.label}
-                  </Button>
-                ))}
-              </Space>
-            </Card>
-            
-            <Card 
-              size="small" 
-              title={locale === 'zh' ? "输入公式" : "Input Formula"}
-              style={{ marginBottom: 8 }}
-            >
-              <TextArea
-                value={customFormula}
-                onChange={(e) => setCustomFormula(e.target.value)}
-                autoSize={{ minRows: 3, maxRows: 6 }}
-                style={{ marginBottom: 8 }}
-              />
-              <div style={{ textAlign: 'right' }}>
-                <Button 
-                  type="primary"
-                  onClick={renderCustomFormula}
-                  loading={debugLoading}
-                >
-                  {locale === 'zh' ? "渲染公式" : "Render Formula"}
-                </Button>
-              </div>
-            </Card>
-            
-            {fixedFormula && (
-              <Alert
-                type="success"
-                showIcon
-                message={locale === 'zh' ? "建议修复" : "Suggested Fix"}
-                description={
-                  <div>
-                    <p>{locale === 'zh' 
-                      ? "检测到可能出现渲染问题的公式。以下是修复建议:" 
-                      : "Detected a formula that might have rendering issues. Here's a suggested fix:"}
-                    </p>
-                    <div style={{ 
-                      background: '#f9f9f9', 
-                      padding: 8, 
-                      borderRadius: 4, 
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                      marginBottom: 8
-                    }}>
-                      {fixedFormula}
+                        showRawHTML ? (
+                          <div style={{
+                            fontFamily: 'monospace',
+                            fontSize: '12px',
+                            whiteSpace: 'pre-wrap',
+                            overflowWrap: 'break-word'
+                          }}>
+                            {renderedResults[test.id]}
+                          </div>
+                        ) : (
+                          <div dangerouslySetInnerHTML={{ __html: renderedResults[test.id] || '' }} />
+                        )
+                      )}
                     </div>
-                    <Button 
-                      size="small" 
-                      type="primary"
-                      onClick={applyFixedFormula}
-                    >
-                      {locale === 'zh' ? "应用修复" : "Apply Fix"}
-                    </Button>
-                  </div>
-                }
+                  </Col>
+                </Row>
+              </Card>
+            ))}
+          </TabPane>
+          
+          <TabPane tab={locale === 'zh' ? "公式调试器" : "Formula Debugger"} key="debugger">
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Alert
+                type="info"
+                showIcon
+                message={locale === 'zh' ? "公式调试工具" : "Formula Debugging Tool"}
+                description={locale === 'zh' 
+                  ? "该工具可以帮助您测试和修复LaTeX公式渲染问题，特别是概率公式渲染错误。" 
+                  : "This tool helps you test and fix LaTeX formula rendering issues, especially for problematic probability formulas."}
                 style={{ marginBottom: 16 }}
               />
-            )}
-            
-            <Card 
-              size="small" 
-              title={locale === 'zh' ? "渲染结果" : "Rendered Result"}
-            >
-              <div style={{ 
-                border: '1px solid #f0f0f0', 
-                borderRadius: 4, 
-                padding: 16, 
-                minHeight: 100,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                {debugLoading ? (
-                  <Spin />
-                ) : (
-                  renderedCustomFormula ? (
-                    <div dangerouslySetInnerHTML={{ __html: renderedCustomFormula }} />
+              
+              <Card size="small" title={locale === 'zh' ? "常用测试公式" : "Common Test Formulas"}>
+                <Space wrap>
+                  {exampleFormulas.map((formula, index) => (
+                    <Button
+                      key={index}
+                      size="small"
+                      onClick={() => setCustomFormula(formula.value)}
+                    >
+                      {formula.label}
+                    </Button>
+                  ))}
+                </Space>
+              </Card>
+              
+              <Card 
+                size="small" 
+                title={locale === 'zh' ? "输入公式" : "Input Formula"}
+                style={{ marginBottom: 8 }}
+              >
+                <TextArea
+                  value={customFormula}
+                  onChange={(e) => setCustomFormula(e.target.value)}
+                  autoSize={{ minRows: 3, maxRows: 6 }}
+                  style={{ marginBottom: 8 }}
+                />
+                <div style={{ textAlign: 'right' }}>
+                  <Button 
+                    type="primary"
+                    onClick={renderCustomFormula}
+                    loading={debugLoading}
+                  >
+                    {locale === 'zh' ? "渲染公式" : "Render Formula"}
+                  </Button>
+                </div>
+              </Card>
+              
+              {fixedFormula && (
+                <Alert
+                  type="success"
+                  showIcon
+                  message={locale === 'zh' ? "建议修复" : "Suggested Fix"}
+                  description={
+                    <div>
+                      <p>{locale === 'zh' 
+                        ? "检测到可能出现渲染问题的公式。以下是修复建议:" 
+                        : "Detected a formula that might have rendering issues. Here's a suggested fix:"}
+                      </p>
+                      <div style={{ 
+                        background: '#f9f9f9', 
+                        padding: 8, 
+                        borderRadius: 4, 
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        marginBottom: 8
+                      }}>
+                        {fixedFormula}
+                      </div>
+                      <Button 
+                        size="small" 
+                        type="primary"
+                        onClick={applyFixedFormula}
+                      >
+                        {locale === 'zh' ? "应用修复" : "Apply Fix"}
+                      </Button>
+                    </div>
+                  }
+                  style={{ marginBottom: 16 }}
+                />
+              )}
+              
+              <Card 
+                size="small" 
+                title={locale === 'zh' ? "渲染结果" : "Rendered Result"}
+              >
+                <div style={{ 
+                  border: '1px solid #f0f0f0', 
+                  borderRadius: 4, 
+                  padding: 16, 
+                  minHeight: 100,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}>
+                  {debugLoading ? (
+                    <Spin tip={locale === 'zh' ? "渲染中..." : "Rendering..."} />
                   ) : (
-                    <Text type="secondary">
-                      {locale === 'zh' 
-                        ? '点击"渲染公式"按钮查看结果' 
-                        : "Click 'Render Formula' to see results"}
-                    </Text>
-                  )
-                )}
-              </div>
-            </Card>
-            
-            <Divider style={{ margin: '12px 0' }} />
-            
-            <Card 
-              size="small" 
-              title={locale === 'zh' ? "常见LaTeX问题" : "Common LaTeX Issues"}
-            >
-              <Row gutter={[16, 16]}>
-                <Col span={12}>
-                  <Title level={5}>1. {locale === 'zh' ? "分隔符问题" : "Delimiter Issues"}</Title>
-                  <Paragraph>
-                    {locale === 'zh' 
-                      ? "使用$$...$$而不是\\[...\\]可提高兼容性" 
-                      : "Use $$...$$ instead of \\[...\\] for better compatibility"}
-                  </Paragraph>
-                </Col>
-                <Col span={12}>
-                  <Title level={5}>2. {locale === 'zh' ? "特殊字符" : "Special Characters"}</Title>
-                  <Paragraph>
-                    {locale === 'zh' 
-                      ? "在\\Omega后添加空格: \\Omega" 
-                      : "Add space after \\Omega: \\Omega"}
-                  </Paragraph>
-                </Col>
-                <Col span={12}>
-                  <Title level={5}>3. {locale === 'zh' ? "嵌套结构" : "Nested Structures"}</Title>
-                  <Paragraph>
-                    {locale === 'zh' 
-                      ? "嵌套分数需要注意括号配对" 
-                      : "Nested fractions require careful bracket pairing"}
-                  </Paragraph>
-                </Col>
-                <Col span={12}>
-                  <Title level={5}>4. {locale === 'zh' ? "矩阵问题" : "Matrix Issues"}</Title>
-                  <Paragraph>
-                    {locale === 'zh' 
-                      ? "使用bmatrix环境会更可靠" 
-                      : "Using bmatrix environment is more reliable"}
-                  </Paragraph>
-                </Col>
-              </Row>
-            </Card>
-          </Space>
-        </TabPane>
-      </Tabs>
-    </Drawer>
+                    <div 
+                      style={{ width: '100%', overflowX: 'auto' }}
+                      dangerouslySetInnerHTML={{ __html: renderedCustomFormula }}
+                    />
+                  )}
+                </div>
+              </Card>
+            </Space>
+          </TabPane>
+        </Tabs>
+      </div>
+    </BaseDrawer>
   );
 };
 

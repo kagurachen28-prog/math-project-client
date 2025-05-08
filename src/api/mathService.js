@@ -13,6 +13,9 @@ const apiClient = axios.create({
 const apiCache = {
   knowledgeAggregate: null,
   mockProblemsAggregate: null,
+  competitions: {}, // 新增存储竞赛详情的缓存对象
+  problems: {},     // 存储问题详情的缓存
+  formulaLists: {}, // 存储公式列表的缓存
   cacheExpiry: {},
   CACHE_DURATION: 5 * 60 * 1000, // 5 minutes in milliseconds
 };
@@ -128,8 +131,14 @@ export const getAggregatedMockProblemsData = async (forceRefresh = false) => {
 };
 
 // Method to prefetch essential data on login to avoid multiple sequential requests
-export const prefetchEssentialData = async () => {
+export const prefetchEssentialData = async (forceClearCache = false) => {
   console.log('Prefetching essential application data...');
+  
+  if (forceClearCache) {
+    // 清除所有缓存
+    clearCache();
+  }
+  
   try {
     // Fetch all aggregated data in parallel
     const [knowledgeData, problemsData] = await Promise.all([
@@ -178,10 +187,28 @@ export const getKnowledgeSubcategoryCount = async (category) => {
 };
 
 export const getKnowledgeSubcategoryList = async (category) => {
-  const response = await apiClient.get(`/knowledge/category/subcategory/list`, {
-    params: { category }
-  });
-  return response.data;
+  const cacheKey = `subcategoryList_${category}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log(`Using cached subcategory list for ${category}`);
+    return apiCache[cacheKey];
+  }
+
+  try {
+    const response = await apiClient.get(`/knowledge/category/subcategory/list`, {
+      params: { category }
+    });
+    
+    // 缓存响应数据
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log(`Fetched and cached subcategory list for ${category}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Failed to fetch subcategory list for ${category}:`, error);
+    throw error;
+  }
 };
 
 export const getFormulaCountByCategory = async (category) => {
@@ -198,10 +225,28 @@ export const getFormulaCountByCategory = async (category) => {
 };
 
 export const getFormulaList = async (category, from = 0, to = 100) => {
-  const response = await apiClient.get(`/knowledge/category/formula/list`, {
-    params: { category, from, to }
-  });
-  return response.data;
+  const cacheKey = `formulaList_${category}_${from}_${to}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log(`Using cached formula list for ${category}`);
+    return apiCache[cacheKey];
+  }
+
+  try {
+    const response = await apiClient.get(`/knowledge/category/formula/list`, {
+      params: { category, from, to }
+    });
+    
+    // 缓存响应数据
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log(`Fetched and cached formula list for ${category}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Failed to fetch formula list for ${category}:`, error);
+    throw error;
+  }
 };
 
 // Mock Problem APIs
@@ -241,17 +286,53 @@ export const getMockProblemCountByCategory = async (category) => {
 };
 
 export const getMockProblemsByCategory = async (category) => {
-  const response = await apiClient.get(`/mock-problems/category/problem/list`, {
-    params: { category }
-  });
-  return response.data;
+  const cacheKey = `mockProblems_${category}_all`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log(`Using cached all mock problems for category ${category}`);
+    return apiCache[cacheKey];
+  }
+
+  try {
+    const response = await apiClient.get(`/mock-problems/category/problem/list`, {
+      params: { category }
+    });
+    
+    // 缓存响应数据
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log(`Fetched and cached all mock problems for category ${category}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Failed to fetch all mock problems for category ${category}:`, error);
+    throw error;
+  }
 };
 
 export const getPaginatedMockProblemsByCategory = async (category, from = 0, to = 100) => {
-  const response = await apiClient.get(`/mock-problems/category/problem/list`, {
-    params: { category, from, to }
-  });
-  return response.data;
+  const cacheKey = `mockProblems_${category}_${from}_${to}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log(`Using cached mock problems for category ${category}`);
+    return apiCache[cacheKey];
+  }
+
+  try {
+    const response = await apiClient.get(`/mock-problems/category/problem/list`, {
+      params: { category, from, to }
+    });
+    
+    // 缓存响应数据
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log(`Fetched and cached mock problems for category ${category}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Failed to fetch mock problems for category ${category}:`, error);
+    throw error;
+  }
 };
 
 // Legacy Problem APIs for backward compatibility
@@ -268,13 +349,66 @@ export const getProblemsCount = async (filters = {}) => {
 };
 
 export const getProblems = async (params = {}) => {
-  const response = await apiClient.get('/problems', { params });
-  return response.data;
+  // 将参数转换为排序后的查询字符串，用作缓存键
+  const queryParams = Object.keys(params).sort().map(key => `${key}=${params[key]}`).join('&');
+  const cacheKey = `problems_${queryParams}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log('Using cached problems list');
+    return apiCache[cacheKey];
+  }
+
+  try {
+    const response = await apiClient.get('/problems', { params });
+    
+    // 缓存响应数据
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log('Fetched and cached problems list');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch problems:', error);
+    throw error;
+  }
 };
 
 export const getProblemById = async (id) => {
-  const response = await apiClient.get(`/problems/${id}`);
-  return response.data;
+  // 确保id存在且为字符串或数字
+  if (!id) {
+    console.error('getProblemById called with invalid id:', id);
+    throw new Error('Invalid problem ID');
+  }
+  
+  // 确保problems缓存对象被正确初始化
+  if (!apiCache.problems) {
+    apiCache.problems = {};
+  }
+  
+  // 正确检查缓存是否有效
+  const cacheKey = `problem_${id}`;
+  if (isCacheValid(cacheKey) && apiCache[cacheKey]) {
+    console.log(`Using cached problem data for id: ${id}`);
+    return apiCache[cacheKey];
+  }
+
+  try {
+    console.log(`Fetching problem data for id: ${id}`);
+    const response = await apiClient.get(`/problems/${id}`);
+    
+    // 缓存响应数据到专用键
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    // 同时缓存到problems对象中，保持向下兼容
+    apiCache.problems[id] = response.data;
+    
+    console.log(`Fetched and cached problem data for id: ${id}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Failed to fetch problem with id ${id}:`, error);
+    throw error;
+  }
 };
 
 export const createProblem = async (problemData) => {
@@ -357,17 +491,51 @@ export const getCompetitionCount = async () => {
 };
 
 export const getCompetitionList = async (lang) => {
-  const response = await apiClient.get(`/competitions/list`, {
-    params: { lang }
-  });
-  return response.data;
+  const cacheKey = `competitionList_${lang}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log('Using cached competition list');
+    return apiCache[cacheKey];
+  }
+
+  try {
+    const response = await apiClient.get(`/competitions/list`, {
+      params: { lang }
+    });
+    
+    // 缓存响应数据
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log('Fetched and cached competition list');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch competition list:', error);
+    throw error;
+  }
 };
 
 export const getCompetitionDetail = async (abbr) => {
-  const response = await apiClient.get(`/competitions/detail`, {
-    params: { abbr }
-  });
-  return response.data;
+  if (isCacheValid('competitions') && apiCache.competitions[abbr]) {
+    console.log('Using cached competition data');
+    return apiCache.competitions[abbr];
+  }
+
+  try {
+    const response = await apiClient.get(`/competitions/detail`, {
+      params: { abbr }
+    });
+    
+    // Cache the response data
+    apiCache.competitions[abbr] = response.data;
+    apiCache.cacheExpiry.competitions = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log('Fetched and cached competition data');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch competition data:', error);
+    throw error;
+  }
 };
 
 export const createCompetition = async (competitionData) => {
@@ -422,10 +590,46 @@ export const getPapersList = async (year, competitionId) => {
 };
 
 export const getPapersByCompetition = async (competitionId) => {
-  const response = await apiClient.get(`/papers/by-competition`, {
-    params: { competitionId }
-  });
-  return response.data;
+  const cacheKey = `papersByCompetition_${competitionId}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log('Using cached papers by competition');
+    return apiCache[cacheKey];
+  }
+
+  try {
+    // 使用官方考试API，按照竞赛ID过滤
+    const response = await apiClient.get(`/exams/official`, {
+      params: { competition_id: competitionId }
+    });
+    
+    // 转换响应格式以匹配原有的by-competition API预期格式
+    const exams = response.data || [];
+    
+    // 按年份分组
+    const years = [...new Set(exams.map(exam => exam.year))].sort((a, b) => b - a);
+    const papersByYear = {};
+    
+    years.forEach(year => {
+      papersByYear[year] = exams.filter(exam => exam.year === year);
+    });
+    
+    const result = {
+      competition: { id: competitionId },
+      years,
+      papersByYear
+    };
+    
+    // 缓存处理后的数据
+    apiCache[cacheKey] = result;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+    
+    console.log('Fetched and cached papers by competition');
+    return result;
+  } catch (error) {
+    console.error('Failed to fetch papers by competition:', error);
+    throw error;
+  }
 };
 
 export const getPaperDetail = async (paperId) => {
@@ -446,4 +650,50 @@ export const submitPaperAnswers = async (paperId, answers) => {
 export const getPaperHistory = async () => {
   const response = await apiClient.get(`/papers/history`);
   return response.data;
+};
+
+// 添加缓存管理方法
+export const clearCache = (cacheKey) => {
+  if (cacheKey) {
+    // 清除特定缓存
+    if (cacheKey.includes('_')) {
+      // 处理带有下划线的键，如 competitionList_en
+      delete apiCache[cacheKey];
+      delete apiCache.cacheExpiry[cacheKey];
+    } else if (cacheKey === 'competitions') {
+      // 清除所有竞赛详情缓存
+      apiCache.competitions = {};
+      delete apiCache.cacheExpiry.competitions;
+    } else {
+      // 清除其他类型的缓存
+      delete apiCache[cacheKey];
+      delete apiCache.cacheExpiry[cacheKey];
+    }
+    console.log(`Cleared cache for: ${cacheKey}`);
+  } else {
+    // 清除所有缓存
+    Object.keys(apiCache).forEach(key => {
+      if (key !== 'CACHE_DURATION') {
+        if (typeof apiCache[key] === 'object' && apiCache[key] !== null) {
+          if (Array.isArray(apiCache[key])) {
+            apiCache[key] = [];
+          } else {
+            apiCache[key] = {};
+          }
+        } else {
+          apiCache[key] = null;
+        }
+      }
+    });
+    apiCache.cacheExpiry = {};
+    console.log('Cleared all caches');
+  }
+};
+
+// 导出apiCache，方便调试
+export const getApiCache = () => {
+  return {
+    ...apiCache,
+    competitionsSize: Object.keys(apiCache.competitions || {}).length
+  };
 };

@@ -12,8 +12,13 @@
 
 /* Set fixed height for the entire ProCard */
 .formula-card {
-  height: 200px !important;
+  height: 100%;
   overflow: hidden;
+  transition: all 0.3s;
+}
+
+.formula-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* Theme-colored card title */
@@ -23,10 +28,27 @@
 
 /* Card content with ellipsis overflow */
 .formula-card-content {
+  min-height: 80px;
+  max-height: 200px;
   height: 100%; /* Take full height of parent */
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 8; /* Adjust to fit within card */
   -webkit-box-orient: vertical;
+}
+
+/* Center LaTeX formulas within card content with inline-flex to prevent line breaks */
+.formula-card-content .katex {
+  display: inline-flex;
+  justify-content: center;
+  margin: 8px 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .formula-card-content {
+    min-height: 60px;
+    max-height: 150px;
+  }
 }

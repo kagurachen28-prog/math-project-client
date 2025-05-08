@@ -56,3 +56,27 @@ a {
 .ant-switch-checked {
   background-color: var(--primary-color, #1890ff) !important;
 }
+
+/* Global KaTeX Styling Overrides */
+
+/* Fix for KaTeX rendering in all formula content to avoid unwanted line breaks */
+.katex {
+  display: inline-flex !important;
+  text-indent: 0;
+}
+
+/* Ensure MathML elements don't cause unwanted breaks */
+math {
+  display: inline-block;
+}
+
+/* Formula display classes */
+.math-inline {
+  display: inline !important;
+}
+
+.math-display {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}

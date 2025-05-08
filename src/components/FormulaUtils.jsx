@@ -91,11 +91,10 @@ export const CopyableFormula = ({ formula, renderedHTML, className }) => {
 // Define the function outside renderFormula to avoid reference errors
 const replaceRootParagraphWithSpan = () => {
   return (tree) => {
-    visit(tree, 'root', (rootNode) => {
-      if (rootNode.children?.[0]?.type === 'element' && rootNode.children[0].tagName === 'p') {
-        const pNode = rootNode.children[0];
-        pNode.tagName = 'span'; // 修改标签名
-        pNode.properties = { ...pNode.properties, style: 'display: inline-block;' }; // 可选：添加内联样式
+    visit(tree, 'element', (node) => {
+      if (node.tagName === 'p') {
+        node.tagName = 'span';
+        node.properties = { ...node.properties, className: 'math-inline', style: 'display: inline;' };
       }
     });
   };
@@ -243,7 +242,9 @@ export const renderFormula = async (formulaText) => {
         .use(replaceRootParagraphWithSpan)
         .use(rehypeStringify)
         .process(processedText);
-      return result.toString();
+      let htmlResult = result.toString();
+      htmlResult = htmlResult.replace(/<p>(.*?)<\/p>/g, '<span class="math-inline" style="display: inline;">$1</span>');
+      return htmlResult;
     } catch (err) {
       console.error('Error rendering align environment:', err);
       // Fallback to a more direct rendering approach
@@ -387,7 +388,9 @@ export const renderFormula = async (formulaText) => {
       .use(replaceRootParagraphWithSpan) // 应用自定义插件
       .use(rehypeStringify)
       .process(mathText);
-    return result.toString();
+      let htmlResult = result.toString();
+      htmlResult = htmlResult.replace(/<p>(.*?)<\/p>/g, '<span class="math-inline" style="display: inline;">$1</span>');
+      return htmlResult;
   } catch (err) {
     console.error('Error rendering LaTeX:', err, 'Formula:', formulaText, 'Processed:', processedText);
     

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Drawer, Space, Button, Tabs, Card, Alert } from 'antd';
+import { Space, Button, Tabs, Card, Alert } from 'antd';
 import { renderFormula } from './FormulaUtils';
 import { useI18n } from '../i18n';
+import BaseDrawer from './common/BaseDrawer';
 
 const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClose }) => {
   // Get the current locale from the website's language setting
@@ -310,25 +311,9 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
     );
   };
 
-  return (
-    <Drawer
-      title={renderedTitle || (locale === 'zh' ? '知识点详情' : 'Knowledge Point Details')}
-      open={open}
-      onClose={onClose}
-      width={800}
-      styles={{
-        body: { 
-          paddingBottom: 80 
-        }
-      }}
-      footer={
-        <Space>
-          <Button onClick={onClose}>
-            {locale === 'zh' ? '关闭' : 'Close'}
-          </Button>
-        </Space>
-      }
-    >
+  // 抽屉中的内容
+  const drawerContent = (
+    <>
       {parseError && (
         <Alert
           message={locale === 'zh' ? '数据格式错误' : 'Data Format Error'}
@@ -356,7 +341,18 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
           }
         ]}
       />
-    </Drawer>
+    </>
+  );
+
+  return (
+    <BaseDrawer
+      title={renderedTitle || (locale === 'zh' ? '知识点详情' : 'Knowledge Point Details')}
+      open={open}
+      onClose={onClose}
+      width={800}
+    >
+      {drawerContent}
+    </BaseDrawer>
   );
 };
 

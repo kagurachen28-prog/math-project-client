@@ -147,6 +147,14 @@
   overflow-y: auto;
 }
 
+/* 竞赛完整标题样式 */
+.competition-full-title {
+  margin-bottom: 20px !important;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  font-weight: 500;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .competitions-container {
