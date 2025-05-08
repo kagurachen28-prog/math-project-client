@@ -83,6 +83,18 @@ const debugTranslation = {
   }
 };
 
+// Error messages translations
+const errorsTranslation = {
+  rateLimit: {
+    title: 'Take a Break',
+    tooManyRequests: 'Too Many Requests',
+    message: 'The system has detected too many requests in a short period. Please take a short break before trying again.',
+    waiting: 'Waiting...',
+    refresh: 'Refresh Page',
+    suggestion: 'You can use this time to rest your eyes or grab a drink!'
+  }
+};
+
 // Import knowledge points translations
 import { knowledgePoints } from './translations/knowledge_points_en';
 // Import knowledge points content translations
@@ -93,5 +105,6 @@ export default {
   knowledgePoints: knowledgePoints,
   knowledgePointsContent: knowledgePointsContent,
   common: commonTranslation,
-  debug: debugTranslation
+  debug: debugTranslation,
+  errors: errorsTranslation
 };

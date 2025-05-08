@@ -83,6 +83,18 @@ const debugTranslation = {
   }
 };
 
+// Error messages translations
+const errorsTranslation = {
+  rateLimit: {
+    title: '休息一下',
+    tooManyRequests: '请求次数过多',
+    message: '系统检测到短时间内请求过于频繁，请稍作休息后再试。',
+    waiting: '等待中...',
+    refresh: '刷新页面',
+    suggestion: '您可以趁这个时间休息一下眼睛，或者喝杯水~'
+  }
+};
+
 // Import knowledge points translations
 import { knowledgePoints } from './translations/knowledge_points_zh';
 // Import knowledge points content translations
@@ -93,5 +105,6 @@ export default {
   knowledgePoints: knowledgePoints,
   knowledgePointsContent: knowledgePointsContent,
   common: commonTranslation,
-  debug: debugTranslation
+  debug: debugTranslation,
+  errors: errorsTranslation
 };

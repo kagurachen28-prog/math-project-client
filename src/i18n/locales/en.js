@@ -196,6 +196,42 @@ const englishTranslations = {
       problemsCachedCount: "Problems Cached",
       competitionsCachedCount: "Competitions Cached",
       formulaListsCachedCount: "Formula Lists Cached"
+    },
+    latexTestPanel: {
+      title: "LaTeX Formula Testing & Debugging",
+      alertTitle: "Formula Rendering Test Tool",
+      alertDescription: "This tool is used to test the rendering of various common LaTeX formulas to ensure proper display of mathematical expressions in the application.",
+      testCases: "Test Cases",
+      debugger: "Formula Debugger",
+      showHTML: "Show HTML",
+      showRendered: "Show Rendered",
+      refreshAll: "Refresh All",
+      refresh: "Refresh",
+      expectedSuccess: "Expected Success",
+      expectedFailure: "Expected Failure",
+      originalLaTeX: "Original LaTeX",
+      debuggerAlert: "Formula Debugging Tool",
+      debuggerDescription: "This tool helps you test and fix LaTeX formula rendering issues, especially for problematic probability formulas.",
+      commonTestFormulas: "Common Test Formulas",
+      inputFormula: "Input Formula",
+      renderFormula: "Render Formula",
+      suggestedFix: "Suggested Fix",
+      suggestedFixDescription: "Detected a formula that might have rendering issues. Here's a suggested fix:",
+      applyFix: "Apply Fix",
+      renderedResult: "Rendered Result",
+      rendering: "Rendering...",
+      // Test formula labels
+      probabilityBrackets: "Probability Measure (brackets)",
+      probabilityDollar: "Probability Measure (dollar signs)",
+      nestedFractions: "Nested Fractions",
+      matrixMultiplication: "Matrix Multiplication",
+      trigonometricTest: "Trigonometric Test",
+      errorFormula: "Error Formula",
+      complexFunction: "Complex Function Example",
+      derivativeFormula: "Derivative Formula",
+      matricesVectors: "Matrices and Vectors",
+      greekLogic: "Greek Letters and Logic Symbols",
+      piecewiseFunction: "Piecewise Function"
     }
   }
 }

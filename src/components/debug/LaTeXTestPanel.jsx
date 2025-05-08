@@ -45,7 +45,7 @@ const getProbabilityFormulaHTML = () => {
 };
 
 const LaTeXTestPanel = ({ visible, onClose }) => {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [loadingStates, setLoadingStates] = useState({});
   const [renderedResults, setRenderedResults] = useState({});
   const [showRawHTML, setShowRawHTML] = useState(false);
@@ -76,49 +76,49 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
   // Common problematic formulas for quick testing
   const exampleFormulas = [
     { 
-      label: locale === 'zh' ? "概率测量公式（方括号）" : "Probability Measure (brackets)", 
+      label: t('debug.latexTestPanel.probabilityBrackets'), 
       value: '\\[ P(A) = \\frac{L(A)}{L(\\Omega)} \\]'
     },
     { 
-      label: locale === 'zh' ? "概率测量公式（美元符号）" : "Probability Measure (dollar signs)", 
+      label: t('debug.latexTestPanel.probabilityDollar'), 
       value: '$$ P(A) = \\frac{L(A)}{L(\\Omega)} $$'
     },
     { 
-      label: locale === 'zh' ? "嵌套分数" : "Nested Fractions", 
+      label: t('debug.latexTestPanel.nestedFractions'), 
       value: '$$\\frac{\\frac{1}{x}+\\frac{1}{y}}{\\frac{1}{x^2}+\\frac{1}{y^2}}$$'
     },
     { 
-      label: locale === 'zh' ? "矩阵乘法" : "Matrix Multiplication", 
+      label: t('debug.latexTestPanel.matrixMultiplication'), 
       value: '$$ \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} \\cdot \\begin{bmatrix} e & f \\\\ g & h \\end{bmatrix} $$'
     },
     // Add test cases from our main collection for easy testing
     { 
-      label: locale === 'zh' ? "三角函数测试" : "Trigonometric Test", 
+      label: t('debug.latexTestPanel.trigonometricTest'), 
       value: '(\\sin\\theta = \\frac{3}{5})'
     },
     { 
-      label: locale === 'zh' ? "错误公式" : "Error Formula", 
+      label: t('debug.latexTestPanel.errorFormula'), 
       value: ' = \\frac{\\sin'
     },
     // New comprehensive examples
     {
-      label: locale === 'zh' ? "复合函数示例" : "Complex Function Example",
+      label: t('debug.latexTestPanel.complexFunction'),
       value: '$$f(x) = \\left( \\frac{a + b}{2} \\right)^2 + \\sum_{i=1}^{n} \\alpha_i \\cdot \\sqrt{\\beta_i} - \\int_{0}^{1} x^2 \\, dx$$'
     },
     {
-      label: locale === 'zh' ? "导数公式" : "Derivative Formula",
+      label: t('debug.latexTestPanel.derivativeFormula'),
       value: '$$\\frac{d}{dx} \\left( x^3 + \\sin x \\right) = 3x^2 + \\cos x$$'
     },
     {
-      label: locale === 'zh' ? "矩阵和向量" : "Matrices and Vectors",
+      label: t('debug.latexTestPanel.matricesVectors'),
       value: '$$A = \\begin{pmatrix}1 & 2 & 3 \\\\4 & 5 & 6 \\\\7 & 8 & 9\\end{pmatrix}, \\quad\\mathbf{v} = \\begin{bmatrix}v_1 \\\\ v_2 \\\\ v_3\\end{bmatrix}$$'
     },
     {
-      label: locale === 'zh' ? "希腊字母与逻辑符号" : "Greek Letters and Logic Symbols",
+      label: t('debug.latexTestPanel.greekLogic'),
       value: '$$\\forall x \\in \\mathbb{R}, \\quad \\exists y > 0 \\text{ 使得 } x + y \\leq \\pi \\land \\sin y \\neq 0$$'
     },
     {
-      label: locale === 'zh' ? "分段函数" : "Piecewise Function",
+      label: t('debug.latexTestPanel.piecewiseFunction'),
       value: '$$g(x) = \\begin{cases}x^2 & \\text{如果 } x \\geq 0, \\\\-x & \\text{如果 } x < 0.\\end{cases}$$'
     }
   ];
@@ -315,13 +315,13 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
       size="small"
       onClick={activeTab === 'testCases' ? renderAllFormulas : renderCustomFormula}
     >
-      {locale === 'zh' ? "刷新" : "Refresh"}
+      {t('common.refresh')}
     </Button>
   );
 
   return (
     <BaseDrawer
-      title={locale === 'zh' ? "LaTeX 公式测试与调试" : "LaTeX Formula Testing & Debugging"}
+      title={t('debug.latexTestPanel.title')}
       open={visible}
       onClose={onClose}
       width={800} // Reduced from 1000px to 800px for a more compact view
@@ -329,25 +329,21 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     >
       <div style={{ padding: '0 8px' }}>
         <Alert
-          message={locale === 'zh' ? "公式渲染测试工具" : "Formula Rendering Test Tool"}
-          description={
-            locale === 'zh' 
-              ? "本工具用于测试各种常见LaTeX公式的渲染情况，以确保在应用中能正确显示数学公式。"
-              : "This tool is used to test the rendering of various common LaTeX formulas to ensure proper display of mathematical expressions in the application."
-          }
+          message={t('debug.latexTestPanel.alertTitle')}
+          description={t('debug.latexTestPanel.alertDescription')}
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
         />
         
         <Tabs activeKey={activeTab} onChange={setActiveTab}>
-          <TabPane tab={locale === 'zh' ? "测试案例" : "Test Cases"} key="testCases">
+          <TabPane tab={t('debug.latexTestPanel.testCases')} key="testCases">
             <div style={{ marginBottom: 16 }}>
               <div style={{ textAlign: 'right', marginBottom: 8 }}>
                 <Space>
                   <Switch 
-                    checkedChildren={locale === 'zh' ? "显示HTML" : "Show HTML"} 
-                    unCheckedChildren={locale === 'zh' ? "显示渲染" : "Show Rendered"} 
+                    checkedChildren={t('debug.latexTestPanel.showHTML')} 
+                    unCheckedChildren={t('debug.latexTestPanel.showRendered')} 
                     checked={showRawHTML}
                     onChange={setShowRawHTML}
                   />
@@ -357,7 +353,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                     icon={<ReloadOutlined />}
                     onClick={renderAllFormulas}
                   >
-                    {locale === 'zh' ? "刷新所有" : "Refresh All"}
+                    {t('debug.latexTestPanel.refreshAll')}
                   </Button>
                 </Space>
               </div>
@@ -374,8 +370,8 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                       <span>{test.name}</span>
                       <Space size="small">
                         {test.expectSuccess ? 
-                          <Tag color="success">{locale === 'zh' ? "预期成功" : "Expected Success"}</Tag> : 
-                          <Tag color="error">{locale === 'zh' ? "预期失败" : "Expected Failure"}</Tag>
+                          <Tag color="success">{t('debug.latexTestPanel.expectedSuccess')}</Tag> : 
+                          <Tag color="error">{t('debug.latexTestPanel.expectedFailure')}</Tag>
                         }
                         <Button 
                           type="text" 
@@ -436,7 +432,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                   {/* Expanded details - only shown when expanded */}
                   {expandedItems[test.id] && (
                     <div style={{ marginTop: 8 }}>
-                      <Title level={5}>{locale === 'zh' ? "原始LaTeX" : "Original LaTeX"}</Title>
+                      <Title level={5}>{t('debug.latexTestPanel.originalLaTeX')}</Title>
                       <div style={{ 
                         fontSize: '12px',
                         background: '#f5f5f5', 
@@ -457,19 +453,17 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
             </div>
           </TabPane>
           
-          <TabPane tab={locale === 'zh' ? "公式调试器" : "Formula Debugger"} key="debugger">
+          <TabPane tab={t('debug.latexTestPanel.debugger')} key="debugger">
             <Space direction="vertical" style={{ width: '100%' }}>
               <Alert
                 type="info"
                 showIcon
-                message={locale === 'zh' ? "公式调试工具" : "Formula Debugging Tool"}
-                description={locale === 'zh' 
-                  ? "该工具可以帮助您测试和修复LaTeX公式渲染问题，特别是概率公式渲染错误。" 
-                  : "This tool helps you test and fix LaTeX formula rendering issues, especially for problematic probability formulas."}
+                message={t('debug.latexTestPanel.debuggerAlert')}
+                description={t('debug.latexTestPanel.debuggerDescription')}
                 style={{ marginBottom: 16 }}
               />
               
-              <Card size="small" title={locale === 'zh' ? "常用测试公式" : "Common Test Formulas"}>
+              <Card size="small" title={t('debug.latexTestPanel.commonTestFormulas')}>
                 <Space wrap>
                   {exampleFormulas.map((formula, index) => (
                     <Button
@@ -485,7 +479,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
               
               <Card 
                 size="small" 
-                title={locale === 'zh' ? "输入公式" : "Input Formula"}
+                title={t('debug.latexTestPanel.inputFormula')}
                 style={{ marginBottom: 8 }}
               >
                 <TextArea
@@ -500,7 +494,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                     onClick={renderCustomFormula}
                     loading={debugLoading}
                   >
-                    {locale === 'zh' ? "渲染公式" : "Render Formula"}
+                    {t('debug.latexTestPanel.renderFormula')}
                   </Button>
                 </div>
               </Card>
@@ -509,13 +503,10 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                 <Alert
                   type="success"
                   showIcon
-                  message={locale === 'zh' ? "建议修复" : "Suggested Fix"}
+                  message={t('debug.latexTestPanel.suggestedFix')}
                   description={
                     <div>
-                      <p>{locale === 'zh' 
-                        ? "检测到可能出现渲染问题的公式。以下是修复建议:" 
-                        : "Detected a formula that might have rendering issues. Here's a suggested fix:"}
-                      </p>
+                      <p>{t('debug.latexTestPanel.suggestedFixDescription')}</p>
                       <div style={{ 
                         background: '#f9f9f9', 
                         padding: 8, 
@@ -531,7 +522,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                         type="primary"
                         onClick={applyFixedFormula}
                       >
-                        {locale === 'zh' ? "应用修复" : "Apply Fix"}
+                        {t('debug.latexTestPanel.applyFix')}
                       </Button>
                     </div>
                   }
@@ -541,7 +532,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
               
               <Card 
                 size="small" 
-                title={locale === 'zh' ? "渲染结果" : "Rendered Result"}
+                title={t('debug.latexTestPanel.renderedResult')}
               >
                 <div style={{ 
                   border: '1px solid #f0f0f0', 
@@ -553,7 +544,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                   justifyContent: 'center'
                 }}>
                   {debugLoading ? (
-                    <Spin tip={locale === 'zh' ? "渲染中..." : "Rendering..."} />
+                    <Spin tip={t('debug.latexTestPanel.rendering')} />
                   ) : (
                     <div 
                       style={{ width: '100%', overflowX: 'auto', textAlign: 'center' }}
