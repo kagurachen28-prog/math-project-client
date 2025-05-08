@@ -143,7 +143,6 @@ export const renderFormula = async (formulaText) => {
   }
 
   // Special case: direct handling for probability formula with Omega
-  // This ensures consistent rendering of this specific formula pattern
   if ((formulaText.includes('P(A)') && 
        formulaText.includes('\\frac') && 
        formulaText.includes('\\Omega')) ||
@@ -159,8 +158,58 @@ export const renderFormula = async (formulaText) => {
   // Pre-process text to wrap LaTeX-like notations in math delimiters if they aren't already
   let processedText = formulaText;
   
+  // Log original formula for debugging
+  console.log('Original formula:', formulaText);
+  
+  // Fix for trigonometric formulas with fractions in parentheses
+  // This handles cases like (\sin\theta = \frac{3}{5})
+  const trigFractionRegex = /\(\s*\\(?:sin|cos|tan|cot|sec|csc)\s*\\?(?:theta|alpha|beta|gamma|delta|phi)?\s*=\s*\\frac\s*(?!\{)/;
+  if (trigFractionRegex.test(processedText)) {
+    console.log('Detected trigonometric formula with fraction');
+    
+    // Ensure frac has proper braces for arguments
+    processedText = processedText.replace(
+      /\\frac\s*(?!\{)([0-9]+)\s*(?!\{)([0-9]+)/g, 
+      '\\frac{$1}{$2}'
+    );
+    
+    // Wrap the entire expression in math delimiters
+    if (!processedText.startsWith('$') && !processedText.startsWith('\\(') && !processedText.startsWith('\\[')) {
+      processedText = `$${processedText}$`;
+    }
+    
+    console.log('Processed formula:', processedText);
+  }
+  
+  // Handle parenthesized expressions containing LaTeX commands
+  const parenthesizedLatexRegex = /\(\s*(\\[a-zA-Z]+.*?)\s*\)/g;
+  processedText = processedText.replace(parenthesizedLatexRegex, (match, content) => {
+    // If there's no math delimiter already, add it
+    if (!match.startsWith('$') && !match.includes('\\(') && !match.includes('\\[')) {
+      return `$${match}$`;
+    }
+    return match;
+  });
+  
+  // Special handling for \frac in content to ensure it has proper {} delimiters
+  if (processedText.includes('\\frac')) {
+    // Fix \frac without proper braces
+    processedText = processedText.replace(
+      /\\frac\s+([0-9a-zA-Z]+)\s+([0-9a-zA-Z]+)/g, 
+      '\\frac{$1}{$2}'
+    );
+    
+    // Ensure \frac command has both arguments wrapped in braces
+    const fracRegex = /\\frac\{([^{}]*)\}\s*([^{].*?)(?=[,;:\s]|$|\)|\})/g;
+    while (fracRegex.test(processedText)) {
+      processedText = processedText.replace(
+        fracRegex,
+        '\\frac{$1}{$2}'
+      );
+    }
+  }
+  
   // Fix for probability formula with \[ \] delimiters and \frac
-  // This is the specific fix for the formula causing errors
   const probabilityFormulaRegex = /\\\[\s*P\s*\(\s*A\s*\)\s*=\s*\\frac\s*\{\s*L\s*\(\s*A\s*\)\s*\}\s*\{\s*L\s*\(\s*\\Omega\s*\)\s*\}\s*\\\]/g;
   if (probabilityFormulaRegex.test(processedText)) {
     processedText = processedText.replace(
@@ -390,9 +439,41 @@ export const renderFormula = async (formulaText) => {
       .process(mathText);
       let htmlResult = result.toString();
       htmlResult = htmlResult.replace(/<p>(.*?)<\/p>/g, '<span class="math-inline" style="display: inline;">$1</span>');
+      
+      // Cache the result before returning
+      formulaCache.set(formulaText, htmlResult);
       return htmlResult;
   } catch (err) {
     console.error('Error rendering LaTeX:', err, 'Formula:', formulaText, 'Processed:', processedText);
+    
+    // Special handling for trigonometric formulas with \frac that failed to render
+    if (formulaText.includes('\\sin') && formulaText.includes('\\frac')) {
+      // Try a more direct approach for trigonometric formulas
+      try {
+        const cleanFormula = formulaText.replace(/[()]/g, ''); // Remove parentheses
+        const wrappedFormula = `$${cleanFormula}$`;
+        
+        const fallbackResult = await unified()
+          .use(remarkParse)
+          .use(remarkMath)
+          .use(remarkRehype)
+          .use(rehypeKatex, { 
+            strict: false,
+            output: 'mathml',
+            trust: true,
+            throwOnError: false,
+            displayMode: false,
+          })
+          .use(rehypeStringify)
+          .process(wrappedFormula);
+          
+        let fallbackHtml = fallbackResult.toString();
+        fallbackHtml = fallbackHtml.replace(/<p>(.*?)<\/p>/g, '<span class="math-inline" style="display: inline;">$1</span>');
+        return fallbackHtml;
+      } catch (fallbackErr) {
+        console.error('Fallback rendering failed for trigonometric formula:', fallbackErr);
+      }
+    }
     
     // 概率公式的直接HTML回退方案
     if (formulaText.includes('P(A)') && formulaText.includes('\\frac') && formulaText.includes('\\Omega')) {
