@@ -110,6 +110,22 @@ export const laTeXTestCases = [
     latex: '\\( A \\) is \\( L(A) \\)，then \n\\[ P(A) = \\frac{L(A)}{L(\\Omega)} \\], \\( \\Omega \\) ',
     expectSuccess: true,
     expectedHtml: ''
+  },
+  {
+    id: 'test_sin_theta',
+    name: 'Trigonometric Test - sin θ',
+    latex: '(\\sin\\theta = \\frac{3}{5})',
+    description: 'Trigonometric function with fraction in parentheses',
+    expectSuccess: true,
+    expectedHtml: ''
+  },
+  {
+    id: 'test_error_case',
+    name: 'Error Formula Case',
+    latex: ' = \\frac{\\sin',
+    description: 'Incomplete LaTeX formula for error handling testing',
+    expectSuccess: false,
+    expectedHtml: ''
   }
 ];
 
@@ -139,5 +155,7 @@ export const legacyIdMapping = {
   'case10': 'nested-math',
   'case11': 'median-condition',
   'case12': 'arithmetic-sequence',
-  'case21': 'probability-measure'
+  'case21': 'probability-measure',
+  'case22': 'test_sin_theta',
+  'case23': 'test_error_case'
 };

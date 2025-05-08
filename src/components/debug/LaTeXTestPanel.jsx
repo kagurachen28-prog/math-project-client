@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Row, Col, Card, Divider, Spin, Button, Typography, Switch, Alert, Tabs, Input, Space } from 'antd';
+import { Row, Col, Card, Divider, Spin, Button, Typography, Switch, Alert, Tabs, Input, Space, Tag, Tooltip } from 'antd';
 import { renderFormula } from '../FormulaUtils';
 import { useI18n } from '../../i18n';
-import { CopyOutlined, CheckOutlined } from '@ant-design/icons';
-import { Tooltip } from 'antd';
+import { CopyOutlined, CheckOutlined, ReloadOutlined, EyeOutlined, CodeOutlined } from '@ant-design/icons';
 import { laTeXTestCases, legacyIdMapping } from './constants/laTexTestCases';
 import BaseDrawer from '../common/BaseDrawer';
 
@@ -52,12 +51,27 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
   const [showRawHTML, setShowRawHTML] = useState(false);
   const [copyStates, setCopyStates] = useState({});
   const [activeTab, setActiveTab] = useState('testCases');
+  const [expandedItems, setExpandedItems] = useState({});
   
   // For formula debugger
   const [customFormula, setCustomFormula] = useState('\\[ P(A) = \\frac{L(A)}{L(\\Omega)} \\]');
   const [renderedCustomFormula, setRenderedCustomFormula] = useState('');
   const [fixedFormula, setFixedFormula] = useState('');
   const [debugLoading, setDebugLoading] = useState(false);
+
+  // Map test cases to use consistent IDs with the legacy format for UI continuity
+  const mappedTestCases = laTeXTestCases.map(testCase => {
+    // Find the legacy ID for this test case if it exists
+    const legacyId = Object.keys(legacyIdMapping).find(
+      key => legacyIdMapping[key] === testCase.id
+    );
+    
+    return {
+      ...testCase,
+      // Use the legacy ID for UI display if available, otherwise use the standardized ID
+      id: legacyId || testCase.id
+    };
+  });
 
   // Common problematic formulas for quick testing
   const exampleFormulas = [
@@ -76,22 +90,38 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     { 
       label: locale === 'zh' ? "矩阵乘法" : "Matrix Multiplication", 
       value: '$$ \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} \\cdot \\begin{bmatrix} e & f \\\\ g & h \\end{bmatrix} $$'
+    },
+    // Add test cases from our main collection for easy testing
+    { 
+      label: locale === 'zh' ? "三角函数测试" : "Trigonometric Test", 
+      value: '(\\sin\\theta = \\frac{3}{5})'
+    },
+    { 
+      label: locale === 'zh' ? "错误公式" : "Error Formula", 
+      value: ' = \\frac{\\sin'
+    },
+    // New comprehensive examples
+    {
+      label: locale === 'zh' ? "复合函数示例" : "Complex Function Example",
+      value: '$$f(x) = \\left( \\frac{a + b}{2} \\right)^2 + \\sum_{i=1}^{n} \\alpha_i \\cdot \\sqrt{\\beta_i} - \\int_{0}^{1} x^2 \\, dx$$'
+    },
+    {
+      label: locale === 'zh' ? "导数公式" : "Derivative Formula",
+      value: '$$\\frac{d}{dx} \\left( x^3 + \\sin x \\right) = 3x^2 + \\cos x$$'
+    },
+    {
+      label: locale === 'zh' ? "矩阵和向量" : "Matrices and Vectors",
+      value: '$$A = \\begin{pmatrix}1 & 2 & 3 \\\\4 & 5 & 6 \\\\7 & 8 & 9\\end{pmatrix}, \\quad\\mathbf{v} = \\begin{bmatrix}v_1 \\\\ v_2 \\\\ v_3\\end{bmatrix}$$'
+    },
+    {
+      label: locale === 'zh' ? "希腊字母与逻辑符号" : "Greek Letters and Logic Symbols",
+      value: '$$\\forall x \\in \\mathbb{R}, \\quad \\exists y > 0 \\text{ 使得 } x + y \\leq \\pi \\land \\sin y \\neq 0$$'
+    },
+    {
+      label: locale === 'zh' ? "分段函数" : "Piecewise Function",
+      value: '$$g(x) = \\begin{cases}x^2 & \\text{如果 } x \\geq 0, \\\\-x & \\text{如果 } x < 0.\\end{cases}$$'
     }
   ];
-
-  // Map test cases to use consistent IDs with the legacy format for UI continuity
-  const mappedTestCases = laTeXTestCases.map(testCase => {
-    // Find the legacy ID for this test case if it exists
-    const legacyId = Object.keys(legacyIdMapping).find(
-      key => legacyIdMapping[key] === testCase.id
-    );
-    
-    return {
-      ...testCase,
-      // Use the legacy ID for UI display if available, otherwise use the standardized ID
-      id: legacyId || testCase.id
-    };
-  });
 
   // Render all formulas when the panel becomes visible
   useEffect(() => {
@@ -113,10 +143,17 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     // Process each test case
     for (const test of mappedTestCases) {
       try {
+        // For the error case test, check if it contains the error pattern
+        if (test.latex.includes(' = \\frac{\\sin') && test.latex.indexOf('}') === -1) {
+          // Log original string for debugging as requested
+          console.log('Original error formula string:', test.latex);
+        }
+        
         const result = await renderFormula(test.latex);
         newRenderedResults[test.id] = result;
       } catch (error) {
         console.error(`Error rendering formula for ${test.id}:`, error);
+        console.log('Original formula string that caused error:', test.latex);
         newRenderedResults[test.id] = `<span style="color: red;">Error: ${error.message}</span>`;
       } finally {
         setLoadingStates(prev => ({
@@ -139,6 +176,12 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     const test = mappedTestCases.find(t => t.id === testId);
     
     try {
+      // For the error case test, check if it contains the error pattern
+      if (test.latex.includes(' = \\frac{\\sin') && test.latex.indexOf('}') === -1) {
+        // Log original string for debugging as requested
+        console.log('Original error formula string (refresh):', test.latex);
+      }
+      
       const result = await renderFormula(test.latex);
       setRenderedResults(prev => ({
         ...prev,
@@ -146,6 +189,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
       }));
     } catch (error) {
       console.error(`Error rendering formula for ${testId}:`, error);
+      console.log('Original formula string that caused error (refresh):', test.latex);
       setRenderedResults(prev => ({
         ...prev,
         [testId]: `<span style="color: red;">Error: ${error.message}</span>`
@@ -194,50 +238,25 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
     });
   };
 
-  // Render formula result with copy buttons
-  const renderFormulaWithCopyButtons = (testId) => {
-    return (
-      <div style={{ position: 'relative' }}>
-        {renderCopyButtons(testId)}
-        <div dangerouslySetInnerHTML={{ __html: renderedResults[testId] || '' }} />
-      </div>
-    );
+  // Toggle detailed view for a test case
+  const toggleExpandItem = (testId) => {
+    setExpandedItems(prev => ({
+      ...prev,
+      [testId]: !prev[testId]
+    }));
   };
 
-  // Render copy buttons for different content types
-  const renderCopyButtons = (testId) => {
-    return (
-      <div style={{ 
-        position: 'absolute', 
-        top: 4, 
-        right: 4, 
-        zIndex: 10,
-        display: 'flex',
-        gap: 4
-      }}>
-        <Tooltip title={locale === 'zh' ? '复制HTML' : 'Copy HTML'}>
-          <Button
-            type="text"
-            icon={copyStates[testId]?.html ? <CheckOutlined /> : <CopyOutlined />}
-            size="small"
-            onClick={() => handleCopy(testId, 'html')}
-            style={{ 
-              padding: 4,
-              backgroundColor: 'rgba(255, 255, 255, 0.8)',
-              borderRadius: 4,
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-          />
-        </Tooltip>
-      </div>
-    );
-  };
-  
   // Handle custom formula rendering for debugger
   const renderCustomFormula = async () => {
     setDebugLoading(true);
     
     try {
+      // Check for the error case pattern
+      if (customFormula.includes(' = \\frac{\\sin') && customFormula.indexOf('}') === -1) {
+        // Log original string for debugging as requested
+        console.log('Original error formula string (custom formula):', customFormula);
+      }
+      
       // Check if this is a probability formula with Omega
       const isProbabilityFormula = customFormula.includes('P(A)') && 
                                    customFormula.includes('frac') && 
@@ -274,6 +293,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
       }
     } catch (error) {
       console.error('Error rendering custom formula:', error);
+      console.log('Original formula string that caused error (custom formula):', customFormula);
       setRenderedCustomFormula(`<span style="color: red;">Error: ${error.message}</span>`);
     } finally {
       setDebugLoading(false);
@@ -290,24 +310,13 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
 
   // 添加抽屉额外的操作按钮
   const extraFooter = (
-    <>
-      <Button 
-        type="primary" 
-        size="middle"
-        onClick={activeTab === 'testCases' ? renderAllFormulas : renderCustomFormula}
-      >
-        {locale === 'zh' ? "刷新" : "Refresh"}
-      </Button>
-      {activeTab === 'testCases' && (
-        <Switch 
-          checkedChildren="HTML" 
-          unCheckedChildren="Rendered" 
-          checked={showRawHTML}
-          onChange={setShowRawHTML}
-          style={{ marginLeft: 8 }}
-        />
-      )}
-    </>
+    <Button 
+      type="primary" 
+      size="small"
+      onClick={activeTab === 'testCases' ? renderAllFormulas : renderCustomFormula}
+    >
+      {locale === 'zh' ? "刷新" : "Refresh"}
+    </Button>
   );
 
   return (
@@ -315,10 +324,10 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
       title={locale === 'zh' ? "LaTeX 公式测试与调试" : "LaTeX Formula Testing & Debugging"}
       open={visible}
       onClose={onClose}
-      width={1000}
+      width={800} // Reduced from 1000px to 800px for a more compact view
       extraFooter={extraFooter}
     >
-      <div style={{ padding: '0 16px' }}>
+      <div style={{ padding: '0 8px' }}>
         <Alert
           message={locale === 'zh' ? "公式渲染测试工具" : "Formula Rendering Test Tool"}
           description={
@@ -334,11 +343,6 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
         <Tabs activeKey={activeTab} onChange={setActiveTab}>
           <TabPane tab={locale === 'zh' ? "测试案例" : "Test Cases"} key="testCases">
             <div style={{ marginBottom: 16 }}>
-              <Paragraph>
-                {locale === 'zh' 
-                  ? "此面板显示各种LaTeX公式的渲染结果，用于测试renderFormula函数的功能。" 
-                  : "This panel displays rendered LaTeX formulas to test the renderFormula function."}
-              </Paragraph>
               <div style={{ textAlign: 'right', marginBottom: 8 }}>
                 <Space>
                   <Switch 
@@ -349,6 +353,8 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                   />
                   <Button 
                     type="primary" 
+                    size="small"
+                    icon={<ReloadOutlined />}
                     onClick={renderAllFormulas}
                   >
                     {locale === 'zh' ? "刷新所有" : "Refresh All"}
@@ -357,93 +363,98 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
               </div>
             </div>
 
-            {/* Render all test cases */}
-            {mappedTestCases.map((test) => (
-              <Card 
-                key={test.id} 
-                title={test.name}
-                size="small"
-                style={{ marginBottom: 16 }}
-                extra={
-                  <Button 
-                    size="small" 
-                    onClick={() => refreshFormula(test.id)}
-                    loading={loadingStates[test.id]}
-                  >
-                    {locale === 'zh' ? "刷新" : "Refresh"}
-                  </Button>
-                }
-              >
-                <Row gutter={16}>
-                  <Col span={10}>
-                    <Title level={5}>{locale === 'zh' ? "原始LaTeX" : "Original LaTeX"}</Title>
-                    <div style={{ 
-                      position: 'relative',
-                      fontSize: '12px',
-                      background: '#f5f5f5', 
-                      padding: 8, 
-                      borderRadius: 4,
-                      fontFamily: 'monospace',
-                      maxHeight: '80px',
-                      overflow: 'auto',
-                      whiteSpace: 'pre-wrap',
-                      overflowWrap: 'break-word'
-                    }}>
-                      <Tooltip title={locale === 'zh' ? '复制原始LaTeX' : 'Copy original LaTeX'}>
+            {/* Render all test cases in a more compact format */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '8px' }}>
+              {mappedTestCases.map((test) => (
+                <Card 
+                  key={test.id} 
+                  size="small"
+                  title={
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span>{test.name}</span>
+                      <Space size="small">
+                        {test.expectSuccess ? 
+                          <Tag color="success">{locale === 'zh' ? "预期成功" : "Expected Success"}</Tag> : 
+                          <Tag color="error">{locale === 'zh' ? "预期失败" : "Expected Failure"}</Tag>
+                        }
+                        <Button 
+                          type="text" 
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={() => toggleExpandItem(test.id)}
+                        />
                         <Button
                           type="text"
-                          icon={copyStates[test.id]?.latex ? <CheckOutlined /> : <CopyOutlined />}
                           size="small"
+                          icon={<CopyOutlined />}
                           onClick={() => handleCopy(test.id, 'latex')}
-                          style={{ 
-                            position: 'absolute',
-                            top: 4,
-                            right: 4,
-                            padding: 4,
-                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                            borderRadius: 4,
-                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-                          }}
                         />
-                      </Tooltip>
-                      {test.latex}
+                        <Button 
+                          type="text" 
+                          size="small" 
+                          icon={<ReloadOutlined />}
+                          loading={loadingStates[test.id]}
+                          onClick={() => refreshFormula(test.id)}
+                        />
+                      </Space>
                     </div>
-                  </Col>
-                  <Col span={14}>
-                    <Title level={5}>{locale === 'zh' ? "渲染结果" : "Rendered Result"}</Title>
-                    <div style={{ 
-                      position: 'relative',
-                      background: showRawHTML ? '#f5f5f5' : '#fff', 
-                      padding: 8, 
-                      borderRadius: 4,
-                      border: '1px solid #f0f0f0',
-                      maxHeight: '80px',
-                      overflow: 'auto'
-                    }}>
-                      {renderCopyButtons(test.id)}
-                      {loadingStates[test.id] ? (
-                        <div style={{ textAlign: 'center', padding: 20 }}>
-                          <Spin size="small" />
-                        </div>
-                      ) : (
-                        showRawHTML ? (
-                          <div style={{
-                            fontFamily: 'monospace',
-                            fontSize: '12px',
-                            whiteSpace: 'pre-wrap',
-                            overflowWrap: 'break-word'
-                          }}>
-                            {renderedResults[test.id]}
-                          </div>
-                        ) : (
-                          <div dangerouslySetInnerHTML={{ __html: renderedResults[test.id] || '' }} />
-                        )
-                      )}
+                  }
+                  bodyStyle={{ padding: 8 }}
+                >
+                  {/* Rendered Formula */}
+                  <div style={{ 
+                    padding: '8px',
+                    background: '#f9f9f9',
+                    borderRadius: '4px',
+                    minHeight: '40px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    {loadingStates[test.id] ? (
+                      <Spin size="small" />
+                    ) : showRawHTML ? (
+                      <div style={{
+                        fontFamily: 'monospace',
+                        fontSize: '12px',
+                        whiteSpace: 'pre-wrap',
+                        overflowWrap: 'break-word',
+                        maxHeight: '100px',
+                        overflow: 'auto',
+                        width: '100%'
+                      }}>
+                        {renderedResults[test.id]}
+                      </div>
+                    ) : (
+                      <div 
+                        dangerouslySetInnerHTML={{ __html: renderedResults[test.id] || '' }}
+                        style={{ width: '100%', textAlign: 'center' }}
+                      />
+                    )}
+                  </div>
+
+                  {/* Expanded details - only shown when expanded */}
+                  {expandedItems[test.id] && (
+                    <div style={{ marginTop: 8 }}>
+                      <Title level={5}>{locale === 'zh' ? "原始LaTeX" : "Original LaTeX"}</Title>
+                      <div style={{ 
+                        fontSize: '12px',
+                        background: '#f5f5f5', 
+                        padding: 8, 
+                        borderRadius: 4,
+                        fontFamily: 'monospace',
+                        maxHeight: '80px',
+                        overflow: 'auto',
+                        whiteSpace: 'pre-wrap',
+                        overflowWrap: 'break-word'
+                      }}>
+                        {test.latex}
+                      </div>
                     </div>
-                  </Col>
-                </Row>
-              </Card>
-            ))}
+                  )}
+                </Card>
+              ))}
+            </div>
           </TabPane>
           
           <TabPane tab={locale === 'zh' ? "公式调试器" : "Formula Debugger"} key="debugger">
@@ -545,7 +556,7 @@ const LaTeXTestPanel = ({ visible, onClose }) => {
                     <Spin tip={locale === 'zh' ? "渲染中..." : "Rendering..."} />
                   ) : (
                     <div 
-                      style={{ width: '100%', overflowX: 'auto' }}
+                      style={{ width: '100%', overflowX: 'auto', textAlign: 'center' }}
                       dangerouslySetInnerHTML={{ __html: renderedCustomFormula }}
                     />
                   )}
