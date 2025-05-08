@@ -122,7 +122,7 @@ const CacheClearPanel = ({ visible, onClose }) => {
     setSelectedCaches([]);
   };
   
-  // 额外的底部按钮
+  // 额外的操作按钮 - 现在显示在标题栏右侧
   const extraFooter = (
     <Button
       type="primary"
@@ -130,6 +130,7 @@ const CacheClearPanel = ({ visible, onClose }) => {
       icon={<DeleteOutlined />}
       onClick={handleClearCache}
       disabled={selectedCaches.length === 0}
+      size="small"
     >
       {t('debug.cache.clearSelectedCache')}
     </Button>
@@ -251,16 +252,7 @@ const CacheClearPanel = ({ visible, onClose }) => {
         
         <Divider />
         
-        <Button 
-          type="primary" 
-          danger 
-          block
-          icon={<DeleteOutlined />}
-          onClick={handleClearCache}
-          disabled={selectedCaches.length === 0}
-        >
-          {t('debug.cache.clearSelectedCacheCount', { count: selectedCaches.length })}
-        </Button>
+        {/* Removed the block button since we now have the action in the title bar */}
       </Space>
     </BaseDrawer>
   );

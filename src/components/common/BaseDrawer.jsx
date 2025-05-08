@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n';
  * @param {Function} props.onClose - 关闭抽屉的回调函数
  * @param {number} props.width - 抽屉宽度，默认为800
  * @param {React.ReactNode} props.children - 抽屉内容
- * @param {React.ReactNode} props.extraFooter - 在关闭按钮旁边显示的额外内容
+ * @param {React.ReactNode} props.extraFooter - 额外的按钮，显示在标题右侧
  * @param {Object} props.drawerProps - 传递给Ant Design Drawer组件的其他属性
  */
 const BaseDrawer = ({ 
@@ -34,9 +34,26 @@ const BaseDrawer = ({
     fontWeight: 'bold'
   };
   
+  // 自定义标题区域，包含标题和额外按钮
+  const customTitle = (
+    <div style={{ 
+      display: 'flex', 
+      justifyContent: 'space-between', 
+      alignItems: 'center',
+      width: '100%'
+    }}>
+      <div style={titleStyle}>{title}</div>
+      {extraFooter && (
+        <Space size="small">
+          {extraFooter}
+        </Space>
+      )}
+    </div>
+  );
+  
   return (
     <Drawer
-      title={<div style={titleStyle}>{title}</div>}
+      title={customTitle}
       open={open}
       onClose={onClose}
       width={width}
@@ -45,15 +62,15 @@ const BaseDrawer = ({
           paddingBottom: 80 
         },
         header: {
-          borderBottom: `1px solid ${currentTheme.colorPrimary}10`
+          borderBottom: `1px solid ${currentTheme.colorPrimary}10`,
+          padding: '16px 24px'
         },
         footer: {
           borderTop: `1px solid ${currentTheme.colorPrimary}10`
         }
       }}
       footer={
-        <Space>
-          {extraFooter}
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button 
             type="primary" 
             onClick={onClose}
@@ -64,7 +81,7 @@ const BaseDrawer = ({
           >
             {t('common.close')}
           </Button>
-        </Space>
+        </div>
       }
       {...drawerProps}
     >
