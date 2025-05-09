@@ -22,6 +22,19 @@ jest.mock('antd', () => ({
   Progress: ({ percent }) => (
     <div data-testid="password-strength" data-percent={percent} />
   ),
+  Form: {
+    Item: ({ label, children }) => (
+      <div data-label={label}>
+        {children}
+      </div>
+    ),
+    useForm: jest.fn().mockReturnValue([{
+      getFieldValue: jest.fn(),
+      setFieldsValue: jest.fn(),
+      resetFields: jest.fn(),
+      validateFields: jest.fn(),
+    }]),
+  },
 }));
 
 // Mock Pro Components globally
@@ -52,4 +65,44 @@ jest.mock('@ant-design/pro-components', () => ({
       {children}
     </form>
   ),
+}));
+
+// Mock Vite-specific features
+global.import = jest.fn();
+global.import.meta = {
+  env: {
+    MODE: 'test',
+    BASE_URL: '/',
+    PROD: false,
+    DEV: true,
+    SSR: false,
+    VITE_APP_API_URL: 'http://localhost:8888'
+  },
+  glob: jest.fn(() => ({}))
+};
+
+// Mock packages that use ES Modules
+jest.mock('unified', () => ({
+  unified: jest.fn().mockReturnValue({
+    use: jest.fn().mockReturnThis(),
+    process: jest.fn().mockResolvedValue({ toString: () => '<span>Mocked HTML output</span>' })
+  })
+}));
+
+jest.mock('axios', () => ({
+  create: jest.fn().mockReturnValue({
+    interceptors: {
+      request: { use: jest.fn(), eject: jest.fn() },
+      response: { use: jest.fn(), eject: jest.fn() }
+    },
+    get: jest.fn().mockResolvedValue({}),
+    post: jest.fn().mockResolvedValue({}),
+    put: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({})
+  }),
+  defaults: { baseURL: '' },
+  interceptors: {
+    request: { use: jest.fn(), eject: jest.fn() },
+    response: { use: jest.fn(), eject: jest.fn() }
+  }
 }));

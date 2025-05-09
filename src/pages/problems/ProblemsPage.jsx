@@ -79,27 +79,58 @@ const ProblemsPage = () => {
       if (Array.isArray(problemsArray)) {
         for (const problem of problemsArray) {
           if (problem.content) {
-            // 检查不同可能的题目内容位置
-            // 检查不同可能的题目内容位置
-            const statement = problem.content.statement || (problem.content.core && problem.content.core.stem);
+            // 改进的题目内容提取函数，更健壮地处理不同数据结构
+            const extractStatementContent = (contentObj) => {
+              if (!contentObj) return null;
+              
+              // 标准结构: content.core.stem.content
+              if (contentObj.core?.stem?.content) {
+                return contentObj.core.stem.content;
+              }
+              
+              // 备选结构1: content.statement (可能是字符串或对象)
+              if (contentObj.statement) {
+                if (typeof contentObj.statement === 'string') {
+                  return contentObj.statement;
+                } else if (contentObj.statement.content) {
+                  return contentObj.statement.content;
+                } else if (contentObj.statement.text) {
+                  return contentObj.statement.text;
+                }
+              }
+              
+              // 备选结构2: content.core.stem (可能是字符串或对象)
+              if (contentObj.core?.stem) {
+                if (typeof contentObj.core.stem === 'string') {
+                  return contentObj.core.stem;
+                } else if (contentObj.core.stem.content) {
+                  return contentObj.core.stem.content;
+                } else if (contentObj.core.stem.text) {
+                  return contentObj.core.stem.text;
+                }
+              }
+              
+              // 找不到可识别的结构，尝试JSON序列化并带警告
+              console.warn('Unable to extract problem statement in standard format:', contentObj);
+              try {
+                return JSON.stringify(contentObj);
+              } catch (e) {
+                console.error('Failed to stringify content object:', e);
+                return '无法显示题目内容';
+              }
+            };
             
-            if (statement) {
-              // 如果statement是字符串，直接使用
-              if (typeof statement === 'string') {
-                rendered[problem.id] = await renderFormula(statement);
-              } 
-              // 如果statement是对象且有content字段
-              else if (statement.content) {
-                rendered[problem.id] = await renderFormula(statement.content);
+            // 提取题目文本并渲染公式
+            const statementContent = extractStatementContent(problem.content);
+            if (statementContent) {
+              try {
+                rendered[problem.id] = await renderFormula(statementContent);
+              } catch (error) {
+                console.error('Error rendering formula for problem:', problem.id, error);
+                rendered[problem.id] = `<span class="formula-error">公式渲染错误: ${statementContent}</span>`;
               }
-              // 如果statement是对象且有text字段
-              else if (statement.text) {
-                rendered[problem.id] = await renderFormula(statement.text);
-              }
-              // 如果有其他结构，尝试字符串化对象但只作为后备选项
-              else {
-                rendered[problem.id] = await renderFormula(JSON.stringify(statement));
-              }
+            } else {
+              rendered[problem.id] = '题目内容格式错误或不可用';
             }
           }
         }
@@ -232,32 +263,8 @@ const ProblemsPage = () => {
                     title: '题目',
                     dataIndex: ['content', 'statement'],
                     render: (_, record) => {
-                      // 辅助函数，提取题目内容的文本
-                      const extractStatementText = (contentObj) => {
-                        if (!contentObj) return null;
-                        
-                        // 尝试获取statement或stem
-                        const statement = contentObj.statement || (contentObj.core && contentObj.core.stem);
-                        
-                        if (!statement) return null;
-                        
-                        // 如果已经是字符串，直接返回
-                        if (typeof statement === 'string') return statement;
-                        
-                        // 如果是对象且有content字段，优先使用content
-                        if (statement.content) return statement.content;
-                        
-                        // 如果是对象，尝试获取text字段
-                        if (statement.text) return statement.text;
-                        
-                        // 如果没有可识别的格式，返回字符串形式
-                        return JSON.stringify(statement);
-                      };
-                      
-                      // 首先尝试使用预渲染的内容
-                      const content = renderedProblems[record.id] || 
-                                      extractStatementText(record.content) ||
-                                      'No statement available';
+                      // 使用预渲染的内容显示题目
+                      const content = renderedProblems[record.id] || '加载中...';
                       
                       return (
                         <div 

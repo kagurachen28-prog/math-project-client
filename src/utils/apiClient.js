@@ -1,12 +1,10 @@
 import axios from 'axios';
-import { showRateLimitModal } from './rateLimitHandler';
-
-// 基础API URL，优先使用环境变量，否则使用默认值
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8888/api';
+import { showRateLimitModal } from './rateLimitHandler.jsx';
+import { API_BASE_URL } from './envHelper';
 
 // 创建axios实例
 const apiClient = axios.create({
-  baseURL: API_BASE,
+  baseURL: API_BASE_URL,
   withCredentials: true // 启用跨域请求时发送cookies
 });
 
