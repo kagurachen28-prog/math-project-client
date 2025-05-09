@@ -189,6 +189,11 @@ const ProblemsPage = () => {
                     width: 120,
                     sorter: true,
                     render: (difficulty) => {
+                      // 确保difficulty是数字类型
+                      const difficultyValue = typeof difficulty === 'number' ? 
+                        difficulty : 
+                        (parseFloat(difficulty) || 3);
+                      
                       // Predefined colors for every 0.25 step from 1 to 5
                       const colors = [
                         '#52c41a', // 1.00
@@ -212,13 +217,13 @@ const ProblemsPage = () => {
                       
                       // Calculate index (0-16) based on difficulty (1-5)
                       const index = Math.min(
-                        Math.max(0, Math.floor((difficulty - 1) * 4)),
+                        Math.max(0, Math.floor((difficultyValue - 1) * 4)),
                         16
                       );
                       
                       return (
                         <Tag color={colors[index]}>
-                          {difficulty.toFixed(1)}
+                          {difficultyValue.toFixed(1)}
                         </Tag>
                       );
                     },

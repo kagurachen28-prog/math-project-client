@@ -201,10 +201,25 @@ const FormulaPage = () => {
                       backgroundColor: 'rgba(0, 0, 0, 0.01)',
                       cursor: 'pointer'
                     }}
-                    onClick={() => {
-                      const knowledgePoint = prepareFormulaForDrawer(formula);
-                      setSelectedFormula(knowledgePoint);
-                      setDrawerVisible(true);
+                    onClick={async () => {
+                      try {
+                        setLoading(true);
+                        // 获取完整的知识点详情，而不是使用列表中的简化数据
+                        const fullKnowledgePoint = await KnowledgeService.getKnowledgePointById(formula.id);
+                        if (fullKnowledgePoint) {
+                          // 对获取到的完整数据进行预处理
+                          const processedKnowledgePoint = prepareFormulaForDrawer(fullKnowledgePoint);
+                          setSelectedFormula(processedKnowledgePoint);
+                          setDrawerVisible(true);
+                        } else {
+                          message.error(locale === 'zh' ? '无法获取知识点详情' : 'Could not get knowledge point details');
+                        }
+                      } catch (error) {
+                        console.error('Error loading knowledge point details:', error);
+                        message.error(locale === 'zh' ? '加载知识点详情失败' : 'Failed to load knowledge point details');
+                      } finally {
+                        setLoading(false);
+                      }
                     }}
                   >
                     {formula.description && (

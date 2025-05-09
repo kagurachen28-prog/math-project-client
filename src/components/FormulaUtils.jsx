@@ -300,7 +300,7 @@ const FORMULA_PATTERNS = {
                   <mtext>Sum of all values</mtext>
                 </mrow>
                 <mrow>
-                  <mtext>Number of values</mtext>
+                  <mtext>Number of values</mrow>
                 </mrow>
               </mfrac>
             </mrow>
@@ -709,26 +709,6 @@ export const renderFormula = async (formulaText) => {
     );
   }
   
-  // 处理特殊格式：(\left( ... \right)
-  if (processedText.match(/\(\s*\\left\(/)) {
-    console.log('检测到不对称的嵌套括号模式');
-    
-    // 修复这种特殊情况
-    processedText = processedText.replace(
-      /\(\s*\\left\((.*?)\\right\)(.*?)\)/g,
-      (match, inner, rest) => {
-        // 确保内部内容正确包裹，并添加适当的\left和\right命令
-        return `\\left(\\left(${inner}\\right)${rest}\\right)`;
-      }
-    );
-    
-    // 清理不完整的嵌套结构
-    processedText = processedText.replace(
-      /\\\left\(\s*\\left\((.*?)\\right\)(.*?)\\\right\)/g,
-      `\\left(\\left($1\\right)$2\\right)`
-    );
-  }
-  
   // 处理单独出现的\left或\right
   processedText = processedText.replace(/\\left\s+/g, '\\left');
   processedText = processedText.replace(/\\right\s+/g, '\\right');
@@ -764,7 +744,7 @@ export const renderFormula = async (formulaText) => {
     
     // 修复下标中的嵌套表达式
     processedText = processedText.replace(
-      /([a-zA-Z])_\{\\left([\(\{\[])(.*?)\\right([\)\}\]])\}/g,
+      /([a-zA-Z])_\{\\left\((.*?)\\right\)\}/g,
       (match, base, leftDelim, content, rightDelim) => {
         return `${base}_{(${content})}`;
       }
@@ -1049,7 +1029,10 @@ export const renderFormula = async (formulaText) => {
     
     // 检查结果中是否有错误标记
     if (htmlResult.includes('katex-error')) {
-      console.warn('KaTeX渲染出错，尝试应用额外修复');
+      console.warn(`KaTeX渲染出错，尝试应用额外修复
+之前：${formulaText}
+之后：${processedText}
+额外修复之后：${detectedPattern ? detectedPattern.patternName : '应用通用修复'}`);
       
       // 对于中位数公式的特殊处理
       if ((formulaText.includes('Median') || formulaText.includes('\\text{Median}')) && 

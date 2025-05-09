@@ -1,22 +1,4 @@
-import axios from 'axios';
-
-// Use environment variable with fallback to localhost for development
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8888/api';
-
-// Create axios instance with auth
-const apiClient = axios.create({
-  baseURL: API_BASE,
-  withCredentials: true // Enable sending cookies with all requests
-});
-
-// Add auth interceptor from mathService.js
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+import apiClient from '../utils/apiClient';
 
 // Cache storage for exam API responses
 const examCache = {

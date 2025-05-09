@@ -5,6 +5,7 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import store from './redux/store';
+import './utils/apiClient'; // Import to initialize the API client with interceptors
 
 const root = ReactDOM.createRoot(
   document.getElementById('root')

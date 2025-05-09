@@ -20,24 +20,189 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   const [renderedTitle, setRenderedTitle] = useState('');
   const [renderedDescription, setRenderedDescription] = useState('');
 
-  // Safely parse JSON with error handling
+  /**
+   * Enhanced safe JSON parser with multiple fallback strategies
+   * Specifically handles problematic LaTeX escaping in JSON strings
+   */
   const safeJsonParse = (jsonString, fallback = null) => {
     if (!jsonString) return fallback;
     if (typeof jsonString !== 'string') return jsonString;
     
+    // First attempt: Straight parsing
     try {
       return JSON.parse(jsonString);
-    } catch (err) {
-      console.error("JSON Parse Error:", err);
-      setParseError(true);
-      return fallback;
+    } catch (firstErr) {
+      console.log("Initial JSON parse failed, starting repair process:", firstErr);
+      
+      // Enable this for detailed debugging if needed
+      if (firstErr.message.includes('position')) {
+        const posMatch = firstErr.message.match(/position (\d+)/);
+        if (posMatch && posMatch[1]) {
+          const pos = parseInt(posMatch[1], 10);
+          const start = Math.max(0, pos - 30);
+          const end = Math.min(jsonString.length, pos + 30);
+          console.log(`JSON error context (position ${pos}):`);
+          console.log(`...${jsonString.substring(start, pos)}👉${jsonString.substring(pos, pos+1)}👈${jsonString.substring(pos+1, end)}...`);
+        }
+      }
+      
+      // Second attempt: Pre-process the JSON string to fix common LaTeX/backslash issues
+      try {
+        // Pre-process to handle common LaTeX escaping issues
+        const processedString = preprocessLaTeXInJSON(jsonString);
+        return JSON.parse(processedString);
+      } catch (secondErr) {
+        console.error("Advanced repair failed:", secondErr);
+        
+        // Third attempt: Try direct extraction of examples array
+        try {
+          if (jsonString.startsWith('[') && jsonString.endsWith(']')) {
+            return extractExamplesManually(jsonString);
+          }
+        } catch (thirdErr) {
+          console.error("Manual array extraction failed:", thirdErr);
+        }
+        
+        // Final fallback: Try direct parsing after full backslash normalization
+        try {
+          // Last-resort approach: Double all backslashes
+          const fullyEscapedJson = jsonString.replace(/\\/g, '\\\\');
+          return JSON.parse(fullyEscapedJson);
+        } catch (finalErr) {
+          console.error("All JSON repair attempts failed:", finalErr);
+          setParseError(true);
+          return fallback;
+        }
+      }
     }
+  };
+
+  /**
+   * Pre-processes LaTeX commands in JSON to ensure proper escaping
+   */
+  const preprocessLaTeXInJSON = (jsonStr) => {
+    let result = jsonStr;
+    
+    // Fix specific patterns in your examples
+    // These specific replacements target the exact errors shown in your console
+    
+    // Fix \sqrt{\1 pattern which is causing the position 342/398/399 errors
+    result = result.replace(/\\sqrt\{\\1/g, '\\\\sqrt{1');
+    
+    // Fix other specific LaTeX patterns from your examples
+    result = result.replace(/\\sqrt\{/g, '\\\\sqrt{');
+    result = result.replace(/\\left\(/g, '\\\\left(');
+    result = result.replace(/\\right\)/g, '\\\\right)');
+    result = result.replace(/\\circ\\\)/g, '\\\\circ)');
+    result = result.replace(/\\circ\)/g, '\\\\circ)');
+    result = result.replace(/\\boxed\{/g, '\\\\boxed{');
+    
+    // Fix single backslash trigonometric functions
+    result = result.replace(/\\sin\(/g, '\\\\sin(');
+    result = result.replace(/\\cos\(/g, '\\\\cos(');
+    result = result.replace(/\\tan\(/g, '\\\\tan(');
+    
+    // Fix specific cases from your error logs at positions 22-24, 53, 76-77
+    result = result.replace(/\\\frac/g, '\\\\frac');
+    result = result.replace(/\\\left/g, '\\\\left');
+    result = result.replace(/\\\right/g, '\\\\right');
+    
+    // Fix general LaTeX command escaping patterns
+    result = result.replace(/\\([a-zA-Z]+|[\^_{}])/g, '\\\\$1');
+    
+    // Fix number escapes
+    result = result.replace(/\\([0-9])/g, '$1');
+    
+    // Fix LaTeX math delimiters
+    result = result.replace(/\\\[/g, '\\\\[');
+    result = result.replace(/\\\]/g, '\\\\]');
+    result = result.replace(/\\\(/g, '\\\\(');
+    result = result.replace(/\\\)/g, '\\\\)');
+    
+    // Remove over-escaping 
+    result = result.replace(/\\\\\\\\([a-zA-Z]+)/g, '\\\\$1');
+    result = result.replace(/\\\\\\\\/g, '\\\\');
+    
+    return result;
+  };
+
+  /**
+   * Extract examples by manually parsing the JSON array
+   * This is a last-resort method for heavily corrupted JSON
+   */
+  const extractExamplesManually = (jsonStr) => {
+    console.log("Attempting manual extraction of examples");
+    const examples = [];
+    
+    // Track object boundaries and nesting
+    let depth = 0;
+    let startPos = 0;
+    let inString = false;
+    let escaping = false;
+    let currentObjectText = '';
+    
+    // Skip the opening bracket
+    for (let i = 1; i < jsonStr.length - 1; i++) {
+      const char = jsonStr[i];
+      
+      // Handle string boundaries and escaping
+      if (char === '"' && !escaping) {
+        inString = !inString;
+      }
+      
+      if (char === '\\' && !escaping) {
+        escaping = true;
+        continue;
+      } else {
+        escaping = false;
+      }
+      
+      // Process structure when not inside a string
+      if (!inString) {
+        if (char === '{' && depth === 0) {
+          // Start of a new object
+          startPos = i;
+          depth++;
+        } else if (char === '{') {
+          depth++;
+        } else if (char === '}') {
+          depth--;
+          
+          // End of an object - try to process it
+          if (depth === 0) {
+            try {
+              currentObjectText = jsonStr.substring(startPos, i + 1);
+              
+              // Apply escaping fixes to this individual object
+              currentObjectText = preprocessLaTeXInJSON(currentObjectText);
+              
+              // Try to parse the fixed object
+              const exampleObj = JSON.parse(currentObjectText);
+              examples.push(exampleObj);
+            } catch (objErr) {
+              console.error(`Error parsing example object: ${objErr.message}`);
+              console.log(`Problematic object: ${currentObjectText.substring(0, 100)}...`);
+              
+              // Add a placeholder for failed examples
+              examples.push({
+                question: "Error: Could not parse this example",
+                options: {},
+                solution: "Data formatting error"
+              });
+            }
+          }
+        }
+      }
+    }
+    
+    console.log(`Manually extracted ${examples.length} examples`);
+    return examples;
   };
 
   // Parse string props into JSON objects with useMemo and error handling
   const knowledgePoint = React.useMemo(() => {
     try {
-      // Only do synchronous operations in useMemo
+      // Only parse examples, as that's what comes as a JSON string
       return {
         ...rawKnowledgePoint,
         examples: safeJsonParse(rawKnowledgePoint.examples, [])
@@ -80,60 +245,16 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
         }
       }
       
-      // Process and render detailed description
-      const newRenderedDescriptions = {};
-      if (knowledgePoint.detailedDescription) {
-        // Handle JSON object with Description field
-        if (typeof knowledgePoint.detailedDescription === 'object' && knowledgePoint.detailedDescription.Description) {
-          try {
-            const descriptionText = knowledgePoint.detailedDescription.Description;
-            const rendered = await renderFormula(descriptionText);
-            newRenderedDescriptions[currentLanguage] = rendered;
-          } catch (err) {
-            console.error("Error rendering LaTeX in description:", err);
-            newRenderedDescriptions[currentLanguage] = knowledgePoint.detailedDescription.Description;
-          }
-        }
-        // Handle string format for detailedDescription
-        else if (typeof knowledgePoint.detailedDescription === 'string') {
-          try {
-            const rendered = await renderFormula(knowledgePoint.detailedDescription);
-            newRenderedDescriptions[currentLanguage] = rendered;
-          } catch (err) {
-            console.error("Error rendering LaTeX in description string:", err);
-            newRenderedDescriptions[currentLanguage] = knowledgePoint.detailedDescription;
-          }
-        } 
-        // Keep backwards compatibility with older formats
-        else if (Array.isArray(knowledgePoint.detailedDescription)) {
-          // Handle array format
-          for (const desc of knowledgePoint.detailedDescription) {
-            if (desc && desc.content) {
-              try {
-                const rendered = await renderFormula(desc.content);
-                newRenderedDescriptions[desc.language] = rendered;
-              } catch (err) {
-                console.error("Error rendering LaTeX in array description:", err);
-                newRenderedDescriptions[desc.language] = desc.content;
-              }
-            }
-          }
-        } else if (typeof knowledgePoint.detailedDescription === 'object') {
-          // Handle object format with section keys
-          for (const [section, content] of Object.entries(knowledgePoint.detailedDescription)) {
-            if (typeof content === 'string') {
-              try {
-                const rendered = await renderFormula(content);
-                newRenderedDescriptions[section] = rendered;
-              } catch (err) {
-                console.error("Error rendering LaTeX in object description:", err);
-                newRenderedDescriptions[section] = content;
-              }
-            }
-          }
+      // Process and render detailed description - already in plain text, just render formulas
+      if (rawKnowledgePoint.detailed_description) {
+        try {
+          const rendered = await renderFormula(rawKnowledgePoint.detailed_description);
+          setRenderedDescriptions({ [currentLanguage]: rendered });
+        } catch (err) {
+          console.error("Error rendering LaTeX in detailed description:", err);
+          setRenderedDescriptions({ [currentLanguage]: rawKnowledgePoint.detailed_description });
         }
       }
-      setRenderedDescriptions(newRenderedDescriptions);
 
       // Render examples - ensure all LaTeX content is properly processed
       const newRenderedExamples = {};
@@ -346,7 +467,7 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
 
   return (
     <BaseDrawer
-      title={renderedTitle || (locale === 'zh' ? '知识点详情' : 'Knowledge Point Details')}
+      title={rawKnowledgePoint.title || (locale === 'zh' ? '知识点详情' : 'Knowledge Point Details')}
       open={open}
       onClose={onClose}
       width={800}

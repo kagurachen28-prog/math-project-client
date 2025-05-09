@@ -1,13 +1,4 @@
-import axios from 'axios';
-
-// Use environment variable with fallback to localhost for development
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8888/api';
-
-// Create axios instance with auth
-const apiClient = axios.create({
-  baseURL: API_BASE,
-  withCredentials: true // Enable sending cookies with all requests
-});
+import apiClient from '../utils/apiClient';
 
 // Cache storage for API responses
 const apiCache = {
@@ -19,60 +10,6 @@ const apiCache = {
   cacheExpiry: {},
   CACHE_DURATION: 5 * 60 * 1000, // 5 minutes in milliseconds
 };
-
-// Add auth interceptor
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-    console.log('Attached token to request:', token.substring(0, 20) + '...');
-  } else {
-    console.error('No auth token found in localStorage');
-  }
-  return config;
-});
-
-// Add response interceptor for error handling
-apiClient.interceptors.response.use(
-  response => response,
-  error => {
-    // Network or server connectivity errors
-    if (!error.response) {
-      console.error('Network Error: Unable to connect to the server');
-      // You could dispatch a global notification here or trigger a UI feedback
-      return Promise.reject({
-        message: 'Unable to connect to server. Please check your internet connection.',
-        originalError: error
-      });
-    }
-
-    const { status, data } = error.response;
-    console.error(`API Error: ${status}`, data);
-
-    // Handle different error status codes
-    switch (status) {
-      case 401: // Unauthorized
-        localStorage.removeItem('authToken');
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login?session_expired=true';
-        }
-        break;
-      case 403: // Forbidden
-        // Handle permission errors
-        break;
-      case 404: // Not Found
-        // Handle resource not found
-        break;
-      case 500: case 502: case 503: case 504: // Server errors
-        // Handle server errors
-        break;
-      default:
-        // Handle other errors
-        break;
-    }
-    return Promise.reject(error);
-  }
-);
 
 // New method to check if cache is valid
 const isCacheValid = (cacheKey) => {
