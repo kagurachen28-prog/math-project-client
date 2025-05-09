@@ -45,11 +45,12 @@ Math++ 是一个全面的数学学习和竞赛准备平台，专注于提供高�
 ## 技术栈
 
 - **前端框架**: React 19
+- **构建工具**: Vite 6
 - **UI 组件**: 
   - Ant Design 5.x
   - Ant Design Pro Components
   - ProCard, ProTable 等高级组件
-- **状态管理**: React Hooks
+- **状态管理**: React Hooks + Redux Toolkit
 - **路由**: React Router v7
 - **数学公式渲染**: KaTeX
 - **Markdown 渲染**: Marked + Highlight.js
@@ -83,6 +84,34 @@ npm start
 3. 构建生产版本
 ```bash
 npm run build
+```
+
+4. 预览生产构建
+```bash
+npm run preview
+```
+
+5. 运行测试
+```bash
+# 运行所有测试
+npm test
+
+# 运行特定测试
+npm run test:single "测试名称"
+
+# 运行特定文件的测试
+npm run test:file path/to/test/file.test.js
+```
+
+### 环境变量
+项目使用Vite的环境变量系统，详细请参见[VITE_MIGRATION_GUIDE.md](./VITE_MIGRATION_GUIDE.md)。
+
+环境变量应在代码中通过以下方式访问：
+```javascript
+import { getEnv } from './utils/envHelper';
+
+// 使用环境变量，提供默认值
+const apiUrl = getEnv('VITE_APP_API_URL', 'http://localhost:8888');
 ```
 
 ## 环境要求
