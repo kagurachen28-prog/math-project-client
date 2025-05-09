@@ -37,9 +37,9 @@
 - Implement card-based interfaces for content display
 - Use tabs for organizing different view modes (compact, categorized, detailed)
 - Provide toggle features for viewing raw vs rendered content
-- Implement consistent view options:
+- Implement consistent view options using i18n translations:
   ```jsx
-  <TabPane tab={locale === 'zh' ? "紧凑视图" : "Compact View"} key="compact">
+  <TabPane tab={t('components.viewModes.compact')} key="compact">
   ```
 - Follow established patterns for loading states:
   ```jsx
@@ -47,9 +47,9 @@
   ```
 
 ## Internationalization
-- Use the `useI18n` hook to access the current locale
-- Include both Chinese and English text options for all user-facing content
-- Format language conditionals as: `locale === 'zh' ? "中文" : "English"`
+- Never hard-code string literals in components
+- Always place all text strings in the i18n translation files
+- Use the `useI18n` hook to access translations
 - Group translations by component or feature
 - Maintain consistent terminology across languages
 
@@ -73,8 +73,29 @@
 ## Performance Considerations
 - Implement virtualization for long lists
 - Use pagination for data fetching (limit/offset pattern)
+- Implement both client-side and server-side pagination where appropriate
 - Memoize expensive calculations or rendering
 - Use proper loading states during asynchronous operations
 - Optimize re-renders with appropriate dependency arrays
 - Batch state updates where possible
 - Pre-render content that requires heavy processing (like LaTeX formulas)
+- Use React.memo for components that receive the same props frequently
+- Lazy load components that aren't needed for initial rendering
+
+## API Communication
+- Always use schema validation for API requests and responses
+- Look for corresponding schema files in the `schemas/` directory to verify data
+- Use try/catch blocks for all API calls with proper error handling
+- Implement data caching strategies where appropriate
+- Follow established patterns for loading and error states
+- Use consistent approach for handling API errors:
+  ```jsx
+  try {
+    const response = await apiCall(data);
+    // Process response
+  } catch (error) {
+    handleApiError(error);
+  }
+  ```
+- Validate data against schemas before sending to the server
+- Validate responses against schemas after receiving from the server
