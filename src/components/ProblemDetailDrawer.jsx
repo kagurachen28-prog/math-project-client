@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button, Radio, Space, Tag, Image, Typography, Divider, Tabs } from 'antd';
 import { renderFormula } from './FormulaUtils';
 import BaseDrawer from './common/BaseDrawer';
@@ -21,6 +21,7 @@ const ProblemDetailDrawer = ({ problem, onClose, open = false }) => {
   const [showSolution, setShowSolution] = useState(false);
   const [loading, setLoading] = useState(true);
   const { locale } = useI18n();
+  const startTimeRef = useRef(null);
 
   // 解析不同结构的题目，提取内容
   const extractProblemText = (obj) => {
@@ -60,6 +61,9 @@ const ProblemDetailDrawer = ({ problem, onClose, open = false }) => {
         setIsSubmitted(false);
         setIsCorrect(false);
         setShowSolution(false);
+        
+        // Record start time when problem is opened
+        startTimeRef.current = Date.now();
         
         const result = {
           statement: '',
@@ -175,16 +179,44 @@ const ProblemDetailDrawer = ({ problem, onClose, open = false }) => {
     renderContent();
   }, [problem]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!selectedOption) return;
     
     setIsSubmitted(true);
     
     // 使用渲染内容中的答案（已经在渲染时从不同位置提取）
     const correctAnswer = renderedContent.answer.toString().toLowerCase();
-    setIsCorrect(selectedOption.toLowerCase() === correctAnswer);
+    const isAnswerCorrect = selectedOption.toLowerCase() === correctAnswer;
+    setIsCorrect(isAnswerCorrect);
     
-    console.log(`提交答案: 选择=${selectedOption}, 正确答案=${correctAnswer}, 结果=${selectedOption.toLowerCase() === correctAnswer}`);
+    console.log(`提交答案: 选择=${selectedOption}, 正确答案=${correctAnswer}, 结果=${isAnswerCorrect}`);
+    
+    // Record the problem attempt
+    if (problem && problem.id && startTimeRef.current) {
+      const timeSpentSeconds = Math.round((Date.now() - startTimeRef.current) / 1000);
+      try {
+        const authToken = localStorage.getItem('authToken');
+        const response = await fetch('/api/user-progress/problems/attempt', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            problemId: problem.id,
+            answer: selectedOption,
+            isCorrect: isAnswerCorrect,
+            timeSpentSeconds
+          })
+        });
+        
+        if (!response.ok) {
+          console.error('Failed to record problem attempt');
+        }
+      } catch (error) {
+        console.error('Error recording problem attempt:', error);
+      }
+    }
   };
 
   const getDifficultyColor = (difficulty) => {

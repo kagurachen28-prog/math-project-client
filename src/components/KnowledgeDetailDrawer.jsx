@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Space, Button, Tabs, Card, Alert } from 'antd';
 import { renderFormula } from './FormulaUtils';
 import { useI18n } from '../i18n';
 import BaseDrawer from './common/BaseDrawer';
+import { useProgressTracking } from '../hooks/useProgressTracking';
 
 const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClose }) => {
   // Get the current locale from the website's language setting
@@ -19,6 +20,9 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
   const [parseError, setParseError] = useState(false);
   const [renderedTitle, setRenderedTitle] = useState('');
   const [renderedDescription, setRenderedDescription] = useState('');
+  const startTimeRef = useRef(null);
+  const knowledgeIdRef = useRef(null);
+  const { updateKnowledgeProgress } = useProgressTracking();
 
   /**
    * Enhanced safe JSON parser with multiple fallback strategies
@@ -217,6 +221,26 @@ const KnowledgeDetailDrawer = ({ knowledgePoint: rawKnowledgePoint, open, onClos
     }
   }, [rawKnowledgePoint]);
   
+  // Track when drawer opens/closes
+  useEffect(() => {
+    if (open && rawKnowledgePoint) {
+      startTimeRef.current = Date.now();
+      knowledgeIdRef.current = rawKnowledgePoint.id;
+      
+      // Mark as learning when opened
+      if (rawKnowledgePoint.id) {
+        updateKnowledgeProgress(rawKnowledgePoint.id, 'learning', 25, 0);
+      }
+    } else if (!open && startTimeRef.current && knowledgeIdRef.current) {
+      // Update progress when closed
+      const timeSpentMinutes = Math.round((Date.now() - startTimeRef.current) / 60000);
+      if (timeSpentMinutes > 0) {
+        updateKnowledgeProgress(knowledgeIdRef.current, 'learning', 50, timeSpentMinutes);
+      }
+      startTimeRef.current = null;
+    }
+  }, [open, rawKnowledgePoint, updateKnowledgeProgress]);
+
   useEffect(() => {
     const renderAllContent = async () => {
       setLoading(true);

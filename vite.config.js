@@ -9,11 +9,19 @@ export default defineConfig({
     react(),
     svgr(), // 处理 SVG 文件
   ],
+  css: {
+    postcss: false, // Disable PostCSS
+  },
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'), // 设置 @ 别名指向 src 目录
     },
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+  },
+  define: {
+    // Define global constants to prevent node module issues
+    'process.env': {},
+    global: 'globalThis',
   },
   esbuild: {
     loader: 'jsx',
@@ -25,6 +33,7 @@ export default defineConfig({
         '.js': 'jsx',
       },
     },
+    include: ['react', 'react-dom', 'antd'],
   },
   // 设置开发服务器代理，对应 CRA 的 proxy 配置
   server: {
@@ -42,6 +51,14 @@ export default defineConfig({
   build: {
     outDir: 'build', // 输出目录与 CRA 保持一致
     sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd', '@ant-design/icons'],
+        },
+      },
+    },
   },
   // 环境变量前缀，同时支持VITE_APP_和REACT_APP_前缀
   envPrefix: ['VITE_APP_', 'REACT_APP_'],

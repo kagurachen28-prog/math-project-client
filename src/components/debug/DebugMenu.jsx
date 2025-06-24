@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { Button, Dropdown, Menu, message, Modal } from 'antd';
-import { BugOutlined, ClearOutlined } from '@ant-design/icons';
+import React, { useState, useEffect } from 'react';
+import { Button, Dropdown, Menu, message, Modal, Switch } from 'antd';
+import { BugOutlined, ClearOutlined, DashboardOutlined } from '@ant-design/icons';
 import { useI18n } from '../../i18n';
 import LaTeXTestPanel from './LaTeXTestPanel';
 import CardsTestPanel from './CardsTestPanel';
 import CacheClearPanel from './CacheClearPanel';
+import AdminStatusDebugPanel from './AdminStatusDebugPanel';
 import { clearCache } from '../../api/mathService';
 
 /**
@@ -14,11 +15,12 @@ import { clearCache } from '../../api/mathService';
  * @param {Object} props.style - 额外的样式对象
  * @param {string} props.dropdownPlacement - 下拉菜单显示方向
  */
-const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRight' }) => {
+const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottom' }) => {
   const { t } = useI18n();
   const [isTestPanelVisible, setIsTestPanelVisible] = useState(false);
   const [isCardsTestPanelVisible, setIsCardsTestPanelVisible] = useState(false);
   const [isCacheClearPanelVisible, setIsCacheClearPanelVisible] = useState(false);
+  const [isAdminStatusPanelVisible, setIsAdminStatusPanelVisible] = useState(false);
 
   const showTestPanel = () => {
     setIsTestPanelVisible(true);
@@ -42,6 +44,14 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRi
 
   const hideCacheClearPanel = () => {
     setIsCacheClearPanelVisible(false);
+  };
+
+  const showAdminStatusPanel = () => {
+    setIsAdminStatusPanelVisible(true);
+  };
+
+  const hideAdminStatusPanel = () => {
+    setIsAdminStatusPanelVisible(false);
   };
 
   // Quick clearAll handler for direct menu action
@@ -68,6 +78,12 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRi
       key: 'cards',
       label: t('debug.cards'),
       onClick: showCardsTestPanel,
+    },
+    {
+      key: 'adminDebug',
+      label: t('debug.adminDebug.title'),
+      icon: <DashboardOutlined />,
+      onClick: showAdminStatusPanel,
     },
     {
       key: 'clearCache',
@@ -127,6 +143,11 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottomRi
         visible={isCacheClearPanelVisible}
         onClose={hideCacheClearPanel}
       />
+      
+      <AdminStatusDebugPanel
+        visible={isAdminStatusPanelVisible}
+        onClose={hideAdminStatusPanel}
+      />
     </>
   );
 };
@@ -138,7 +159,7 @@ export const IconOnlyDebugMenu = (props) => {
   return <DebugMenu 
     iconOnly={true} 
     style={{ padding: '8px 6px', minWidth: '40px', height: '36px' }}
-    dropdownPlacement="right"
+    dropdownPlacement="bottom"
     {...props} 
   />;
 };

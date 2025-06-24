@@ -6,7 +6,8 @@ import {
 import { 
   PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, 
   ShareAltOutlined, GlobalOutlined, LockOutlined, EyeOutlined,
-  CopyOutlined 
+  CopyOutlined, BuildOutlined, TrophyOutlined, BarChartOutlined,
+  DashboardOutlined, RobotOutlined 
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import * as examService from '../api/examService';
@@ -14,13 +15,12 @@ import ExamPermissionModal from '../components/ExamPermissionModal';
 import { useI18n } from '../i18n';
 
 const { Option } = Select;
-const { TabPane } = Tabs;
 
 const ExamsManager = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-  const [activeTab, setActiveTab] = useState('mock'); // Changed from 'official' to 'mock'
+  const [activeTab, setActiveTab] = useState('mock');
   const [competitions, setCompetitions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -37,67 +37,18 @@ const ExamsManager = () => {
   });
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
-  
-  // Fetch user info
-  useEffect(() => {
-    const fetchUserInfo = async () => {
-      try {
-        // Get user ID from localStorage or your auth service
-        const userId = localStorage.getItem('user_id');
-        const userRoles = JSON.parse(localStorage.getItem('user_roles') || '[]');
-        
-        if (userId) {
-          setUser({
-            id: userId,
-            roles: userRoles
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching user info:', error);
-        // Continue without user info
-      }
-    };
-    
-    fetchUserInfo();
-  }, []);
-  
-  // Fetch competitions for select dropdown
-  useEffect(() => {
-    const fetchCompetitions = async () => {
-      try {
-        const response = await fetch('/api/competitions');
-        const data = await response.json();
-        setCompetitions(data);
-      } catch (error) {
-        console.error('Error fetching competitions:', error);
-      }
-    };
-    
-    fetchCompetitions();
-  }, []);
-  
-  // Fetch exams when tab changes
-  useEffect(() => {
-    fetchExams(activeTab);
-    
-    // Also fetch available users for sharing (only needed for non-official exams)
-    if (activeTab !== 'official') {
-      fetchAvailableUsers();
-    }
-  }, [activeTab, fetchExams]);
-  
+
+  // Function definitions first
   const fetchExams = async (examType) => {
     setLoading(true);
     
     try {
-      // Convert from UI type to API type
       const apiExamType = examType === 'aiGenerated' ? 'ai_generated' : examType;
       
-      // Use the new unified examService instead of axios
       const data = await examService.getExams({
         type: apiExamType,
-        user_id: user?.id, // Filter by user for non-official exams
-        forceRefresh: true // Force a fresh fetch
+        user_id: user?.id,
+        forceRefresh: true
       });
       
       setExams(prev => ({
@@ -105,7 +56,6 @@ const ExamsManager = () => {
         [examType]: data
       }));
       
-      // Pre-check permissions for loaded exams
       if (user) {
         prefetchExamPermissions(data, apiExamType);
       }
@@ -116,8 +66,7 @@ const ExamsManager = () => {
       setLoading(false);
     }
   };
-  
-  // Prefetch permissions for all exams to avoid checking per-row
+
   const prefetchExamPermissions = async (examsList, type) => {
     const permissions = {};
     
@@ -140,7 +89,7 @@ const ExamsManager = () => {
       ...permissions
     }));
   };
-  
+
   const fetchAvailableUsers = async () => {
     try {
       const response = await fetch('/api/users');
@@ -150,32 +99,73 @@ const ExamsManager = () => {
       console.error('Error fetching available users:', error);
     }
   };
-  
+
+  // Effects
+  useEffect(() => {
+    const fetchUserInfo = async () => {
+      try {
+        const userId = localStorage.getItem('user_id');
+        const userRoles = JSON.parse(localStorage.getItem('user_roles') || '[]');
+        
+        if (userId) {
+          setUser({
+            id: userId,
+            roles: userRoles
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching user info:', error);
+      }
+    };
+    
+    fetchUserInfo();
+  }, []);
+
+  useEffect(() => {
+    const fetchCompetitions = async () => {
+      try {
+        const response = await fetch('/api/competitions');
+        const data = await response.json();
+        setCompetitions(data);
+      } catch (error) {
+        console.error('Error fetching competitions:', error);
+      }
+    };
+    
+    fetchCompetitions();
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchExams(activeTab);
+      
+      if (activeTab !== 'official') {
+        fetchAvailableUsers();
+      }
+    }
+  }, [activeTab, user]);
+
+  // Handler functions
   const handleTabChange = (key) => {
     setActiveTab(key);
   };
-  
+
   const handleCreate = async () => {
     try {
       const values = await createForm.validateFields();
       setLoading(true);
       
-      // Convert the UI tab type to API type
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      
-      // Add the exam type to the data
       const examData = {
         ...values,
         type: examType,
         user_id: user?.id
       };
       
-      // Use the new unified createExam method
       const createdExam = await examService.createExam(examData);
       
       message.success(t('exams.createSuccess'));
       
-      // Update the exams list
       setExams(prev => ({
         ...prev,
         [activeTab]: [...prev[activeTab], createdExam]
@@ -190,28 +180,23 @@ const ExamsManager = () => {
       setLoading(false);
     }
   };
-  
+
   const handleEdit = async () => {
     try {
       const values = await editForm.validateFields();
       setLoading(true);
       
-      // Convert the UI tab type to API type
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      
-      // Add the exam type to the data
       const examData = {
         ...values,
         type: examType,
         id: selectedExam.id
       };
       
-      // Use the new unified updateExam method
       const updatedExam = await examService.updateExam(selectedExam.id, examData);
       
       message.success(t('exams.updateSuccess'));
       
-      // Update the exams list
       setExams(prev => ({
         ...prev,
         [activeTab]: prev[activeTab].map(exam => 
@@ -228,22 +213,18 @@ const ExamsManager = () => {
       setLoading(false);
     }
   };
-  
+
   const handleDelete = async () => {
     if (!selectedExam) return;
     
     try {
       setLoading(true);
       
-      // Convert the UI tab type to API type
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      
-      // Use the new unified deleteExam method
       await examService.deleteExam(selectedExam.id, examType);
       
       message.success(t('exams.deleteSuccess'));
       
-      // Update the exams list
       setExams(prev => ({
         ...prev,
         [activeTab]: prev[activeTab].filter(exam => exam.id !== selectedExam.id)
@@ -258,7 +239,7 @@ const ExamsManager = () => {
       setLoading(false);
     }
   };
-  
+
   const handleOpenCreateModal = () => {
     setSelectedExam(null);
     createForm.resetFields();
@@ -268,20 +249,16 @@ const ExamsManager = () => {
     });
     setCreateModalVisible(true);
   };
-  
+
   const handleOpenEditModal = async (exam) => {
     setSelectedExam(exam);
     
     try {
       setLoading(true);
       
-      // Convert the UI tab type to API type
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      
-      // Get the full exam data with all fields
       const fullExamData = await examService.getExamById(exam.id, examType, { forceRefresh: true });
       
-      // Set the form values
       editForm.setFieldsValue({
         ...fullExamData,
         competition_id: fullExamData.competition_id,
@@ -296,12 +273,12 @@ const ExamsManager = () => {
       setLoading(false);
     }
   };
-  
+
   const handleOpenDeleteConfirm = (exam) => {
     setSelectedExam(exam);
     setDeleteConfirmVisible(true);
   };
-  
+
   const handleShareExam = (exam) => {
     setSelectedExam({
       ...exam,
@@ -309,28 +286,58 @@ const ExamsManager = () => {
     });
     setPermissionModalVisible(true);
   };
-  
+
   const handlePermissionChanged = () => {
-    // Refresh the exam list to update visibility states
     fetchExams(activeTab);
   };
-  
+
   const handleViewExam = (exam) => {
     const examType = activeTab === 'aiGenerated' ? 'ai-generated' : activeTab;
     navigate(`/exams/${examType}/${exam.id}`);
   };
-  
+
+  const handleBuildExam = (exam) => {
+    navigate(`/exams/builder/${exam.id}`);
+  };
+
+  const handleViewAnalytics = (exam) => {
+    navigate(`/exams/analytics/${exam.id}`);
+  };
+
+  const handleCreateAndBuild = async () => {
+    try {
+      const values = await createForm.validateFields();
+      setLoading(true);
+      
+      const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
+      const examData = {
+        ...values,
+        type: examType,
+        user_id: user?.id
+      };
+      
+      const createdExam = await examService.createExam(examData);
+      
+      message.success(t('exams.createSuccess'));
+      navigate(`/exams/builder/${createdExam.id}`);
+      
+      setCreateModalVisible(false);
+      createForm.resetFields();
+    } catch (error) {
+      console.error('Error creating exam:', error);
+      message.error(t('exams.createError'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleDuplicateExam = async (exam) => {
     try {
       setLoading(true);
       
-      // Convert the UI tab type to API type
       const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      
-      // Get full exam details
       const fullExam = await examService.getExamById(exam.id, examType);
       
-      // Create a duplicate with a new title
       const duplicateData = {
         ...fullExam,
         title: `${fullExam.title} (${t('exams.copy')})`,
@@ -338,15 +345,12 @@ const ExamsManager = () => {
         type: examType
       };
       
-      // Remove the ID so a new one is created
       delete duplicateData.id;
       
-      // Use the unified createExam method
       const createdExam = await examService.createExam(duplicateData);
       
       message.success(t('exams.duplicateSuccess'));
       
-      // Update the exams list
       setExams(prev => ({
         ...prev,
         [activeTab]: [...prev[activeTab], createdExam]
@@ -358,12 +362,12 @@ const ExamsManager = () => {
       setLoading(false);
     }
   };
-  
+
   const getCurrentYear = () => {
     return new Date().getFullYear();
   };
-  
-  // Common columns for all exam types
+
+  // Column definitions
   const getCommonColumns = () => [
     {
       title: t('exams.title'),
@@ -398,21 +402,7 @@ const ExamsManager = () => {
       render: (text) => `${text} ${t('exams.minutes')}`
     }
   ];
-  
-  /* Keeping this function for potential future use
-  // Official exam specific columns
-  const getOfficialColumns = () => [
-    ...getCommonColumns(),
-    {
-      title: t('exams.paperType'),
-      dataIndex: 'paper_type',
-      key: 'paper_type',
-    },
-    // ...rest of official columns...
-  ];
-  */
-  
-  // Mock exam specific columns with permission control
+
   const getMockColumns = () => [
     ...getCommonColumns(),
     {
@@ -441,26 +431,46 @@ const ExamsManager = () => {
         return (
           <Space size="small">
             {(permissions.edit || isOwner || isAdmin) && (
-              <Tooltip title={t('exams.edit')}>
-                <Button 
-                  type="primary" 
-                  size="small" 
-                  icon={<EditOutlined />} 
-                  onClick={() => handleOpenEditModal(record)} 
-                />
-              </Tooltip>
+              <>
+                <Tooltip title={t('exams.build')}>
+                  <Button 
+                    type="primary" 
+                    size="small" 
+                    icon={<BuildOutlined />} 
+                    onClick={() => handleBuildExam(record)} 
+                  />
+                </Tooltip>
+                <Tooltip title={t('exams.edit')}>
+                  <Button 
+                    type="default" 
+                    size="small" 
+                    icon={<EditOutlined />} 
+                    onClick={() => handleOpenEditModal(record)} 
+                  />
+                </Tooltip>
+              </>
             )}
             
             {(isOwner || isAdmin) && (
-              <Tooltip title={t('exams.delete')}>
-                <Button 
-                  type="primary" 
-                  danger
-                  size="small" 
-                  icon={<DeleteOutlined />} 
-                  onClick={() => handleOpenDeleteConfirm(record)} 
-                />
-              </Tooltip>
+              <>
+                <Tooltip title={t('exams.analytics')}>
+                  <Button 
+                    type="default" 
+                    size="small" 
+                    icon={<BarChartOutlined />} 
+                    onClick={() => handleViewAnalytics(record)} 
+                  />
+                </Tooltip>
+                <Tooltip title={t('exams.delete')}>
+                  <Button 
+                    type="primary" 
+                    danger
+                    size="small" 
+                    icon={<DeleteOutlined />} 
+                    onClick={() => handleOpenDeleteConfirm(record)} 
+                  />
+                </Tooltip>
+              </>
             )}
             
             <Tooltip title={t('exams.view')}>
@@ -498,101 +508,15 @@ const ExamsManager = () => {
       },
     }
   ];
-  
-  // AI-generated exam specific columns with permission control
-  const getAIGeneratedColumns = () => [
-    ...getCommonColumns(),
-    {
-      title: t('exams.model'),
-      dataIndex: 'model_version',
-      key: 'model_version',
-    },
-    {
-      title: t('exams.visibility'),
-      dataIndex: 'is_public',
-      key: 'is_public',
-      render: (isPublic) => (
-        <Tag color={isPublic ? 'green' : 'orange'} icon={isPublic ? <GlobalOutlined /> : <LockOutlined />}>
-          {isPublic ? t('exams.public') : t('exams.private')}
-        </Tag>
-      )
-    },
-    {
-      title: t('exams.actions'),
-      key: 'action',
-      render: (_, record) => {
-        const permissions = examPermissions[record.id] || { edit: false, delete: false, share: false };
-        const isOwner = user?.id === record.user_id;
-        const isAdmin = user?.roles?.includes('admin');
-        
-        return (
-          <Space size="small">
-            {(permissions.edit || isOwner || isAdmin) && (
-              <Tooltip title={t('exams.edit')}>
-                <Button 
-                  type="primary" 
-                  size="small" 
-                  icon={<EditOutlined />} 
-                  onClick={() => handleOpenEditModal(record)} 
-                />
-              </Tooltip>
-            )}
-            
-            {(isOwner || isAdmin) && (
-              <Tooltip title={t('exams.delete')}>
-                <Button 
-                  type="primary" 
-                  danger
-                  size="small" 
-                  icon={<DeleteOutlined />} 
-                  onClick={() => handleOpenDeleteConfirm(record)} 
-                />
-              </Tooltip>
-            )}
-            
-            <Tooltip title={t('exams.view')}>
-              <Button 
-                type="default" 
-                size="small" 
-                icon={<EyeOutlined />} 
-                onClick={() => handleViewExam(record)} 
-              />
-            </Tooltip>
-            
-            {(isOwner || isAdmin) && (
-              <Tooltip title={t('exams.duplicate')}>
-                <Button 
-                  type="default" 
-                  size="small" 
-                  icon={<CopyOutlined />} 
-                  onClick={() => handleDuplicateExam(record)} 
-                />
-              </Tooltip>
-            )}
-            
-            {(permissions.share || isOwner || isAdmin) && (
-              <Tooltip title={t('exams.permissions.share')}>
-                <Button 
-                  type="default" 
-                  size="small" 
-                  icon={<ShareAltOutlined />} 
-                  onClick={() => handleShareExam(record)} 
-                />
-              </Tooltip>
-            )}
-          </Space>
-        );
-      },
-    }
-  ];
-  
+
+  const getAIGeneratedColumns = () => getMockColumns();
+
   const renderExamForm = (form, isEdit = false) => {
-    // Common form fields for all exam types
     const commonFields = (
       <>
         <Form.Item name="competition_id" label={t('exams.competition')} rules={[{ required: true }]}>
           <Select placeholder={t('exams.selectCompetition')}>
-            {competitions.map(comp => (
+            {competitions && Array.isArray(competitions) && competitions.map(comp => (
               <Option key={comp.id} value={comp.id}>{comp.name}</Option>
             ))}
           </Select>
@@ -616,19 +540,6 @@ const ExamsManager = () => {
       </>
     );
     
-    // Official exam specific fields
-    if (activeTab === 'official') {
-      return (
-        <>
-          {commonFields}
-          <Form.Item name="paper_type" label={t('exams.paperType')} rules={[{ required: true }]}>
-            <Input placeholder="A, B, ..." />
-          </Form.Item>
-        </>
-      );
-    }
-    
-    // Mock exam specific fields
     if (activeTab === 'mock') {
       return (
         <>
@@ -640,7 +551,6 @@ const ExamsManager = () => {
       );
     }
     
-    // AI-generated exam specific fields
     return (
       <>
         {commonFields}
@@ -658,35 +568,118 @@ const ExamsManager = () => {
       </>
     );
   };
-  
+
   return (
     <div className="exams-manager">
-      <Tabs activeKey={activeTab} onChange={handleTabChange}>
-        {/* Official exams tab removed as requested */}
-        
-        <TabPane tab={t('exams.mockExams')} key="mock">
-          <div style={{ marginBottom: 16 }}>
+      <div style={{ marginBottom: 16, textAlign: 'right' }}>
+        <Space>
+          <Button
+            type="primary"
+            icon={<RobotOutlined />}
+            onClick={() => navigate('/exams/generator')}
+          >
+            {t('exams.aiGenerator')}
+          </Button>
+          <Button
+            icon={<DashboardOutlined />}
+            onClick={() => navigate('/welcome')}
+          >
+            {t('exams.viewDashboard')}
+          </Button>
+        </Space>
+      </div>
+      <Tabs 
+        activeKey={activeTab} 
+        onChange={handleTabChange}
+        items={[
+          {
+            key: 'mock',
+            label: t('exams.mockExams'),
+            children: (
+              <>
+                <div style={{ marginBottom: 16 }}>
             {user && (
-              <Button 
-                type="primary" 
-                icon={<PlusOutlined />} 
-                onClick={handleOpenCreateModal}
-              >
-                {t('exams.createMock')}
-              </Button>
+              <Space>
+                <Button 
+                  type="primary" 
+                  icon={<PlusOutlined />} 
+                  onClick={handleOpenCreateModal}
+                >
+                  {t('exams.createMock')}
+                </Button>
+                <Tooltip title={t('exams.quickActions')}>
+                  <Dropdown
+                    menu={{
+                      items: [
+                        {
+                          key: 'amc8',
+                          label: t('exams.templates.amc8'),
+                          icon: <TrophyOutlined />,
+                          onClick: () => {
+                            createForm.setFieldsValue({
+                              competition_id: competitions && Array.isArray(competitions) ? competitions.find(c => c.abbreviation === 'AMC 8')?.id : null,
+                              duration_minutes: 40,
+                              year: new Date().getFullYear(),
+                              title: `AMC 8 Mock Exam - ${new Date().toLocaleDateString()}`
+                            });
+                            setCreateModalVisible(true);
+                          }
+                        },
+                        {
+                          key: 'amc10',
+                          label: t('exams.templates.amc10'),
+                          icon: <TrophyOutlined />,
+                          onClick: () => {
+                            createForm.setFieldsValue({
+                              competition_id: competitions && Array.isArray(competitions) ? competitions.find(c => c.abbreviation === 'AMC 10')?.id : null,
+                              duration_minutes: 75,
+                              year: new Date().getFullYear(),
+                              title: `AMC 10 Mock Exam - ${new Date().toLocaleDateString()}`
+                            });
+                            setCreateModalVisible(true);
+                          }
+                        },
+                        {
+                          key: 'amc12',
+                          label: t('exams.templates.amc12'),
+                          icon: <TrophyOutlined />,
+                          onClick: () => {
+                            createForm.setFieldsValue({
+                              competition_id: competitions && Array.isArray(competitions) ? competitions.find(c => c.abbreviation === 'AMC 12')?.id : null,
+                              duration_minutes: 75,
+                              year: new Date().getFullYear(),
+                              title: `AMC 12 Mock Exam - ${new Date().toLocaleDateString()}`
+                            });
+                            setCreateModalVisible(true);
+                          }
+                        }
+                      ]
+                    }}
+                  >
+                    <Button icon={<EllipsisOutlined />}>
+                      {t('exams.quickCreate')}
+                    </Button>
+                  </Dropdown>
+                </Tooltip>
+              </Space>
             )}
           </div>
           
-          <Table 
-            columns={getMockColumns()} 
-            dataSource={exams.mock} 
-            rowKey="id"
-            loading={loading && activeTab === 'mock'}
-          />
-        </TabPane>
-        
-        <TabPane tab={t('exams.aiGeneratedExams')} key="aiGenerated">
-          <div style={{ marginBottom: 16 }}>
+                <Table 
+                  columns={getMockColumns()} 
+                  dataSource={exams.mock} 
+                  rowKey="id"
+                  loading={loading && activeTab === 'mock'}
+                />
+              </>
+            )
+          },
+          {
+            key: 'aiGenerated',
+            label: t('exams.aiGeneratedExams'),
+            children: (
+              <>
+                <div style={{ marginBottom: 16 }}>
             {user && (
               <Button 
                 type="primary" 
@@ -698,14 +691,17 @@ const ExamsManager = () => {
             )}
           </div>
           
-          <Table 
-            columns={getAIGeneratedColumns()} 
-            dataSource={exams.aiGenerated} 
-            rowKey="id"
-            loading={loading && activeTab === 'aiGenerated'}
-          />
-        </TabPane>
-      </Tabs>
+                <Table 
+                  columns={getAIGeneratedColumns()} 
+                  dataSource={exams.aiGenerated} 
+                  rowKey="id"
+                  loading={loading && activeTab === 'aiGenerated'}
+                />
+              </>
+            )
+          }
+        ]}
+      />
       
       {/* Create Exam Modal */}
       <Modal
@@ -718,11 +714,19 @@ const ExamsManager = () => {
           </Button>,
           <Button 
             key="create" 
-            type="primary" 
             onClick={handleCreate}
             loading={loading}
           >
             {t('common.create')}
+          </Button>,
+          <Button 
+            key="createAndBuild" 
+            type="primary" 
+            icon={<BuildOutlined />}
+            onClick={handleCreateAndBuild}
+            loading={loading}
+          >
+            {t('exams.createAndBuild')}
           </Button>
         ]}
       >

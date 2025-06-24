@@ -1,0 +1,127 @@
+/* ExamBuilder.css */
+
+.exam-builder {
+  min-height: 100vh;
+  background-color: #f0f2f5;
+}
+
+.exam-builder-content {
+  padding: 24px;
+}
+
+.exam-builder-header {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  margin-bottom: 24px;
+}
+
+.exam-problem-item {
+  transition: all 0.3s ease;
+  border: 1px solid #e8e8e8;
+}
+
+.exam-problem-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-color: #d9d9d9;
+}
+
+.exam-problem-item.dragging {
+  opacity: 0.5;
+  transform: scale(0.98);
+}
+
+.problem-drawer .ant-drawer-body {
+  padding-top: 16px;
+}
+
+.problem-filters {
+  background: #fafafa;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.exam-stats-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.exam-stats-card .ant-card-head {
+  color: white;
+  border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.exam-stats-card .ant-typography {
+  color: white !important;
+}
+
+.problem-preview-modal .ant-modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* Drag handle styling */
+.drag-handle {
+  cursor: grab;
+  color: #999;
+  transition: color 0.2s;
+}
+
+.drag-handle:hover {
+  color: #666;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+  color: #333;
+}
+
+/* Empty state */
+.exam-builder-empty {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.exam-builder-empty .ant-empty-image {
+  height: 120px;
+}
+
+/* Statistics section */
+.exam-statistics {
+  background: #f5f5f5;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.exam-statistics .ant-row {
+  padding: 8px 0;
+}
+
+.exam-statistics .ant-row:not(:last-child) {
+  border-bottom: 1px solid #e8e8e8;
+}
+
+/* Problem table in drawer */
+.problem-selection-table .ant-table-row-selected {
+  background-color: #e6f7ff;
+}
+
+.problem-selection-table .ant-tag {
+  margin: 2px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .exam-builder-content {
+    padding: 16px;
+  }
+  
+  .exam-builder-header .ant-space-item {
+    margin-bottom: 8px;
+  }
+  
+  .problem-drawer {
+    width: 100% !important;
+  }
+}

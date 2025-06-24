@@ -23,6 +23,7 @@ import {
   Spin,
   Tag
 } from 'antd';
+import { useProgressTracking } from '../hooks/useProgressTracking';
 import { 
   ClockCircleOutlined, 
   UnorderedListOutlined,
@@ -53,6 +54,7 @@ const OnlineExamSystem = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { examType, examId } = useParams();
+  const { recordExamAttempt } = useProgressTracking();
   
   // Call the hook unconditionally
   const themeContext = useTheme();
@@ -292,6 +294,24 @@ const OnlineExamSystem = () => {
         localStorage.setItem('exam_results', JSON.stringify(examResult));
       } catch (e) {
         console.error('Error saving exam results to localStorage:', e);
+      }
+      
+      // Record exam attempt in database
+      try {
+        const timeSpentMinutes = Math.round((75 * 60 - timeLeft) / 60);
+        await recordExamAttempt({
+          examId: examId,
+          examType: examType,
+          score: score,
+          totalScore: questions.length * 5,
+          percentage: (score / (questions.length * 5)) * 100,
+          timeSpentMinutes: timeSpentMinutes,
+          completed: true,
+          completedAt: new Date().toISOString(),
+          answers: answers
+        });
+      } catch (error) {
+        console.error('Failed to record exam attempt:', error);
       }
       
       // 跳转到结果页面

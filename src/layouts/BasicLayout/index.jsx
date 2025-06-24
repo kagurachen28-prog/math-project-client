@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   BookOutlined, 
   UserOutlined,
@@ -6,6 +6,7 @@ import {
   LogoutOutlined,
   FileTextOutlined,
   DatabaseOutlined,
+  DashboardOutlined,
 } from '@ant-design/icons';
 import {
   ProConfigProvider,
@@ -17,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import NavButtonGroup from '../../components/common/NavButtonGroup';
 import { useI18n } from '../../i18n';
 import { useTheme } from '../../context/ThemeContext';
+import { useAdminCheck } from '../../hooks/useAdminCheck';
 
 /**
  * BasicLayout - Main layout component following Ant Design Pro principles
@@ -37,6 +39,51 @@ const BasicLayout = ({
     layout: 'mix',
     splitMenus: false,
   });
+  const [userRoles, setUserRoles] = useState([]);
+  const { isAdmin, recheckAdmin } = useAdminCheck(username);
+  
+  // Quick check for known admin users
+  const userEmail = localStorage.getItem('user_email');
+  const isKnownAdmin = userEmail === 'xingjingx@gmail.com' || userEmail === 'admin';
+
+  // Check user roles on mount and when username changes
+  useEffect(() => {
+    const checkUserRoles = () => {
+      const roles = JSON.parse(localStorage.getItem('user_roles') || '[]');
+      console.log('BasicLayout: Checking user roles:', roles);
+      setUserRoles(roles);
+    };
+
+    // Check roles initially
+    checkUserRoles();
+
+    // Listen for storage changes (for when roles are updated in another tab)
+    const handleStorageChange = (e) => {
+      if (e.key === 'user_roles' || e.key === null) { // null means all storage was cleared
+        console.log('Storage event detected, rechecking roles');
+        checkUserRoles();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Also listen for custom events for same-window updates
+    const handleRoleUpdate = () => {
+      console.log('Role update event detected');
+      checkUserRoles();
+    };
+    window.addEventListener('roleUpdate', handleRoleUpdate);
+
+    // Recheck admin status after a short delay when username changes
+    if (username) {
+      setTimeout(recheckAdmin, 100);
+    }
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('roleUpdate', handleRoleUpdate);
+    };
+  }, [username]); // Re-check when username changes (after login)
 
   // Menu route definitions - moved from MainApp
   const getFormulaRoutes = (t) => ({
@@ -118,16 +165,16 @@ const BasicLayout = ({
     icon: <BookOutlined />,
   });
 
-  const getExamsRoutes = (t) => ({
-    path: '/exams',
-    name: t('exams.examManagement'),
-    icon: <FileTextOutlined />,
-  });
-
   const getSchemaEditorRoutes = (t) => ({
     path: '/admin/schema-editor',
-    name: '验证规则编辑器',
+    name: t('admin.schemaEditor.title'),
     icon: <DatabaseOutlined />,
+  });
+
+  const getAdminDashboardRoutes = (t) => ({
+    path: '/admin',
+    name: t('admin.dashboard.title'),
+    icon: <DashboardOutlined />,
   });
 
   const routes = {
@@ -143,7 +190,6 @@ const BasicLayout = ({
       getOnlineExamRoutes(t),
       getPastPapersRoutes(t),
       getCompetitionsRoutes(t),
-      getExamsRoutes(t),
       getSchemaEditorRoutes(t),
     ],
   };
@@ -186,15 +232,36 @@ const BasicLayout = ({
               src: 'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
               size: 'medium',
               title: username,
-              render: (_, dom) => (
-                <Dropdown
-                  menu={{
-                    items: [
+              render: (_, dom) => {
+                const showAdminMenu = userRoles.includes('admin') || isAdmin || isKnownAdmin;
+                console.log('=== Admin Menu Debug ===');
+                console.log('Username:', username);
+                console.log('User Email:', userEmail);
+                console.log('User Roles:', userRoles);
+                console.log('isAdmin (from hook):', isAdmin);
+                console.log('isKnownAdmin:', isKnownAdmin);
+                console.log('Show Admin Menu?', showAdminMenu);
+                console.log('========================');
+                
+                return (
+                  <Dropdown
+                    menu={{
+                      items: [
+                        {
+                          key: 'profile',
+                          icon: <UserOutlined />,
+                          label: t('profile.userProfile'),
+                          onClick: () => handleMenuItemClick('/settings/profile'),
+                        },
+                        // Show admin dashboard for admin users
+                        ...(userRoles.includes('admin') || isAdmin || isKnownAdmin ? [{
+                          key: 'admin',
+                          icon: <DashboardOutlined />,
+                          label: t('admin.dashboard.title'),
+                          onClick: () => handleMenuItemClick('/admin'),
+                        }] : []),
                       {
-                        key: 'profile',
-                        icon: <UserOutlined />,
-                        label: t('profile.userProfile'),
-                        onClick: () => handleMenuItemClick('/settings/profile'),
+                        type: 'divider',
                       },
                       {
                         key: 'logout',
@@ -208,7 +275,8 @@ const BasicLayout = ({
                 >
                   {dom}
                 </Dropdown>
-              ),
+                );
+              },
             }}
             actionsRender={() => [
               <NavButtonGroup key="nav-button-group" />
