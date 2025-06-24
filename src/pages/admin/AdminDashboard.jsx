@@ -17,6 +17,7 @@ import {
 import { Line, Column, Pie } from '@ant-design/plots';
 import { useI18n } from '../../i18n';
 import dayjs from 'dayjs';
+import SchemaEditor from '../../components/admin/SchemaEditor';
 
 const { Title, Text, Paragraph } = Typography;
 const { RangePicker } = DatePicker;
@@ -658,6 +659,11 @@ const AdminDashboard = () => {
                   </Form>
                 </Card>
               )
+            },
+            {
+              key: 'schema-editor',
+              label: t('admin.dashboard.schemaEditor'),
+              children: <SchemaEditor />
             }
           ]}
         />

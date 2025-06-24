@@ -190,7 +190,6 @@ const BasicLayout = ({
       getOnlineExamRoutes(t),
       getPastPapersRoutes(t),
       getCompetitionsRoutes(t),
-      getSchemaEditorRoutes(t),
     ],
   };
 
