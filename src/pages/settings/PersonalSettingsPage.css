@@ -1,88 +1,225 @@
-.personal-settings {
+.personal-settings-page {
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 24px;
+  background: transparent;
 }
 
-.account-setting {
-  margin-bottom: 16px;
-}
-
-.account-setting.column {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.account-setting section {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dashboard_danger-zone {
-  margin-top: 32px;
-}
-
-.main_section {
+.settings-header {
   margin-bottom: 32px;
 }
 
-.main_layout {
-  margin-top: 16px;
+.settings-header h2 {
+  margin-bottom: 8px;
+  color: rgba(0, 0, 0, 0.85);
 }
 
-.invoices {
-  margin-top: 16px;
+.settings-header .ant-typography-secondary {
+  font-size: 16px;
 }
 
-.id-column {
-  width: 100px;
-}
-
-.date-column {
-  width: 150px;
-}
-
-.action {
-  width: 100px;
-}
-
-.custom-divider {
-  margin: 24px 0;
-}
-
-.dashboard_section {
-  padding: 16px;
-  background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 1px 2px 0 rgba(0,0,0,0.03);
-}
-
-.ant-tabs-bar {
+/* Tabs Styling */
+.settings-tabs .ant-tabs-nav {
   margin-bottom: 0;
+  background: white;
+  padding: 0 24px;
+  border-radius: 8px 8px 0 0;
 }
 
-.ant-tabs-content {
-  padding: 16px;
-  background: #fff;
-  border-radius: 0 0 4px 4px;
+.settings-tabs .ant-tabs-content {
+  background: transparent;
+  padding: 0;
 }
 
-.ant-checkbox-wrapper {
-  margin-top: 16px;
+.settings-tabs .ant-tabs-tab {
+  padding: 16px 20px;
+  font-size: 16px;
 }
 
-.usage-section {
-  margin-bottom: 24px;
+.settings-tabs .ant-tabs-tab-disabled {
+  cursor: not-allowed;
 }
 
-.ant-progress {
-  margin-top: 8px;
+/* Profile Tab */
+.profile-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.ant-table-small .ant-table-thead > tr > th {
+.profile-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  flex-shrink: 0;
+  width: 64px !important;
+  height: 64px !important;
+  font-size: 24px;
+}
+
+.profile-info h4 {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* Settings Cards */
+.settings-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.settings-card .ant-card-head {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.settings-card .ant-card-body {
+  padding: 12px 16px;
+}
+
+.settings-card.danger-zone .ant-card-head {
+  background: #fff2e8;
+  border-bottom: 1px solid #ffbb96;
+}
+
+.settings-card .ant-divider {
+  margin: 8px 0;
+}
+
+/* Form Elements */
+.settings-card .ant-row {
+  transition: all 0.3s;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.settings-card .ant-row:hover {
   background: #fafafa;
 }
 
-.ant-table-tbody > tr > td {
-  padding: 12px 16px;
+.settings-card .ant-btn {
+  min-width: auto;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.settings-card .ant-btn span {
+  display: inline-block;
+  color: inherit;
+}
+
+.settings-card .ant-btn-default {
+  border-color: #d9d9d9;
+  color: rgba(0, 0, 0, 0.85) !important;
+  background-color: #fff;
+}
+
+.settings-card .ant-btn-default:hover {
+  color: #40a9ff !important;
+  border-color: #40a9ff;
+  background-color: #fff;
+}
+
+.dark .settings-card .ant-btn-default {
+  border-color: #434343;
+  color: rgba(255, 255, 255, 0.85) !important;
+  background: #141414;
+}
+
+.dark .settings-card .ant-btn-default:hover {
+  color: #40a9ff !important;
+  border-color: #40a9ff;
+  background-color: #fff;
+}
+
+/* Invoices Tab */
+.invoices-tab-content {
+  padding-top: 24px;
+}
+
+.invoices-table .ant-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.invoices-table .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+/* Dark Mode Support */
+.dark .personal-settings-page {
+  background: transparent;
+}
+
+.dark .settings-header h2 {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dark .settings-tabs .ant-tabs-nav {
+  background: #141414;
+}
+
+.dark .profile-card,
+.dark .settings-card {
+  background: #141414;
+  border: 1px solid #303030;
+}
+
+.dark .settings-card .ant-card-head {
+  background: #1f1f1f;
+  border-bottom: 1px solid #303030;
+}
+
+.dark .settings-card.danger-zone .ant-card-head {
+  background: #2a1215;
+  border-bottom: 1px solid #58181c;
+}
+
+.dark .settings-card .ant-row:hover {
+  background: #1f1f1f;
+}
+
+.dark .invoices-table .ant-table-thead > tr > th {
+  background: #1f1f1f;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .personal-settings-page {
+    padding: 16px;
+  }
+
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .settings-card .ant-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-card .ant-col[flex="40px"] {
+    flex: 0 0 40px;
+  }
+
+  .settings-card .ant-col[flex="1"] {
+    flex: 1 1 calc(100% - 40px);
+    margin-bottom: 8px;
+  }
+
+  .settings-card .ant-col[flex="160px"] {
+    flex: 0 0 100%;
+    text-align: left !important;
+    padding-left: 40px;
+  }
 }
