@@ -172,24 +172,24 @@ export const getMenuConfig = (t) => [
     ],
   },
   {
-    path: '/online-exam',
-    name: t('menu.onlineExam'),
-    icon: 'QuestionCircleOutlined',
-  },
-  {
-    path: '/past-papers',
-    name: t('menu.pastPapers'),
-    icon: 'FileTextOutlined',
-  },
-  {
     path: '/competitions',
     name: t('menu.competitions'),
     icon: 'BookOutlined',
   },
   {
-    path: '/exams',
-    name: t('exams.examManagement'),
+    path: '/past-papers',
+    name: t('menu.pastPapers'),
+    icon: 'BookOutlined',
+  },
+  {
+    path: '/mock-tests',
+    name: t('menu.mockTests'),
     icon: 'FileTextOutlined',
+  },
+  {
+    path: '/exams/ai-generated',
+    name: t('menu.aiGenerated'),
+    icon: 'RobotOutlined',
   },
   {
     path: '/admin/schema-editor',

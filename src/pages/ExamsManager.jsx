@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Button, Table, Space, Modal, Form, Input, Select, message, Dropdown,
-  Tabs, Tag, Tooltip, InputNumber, Switch 
+  Tabs, Tag, Tooltip, InputNumber, Switch, Menu, Alert, Slider 
 } from 'antd';
 import { 
   PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, 
   ShareAltOutlined, GlobalOutlined, LockOutlined, EyeOutlined,
   CopyOutlined, BuildOutlined, TrophyOutlined, BarChartOutlined,
-  DashboardOutlined, RobotOutlined 
+  DashboardOutlined, RobotOutlined, DownOutlined 
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import * as examService from '../api/examService';
@@ -30,6 +30,10 @@ const ExamsManager = () => {
   const [selectedExam, setSelectedExam] = useState(null);
   const [availableUsers, setAvailableUsers] = useState([]);
   const [examPermissions, setExamPermissions] = useState({});
+  const [pastPapers, setPastPapers] = useState([]);
+  const [competitionRules, setCompetitionRules] = useState([]);
+  const [aiGenerateModalVisible, setAiGenerateModalVisible] = useState(false);
+  const [selectedRule, setSelectedRule] = useState(null);
   const [exams, setExams] = useState({
     official: [],
     mock: [],
@@ -37,6 +41,7 @@ const ExamsManager = () => {
   });
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
+  const [aiGenerateForm] = Form.useForm();
 
   // Function definitions first
   const fetchExams = async (examType) => {
@@ -100,6 +105,55 @@ const ExamsManager = () => {
     }
   };
 
+  const fetchPastPapers = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/past-papers/papers/list', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      const data = await response.json();
+      // Ensure data is an array
+      if (Array.isArray(data)) {
+        setPastPapers(data);
+      } else if (data && Array.isArray(data.papers)) {
+        // Handle case where data might be wrapped in an object
+        setPastPapers(data.papers);
+      } else {
+        console.error('Past papers response is not in expected format:', data);
+        setPastPapers([]);
+      }
+    } catch (error) {
+      console.error('Error fetching past papers:', error);
+      message.error(t('pastPapers.fetchError'));
+      setPastPapers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchCompetitionRules = async () => {
+    try {
+      const response = await fetch('/api/exam-ai-generator/competition-rules', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      const data = await response.json();
+      // Ensure data is an array
+      if (Array.isArray(data)) {
+        setCompetitionRules(data);
+      } else {
+        console.error('Competition rules response is not an array:', data);
+        setCompetitionRules([]);
+      }
+    } catch (error) {
+      console.error('Error fetching competition rules:', error);
+      setCompetitionRules([]);
+    }
+  };
+
   // Effects
   useEffect(() => {
     const fetchUserInfo = async () => {
@@ -133,6 +187,7 @@ const ExamsManager = () => {
     };
     
     fetchCompetitions();
+    fetchCompetitionRules();
   }, []);
 
   useEffect(() => {
@@ -367,6 +422,51 @@ const ExamsManager = () => {
     return new Date().getFullYear();
   };
 
+  const handleAIGenerate = async () => {
+    try {
+      const values = await aiGenerateForm.validateFields();
+      setLoading(true);
+      
+      const response = await fetch('/api/exam-ai-generator/generate', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          competitionRuleId: values.competitionRuleId,
+          title: values.title,
+          description: values.description,
+          targetDifficulty: values.targetDifficulty,
+          isPublic: values.isPublic || false
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        message.success(t('exams.aiGenerateSuccess'));
+        setAiGenerateModalVisible(false);
+        aiGenerateForm.resetFields();
+        
+        // Refresh AI generated exams
+        if (activeTab === 'aiGenerated') {
+          fetchExams('aiGenerated');
+        }
+        
+        // Navigate to the exam
+        navigate(`/exams/ai-generated/${result.exam.id}`);
+      } else {
+        message.error(result.message || t('exams.aiGenerateError'));
+      }
+    } catch (error) {
+      console.error('Error generating AI exam:', error);
+      message.error(t('exams.aiGenerateError'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Column definitions
   const getCommonColumns = () => [
     {
@@ -511,6 +611,60 @@ const ExamsManager = () => {
 
   const getAIGeneratedColumns = () => getMockColumns();
 
+  const getPastPapersColumns = () => [
+    {
+      title: t('pastPapers.title'),
+      dataIndex: 'title',
+      key: 'title',
+    },
+    {
+      title: t('pastPapers.competition'),
+      dataIndex: 'competition_name',
+      key: 'competition_name',
+    },
+    {
+      title: t('pastPapers.year'),
+      dataIndex: 'year',
+      key: 'year',
+      sorter: (a, b) => a.year - b.year,
+    },
+    {
+      title: t('pastPapers.paperType'),
+      dataIndex: 'paper_type',
+      key: 'paper_type',
+    },
+    {
+      title: t('pastPapers.duration'),
+      dataIndex: 'duration_minutes',
+      key: 'duration_minutes',
+      render: (text) => `${text} ${t('exams.minutes')}`
+    },
+    {
+      title: t('pastPapers.actions'),
+      key: 'action',
+      render: (_, record) => (
+        <Space size="small">
+          <Tooltip title={t('pastPapers.takeExam')}>
+            <Button 
+              type="primary" 
+              size="small" 
+              icon={<EditOutlined />} 
+              onClick={() => navigate(`/past-papers/exam/${record.id}`)} 
+            />
+          </Tooltip>
+          <Tooltip title={t('pastPapers.viewHistory')}>
+            <Button 
+              type="default" 
+              size="small" 
+              icon={<BarChartOutlined />} 
+              onClick={() => navigate('/past-papers/history')} 
+            />
+          </Tooltip>
+        </Space>
+      ),
+    }
+  ];
+
   const renderExamForm = (form, isEdit = false) => {
     const commonFields = (
       <>
@@ -573,13 +727,32 @@ const ExamsManager = () => {
     <div className="exams-manager">
       <div style={{ marginBottom: 16, textAlign: 'right' }}>
         <Space>
-          <Button
-            type="primary"
-            icon={<RobotOutlined />}
-            onClick={() => navigate('/exams/generator')}
+          <Dropdown
+            menu={{
+              items: competitionRules && competitionRules.length > 0 
+                ? competitionRules.map(rule => ({
+                    key: rule.id,
+                    label: `${rule.competition_abbreviation} - ${rule.rule_name}`,
+                    onClick: () => {
+                      setSelectedRule(rule);
+                      aiGenerateForm.setFieldsValue({
+                        competitionRuleId: rule.id,
+                        title: `${rule.competition_abbreviation} ${rule.rule_name} - ${new Date().toLocaleDateString()}`
+                      });
+                      setAiGenerateModalVisible(true);
+                    }
+                  }))
+                : [{
+                    key: 'loading',
+                    label: t('common.loading'),
+                    disabled: true
+                  }]
+            }}
           >
-            {t('exams.aiGenerator')}
-          </Button>
+            <Button type="primary" icon={<RobotOutlined />}>
+              {t('exams.aiGenerator')} <DownOutlined />
+            </Button>
+          </Dropdown>
           <Button
             icon={<DashboardOutlined />}
             onClick={() => navigate('/welcome')}
@@ -681,13 +854,32 @@ const ExamsManager = () => {
               <>
                 <div style={{ marginBottom: 16 }}>
             {user && (
-              <Button 
-                type="primary" 
-                icon={<PlusOutlined />} 
-                onClick={handleOpenCreateModal}
+              <Dropdown
+                menu={{
+                  items: competitionRules && competitionRules.length > 0 
+                    ? competitionRules.map(rule => ({
+                        key: rule.id,
+                        label: `${rule.competition_abbreviation} - ${rule.rule_name}`,
+                        onClick: () => {
+                          setSelectedRule(rule);
+                          aiGenerateForm.setFieldsValue({
+                            competitionRuleId: rule.id,
+                            title: `${rule.competition_abbreviation} ${rule.rule_name} - ${new Date().toLocaleDateString()}`
+                          });
+                          setAiGenerateModalVisible(true);
+                        }
+                      }))
+                    : [{
+                        key: 'loading',
+                        label: t('common.loading'),
+                        disabled: true
+                      }]
+                }}
               >
-                {t('exams.createAI')}
-              </Button>
+                <Button type="primary" icon={<RobotOutlined />}>
+                  {t('exams.generateWithAI')} <DownOutlined />
+                </Button>
+              </Dropdown>
             )}
           </div>
           
@@ -797,6 +989,103 @@ const ExamsManager = () => {
           availableUsers={availableUsers}
         />
       )}
+      
+      {/* AI Generate Exam Modal */}
+      <Modal
+        title={t('exams.aiGenerateTitle')}
+        open={aiGenerateModalVisible}
+        onCancel={() => {
+          setAiGenerateModalVisible(false);
+          setSelectedRule(null);
+          aiGenerateForm.resetFields();
+        }}
+        footer={[
+          <Button key="cancel" onClick={() => {
+            setAiGenerateModalVisible(false);
+            setSelectedRule(null);
+            aiGenerateForm.resetFields();
+          }}>
+            {t('common.cancel')}
+          </Button>,
+          <Button 
+            key="generate" 
+            type="primary" 
+            icon={<RobotOutlined />}
+            onClick={handleAIGenerate}
+            loading={loading}
+          >
+            {t('exams.generate')}
+          </Button>
+        ]}
+      >
+        <Form
+          form={aiGenerateForm}
+          layout="vertical"
+          initialValues={{
+            targetDifficulty: 3,
+            isPublic: false
+          }}
+        >
+          <Form.Item 
+            name="competitionRuleId" 
+            label={t('exams.competitionRule')}
+            hidden
+          >
+            <Input />
+          </Form.Item>
+          
+          {selectedRule && (
+            <Alert
+              message={`${selectedRule.competition_abbreviation} - ${selectedRule.rule_name}`}
+              description={selectedRule.description}
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+          )}
+          
+          <Form.Item 
+            name="title" 
+            label={t('exams.title')} 
+            rules={[{ required: true }]}
+          >
+            <Input />
+          </Form.Item>
+          
+          <Form.Item 
+            name="description" 
+            label={t('exams.description')}
+          >
+            <Input.TextArea rows={3} />
+          </Form.Item>
+          
+          <Form.Item 
+            name="targetDifficulty" 
+            label={t('exams.targetDifficulty')}
+          >
+            <Slider 
+              min={1} 
+              max={5} 
+              marks={{
+                1: t('exams.difficulty.easy'),
+                3: t('exams.difficulty.medium'),
+                5: t('exams.difficulty.hard')
+              }}
+            />
+          </Form.Item>
+          
+          <Form.Item 
+            name="isPublic" 
+            label={t('exams.visibility')} 
+            valuePropName="checked"
+          >
+            <Switch 
+              checkedChildren={t('exams.public')} 
+              unCheckedChildren={t('exams.private')} 
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 };

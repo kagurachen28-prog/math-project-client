@@ -82,11 +82,11 @@ const englishTranslations = {
     numbers: "Number Theory",
     countingAndProbability: "Counting & Probability",
     problemSolving: "Problem Solving",
-    pastPapers: "Past Exam Papers",
+    pastPapers: "Past Papers",
     exams: "Exams",
     examManagement: "Exam Management",
     mockTests: "Mock Tests",
-    aiGenerated: "AI Generated"
+    aiGenerated: "Smart Practice"
   },
   pastPapers: {
     title: "Past Exam Papers",
@@ -191,7 +191,7 @@ const englishTranslations = {
   },
   exams: {
     mockExams: "Mock Exams",
-    aiGeneratedExams: "AI Generated Exams",
+    aiGeneratedExams: "Smart Practice",
     title: "Title",
     competition: "Competition",
     year: "Year",
@@ -241,12 +241,12 @@ const englishTranslations = {
     deleteError: "Failed to delete exam",
     duplicateSuccess: "Exam duplicated successfully",
     duplicateError: "Failed to duplicate exam",
-    aiGenerator: "AI Exam Generator",
-    generateWithAI: "Generate with AI",
+    aiGenerator: "Smart Practice Generator",
+    generateWithAI: "Create Smart Practice",
     generate: "Generate",
-    aiGenerateTitle: "Generate AI Exam",
-    aiGenerateSuccess: "AI exam generated successfully",
-    aiGenerateError: "Failed to generate AI exam",
+    aiGenerateTitle: "Create Smart Practice",
+    aiGenerateSuccess: "Practice test created successfully",
+    aiGenerateError: "Failed to create practice test",
     competitionRule: "Competition Rule",
     targetDifficulty: "Target Difficulty",
     difficulty: {
