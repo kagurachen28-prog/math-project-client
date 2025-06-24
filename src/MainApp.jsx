@@ -24,9 +24,13 @@ import PastPaperResult from './pages/pastpapers/PastPaperResult';
 import ExamsManager from './pages/ExamsManager';
 import ExamBuilder from './pages/ExamBuilder';
 import ExamAnalytics from './pages/ExamAnalytics';
-import ExamGenerator from './pages/ExamGenerator';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import { SchemaList, SchemaEditor } from './components/schema-editor';
+
+// Import debug pages
+import DebugLatexPage from './pages/debug/DebugLatexPage';
+import DebugCardsPage from './pages/debug/DebugCardsPage';
+import AdminDebugPage from './pages/debug/AdminDebugPage';
 
 /**
  * MainApp - Main application component that handles routing
@@ -74,7 +78,6 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
           <Route path="/dashboard" element={<Navigate to="/welcome" replace />} />
           <Route path="/exams" element={<ExamsManager />} />
-          <Route path="/exams/generator" element={<ExamGenerator />} />
           <Route path="/exams/builder/:examId" element={<ExamBuilder />} />
           <Route path="/exams/analytics/:examId" element={<ExamAnalytics />} />
           <Route path="/exams/:type/:id" element={<OnlineExam />} />
@@ -83,6 +86,15 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/schema-editor" element={<SchemaList />} />
           <Route path="/admin/schema-editor/:schemaName" element={<SchemaEditor />} />
+          <Route path="/admin/debug" element={<AdminDebugPage />} />
+          
+          {/* Debug routes (only in development) */}
+          {process.env.NODE_ENV === 'development' && (
+            <>
+              <Route path="/debug/latex" element={<DebugLatexPage />} />
+              <Route path="/debug/cards" element={<DebugCardsPage />} />
+            </>
+          )}
           <Route index element={<Navigate to="/welcome" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
