@@ -19,14 +19,13 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import { Suspense } from 'react';
 import { useI18n } from '../i18n';
 import { useTheme } from '../context/ThemeContext';
-import NavButtonGroup from '../components/common/NavButtonGroup';
+import HeaderActions from '../components/common/HeaderActions';
 import { getMenuConfig } from '../routes';
 
 // Import route components
 import SummaryPage from '../pages/SummaryPage';
 import FormulaPage from '../pages/formulas/FormulaPage';
 import ProblemsPage from '../pages/problems/ProblemsPage';
-import OnlineExam from '../pages/OnlineExam';
 import SignUpPage from '../pages/auth/SignUpPage';
 import ForbiddenPage from '../pages/errors/403';
 import NotFoundPage from '../pages/errors/404';
@@ -39,6 +38,9 @@ import PastPaperExam from '../pages/pastpapers/PastPaperExam';
 import PastPaperHistory from '../pages/pastpapers/PastPaperHistory';
 import PastPaperResult from '../pages/pastpapers/PastPaperResult';
 import ExamsManager from '../pages/ExamsManager';
+import MockTestsPage from '../components/MockTestsPage';
+import AIGeneratedExamsPage from '../components/AIGeneratedExamsPage';
+import OnlineExam from '../pages/OnlineExam';
 import { SchemaList, SchemaEditor } from '../components/schema-editor';
 
 const MainLayout = ({ username, onLogout }) => {
@@ -123,11 +125,11 @@ const MainLayout = ({ username, onLogout }) => {
                 ),
               }}
               actionsRender={() => [
-                <NavButtonGroup key="nav-button-group" />
+                <HeaderActions key="header-actions" showSearch={false} showNotifications={false} />
               ]}
               menuItemRender={(item, dom) => {
                 const isActive = pathname.startsWith(item.path) || 
-                  (item.routes && item.routes.some(route => pathname.startsWith(route.path)));
+                  (item.routes && Array.isArray(item.routes) && item.routes.some(route => pathname.startsWith(route.path)));
                 const primaryColor = currentTheme?.colorPrimary || '#1890ff';
                 
                 return (
@@ -161,7 +163,7 @@ const MainLayout = ({ username, onLogout }) => {
                   <Route path="/formulas/*" element={<FormulaPage />} />
                   <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
                   <Route path="/problems/*" element={<ProblemsPage />} />
-                  <Route path="/online-exam" element={<OnlineExam />} />
+                  <Route path="/online-exam" element={<Navigate to="/exams" replace />} />
                   <Route path="/past-papers" element={<PastPapersPage />} />
                   <Route path="/past-papers/exam/:paperId" element={<PastPaperExam />} />
                   <Route path="/past-papers/history" element={<PastPaperHistory />} />
@@ -173,6 +175,8 @@ const MainLayout = ({ username, onLogout }) => {
                   <Route path="/settings/profile" element={<PersonalSettingsPage />} />
                   <Route path="/competitions" element={<CompetitionInfoIndex />} />
                   <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
+                  <Route path="/mock-tests" element={<MockTestsPage />} />
+                  <Route path="/exams/ai-generated" element={<AIGeneratedExamsPage />} />
                   <Route path="/exams" element={<ExamsManager />} />
                   <Route path="/exams/:type/:id" element={<OnlineExam />} />
                   <Route path="/admin/schema-editor" element={<SchemaList />} />
