@@ -1,0 +1,88 @@
+/* ExamAnalytics.css */
+
+.exam-analytics {
+  padding: 24px;
+  background-color: #f0f2f5;
+  min-height: 100vh;
+}
+
+.analytics-header {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.analytics-header .ant-typography {
+  margin: 0;
+}
+
+/* Statistics Cards */
+.exam-analytics .ant-statistic-title {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.exam-analytics .ant-statistic-content {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Charts */
+.exam-analytics .ant-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* Tabs */
+.exam-analytics .ant-tabs-tab {
+  font-size: 14px;
+}
+
+.exam-analytics .ant-tabs-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tables */
+.exam-analytics .ant-table {
+  background: white;
+  border-radius: 8px;
+}
+
+.exam-analytics .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+/* Progress bars */
+.exam-analytics .ant-progress-text {
+  font-size: 12px;
+}
+
+/* Export button */
+.exam-analytics .export-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .exam-analytics {
+    padding: 16px;
+  }
+  
+  .analytics-header .ant-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .analytics-header .ant-space {
+    flex-wrap: wrap;
+  }
+  
+  .exam-analytics .ant-statistic-content {
+    font-size: 20px;
+  }
+}

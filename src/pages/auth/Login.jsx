@@ -75,6 +75,34 @@ const Login = () => {
         if (token) {
           localStorage.setItem('authToken', token);
           
+          // Store user data including roles
+          if (response.data.user) {
+            const userData = response.data.user;
+            console.log('Login response user data:', userData);
+            console.log('User roles from server:', userData.roles);
+            
+            localStorage.setItem('user_id', userData.id || '');
+            localStorage.setItem('user_email', userData.email || values.username);
+            localStorage.setItem('user_roles', JSON.stringify(userData.roles || ['student']));
+            
+            // Log what was stored
+            console.log('Stored user_roles:', localStorage.getItem('user_roles'));
+            
+            // Force a storage event to trigger updates in other components
+            window.dispatchEvent(new StorageEvent('storage', {
+              key: 'user_roles',
+              newValue: JSON.stringify(userData.roles || ['student']),
+              url: window.location.href
+            }));
+            
+            // Also dispatch a custom event for same-window updates
+            window.dispatchEvent(new Event('roleUpdate'));
+          } else {
+            // Fallback: if no user data, set default role
+            console.warn('No user data in login response, setting default role');
+            localStorage.setItem('user_roles', JSON.stringify(['student']));
+          }
+          
           // Prefetch essential data after successful login to avoid multiple API calls
           try {
             await prefetchEssentialData();

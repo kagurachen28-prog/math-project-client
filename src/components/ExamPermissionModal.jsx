@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Form, Select, Button, Table, Tag, Switch, Input, message, Space } from 'antd';
-import { PlusOutlined, DeleteOutlined, UserOutlined, LockOutlined, GlobalOutlined } from '@ant-design/icons';
+import { Modal, Form, Select, Button, Table, Tag, Switch, Input, message, Space, Tooltip, Typography } from 'antd';
+import { PlusOutlined, DeleteOutlined, UserOutlined, LockOutlined, GlobalOutlined, LinkOutlined, CopyOutlined } from '@ant-design/icons';
 import { getExamSharing, shareExam, updateExamVisibility } from '../api/examService';
 import { useI18n } from '../i18n';
 
 const { Option } = Select;
+const { Paragraph } = Typography;
 
 /**
  * Modal component for managing exam permissions and sharing
@@ -22,12 +23,17 @@ const ExamPermissionModal = ({
   const [sharedUsers, setSharedUsers] = useState([]);
   const [isPublic, setIsPublic] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [shareLink, setShareLink] = useState('');
 
   // Load shared users when modal opens
   useEffect(() => {
     if (visible && exam) {
       setIsPublic(exam.is_public || false);
       fetchSharedUsers();
+      // Generate share link
+      const examType = exam.type === 'ai_generated' ? 'ai-generated' : exam.type;
+      const link = `${window.location.origin}/exams/${examType}/${exam.id}`;
+      setShareLink(link);
     }
   }, [visible, exam]);
 
@@ -227,8 +233,47 @@ const ExamPermissionModal = ({
         </p>
       </div>
 
+      {/* Share Link Section */}
+      <div className="share-link-section" style={{ marginBottom: 24 }}>
+        <h3>
+          <LinkOutlined style={{ marginRight: 8 }} />
+          {t('exams.permissions.shareLink')}
+        </h3>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Paragraph
+            copyable={{
+              text: shareLink,
+              icon: [<Button icon={<LinkOutlined />}>{t('exams.permissions.copyLink')}</Button>, 
+                     <Button type="primary" icon={<CopyOutlined />}>{t('exams.permissions.copied')}</Button>],
+              tooltips: [t('exams.permissions.clickToCopy'), t('exams.permissions.linkCopied')],
+              onCopy: () => message.success(t('exams.permissions.linkCopiedSuccess'))
+            }}
+            style={{ marginBottom: 0 }}
+          >
+            <Input 
+              value={shareLink} 
+              readOnly 
+              style={{ width: '100%' }}
+              suffix={
+                <Tooltip title={isPublic ? t('exams.permissions.linkPublicNote') : t('exams.permissions.linkPrivateNote')}>
+                  {isPublic ? <GlobalOutlined style={{ color: '#52c41a' }} /> : <LockOutlined style={{ color: '#faad14' }} />}
+                </Tooltip>
+              }
+            />
+          </Paragraph>
+          <Typography.Text type="secondary" style={{ fontSize: '12px' }}>
+            {isPublic 
+              ? t('exams.permissions.publicLinkDescription')
+              : t('exams.permissions.privateLinkDescription')}
+          </Typography.Text>
+        </Space>
+      </div>
+
       <div className="share-section">
-        <h3>{t('exams.permissions.shareWithUsers')}</h3>
+        <h3>
+          <UserOutlined style={{ marginRight: 8 }} />
+          {t('exams.permissions.shareWithUsers')}
+        </h3>
         
         <Form
           form={form}

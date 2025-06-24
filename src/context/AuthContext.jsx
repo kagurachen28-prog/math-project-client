@@ -27,7 +27,13 @@ export const AuthProvider = ({ children }) => {
     setIsLoggedIn(false);
     setUsername('');
     localStorage.removeItem('authToken');
+    localStorage.removeItem('user_roles');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('user_id');
     message.success('已退出登录');
+    
+    // Trigger events to update UI
+    window.dispatchEvent(new Event('roleUpdate'));
   };
 
   const validateToken = async () => {
@@ -53,7 +59,10 @@ export const AuthProvider = ({ children }) => {
       validateToken().then(valid => {
         if (valid) {
           setIsLoggedIn(true);
-          setUsername('User');
+          // Get username from localStorage
+          const email = localStorage.getItem('user_email');
+          const userId = localStorage.getItem('user_id');
+          setUsername(email || `User${userId || ''}`);
         }
       });
     }

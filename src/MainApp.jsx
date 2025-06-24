@@ -22,6 +22,10 @@ import PastPaperExam from './pages/pastpapers/PastPaperExam';
 import PastPaperHistory from './pages/pastpapers/PastPaperHistory';
 import PastPaperResult from './pages/pastpapers/PastPaperResult';
 import ExamsManager from './pages/ExamsManager';
+import ExamBuilder from './pages/ExamBuilder';
+import ExamAnalytics from './pages/ExamAnalytics';
+import ExamGenerator from './pages/ExamGenerator';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import { SchemaList, SchemaEditor } from './components/schema-editor';
 
 /**
@@ -56,7 +60,7 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/formulas/*" element={<FormulaPage />} />
           <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
           <Route path="/problems/*" element={<ProblemsPage />} />
-          <Route path="/online-exam" element={<OnlineExam />} />
+          <Route path="/online-exam" element={<Navigate to="/exams" replace />} />
           <Route path="/past-papers" element={<PastPapersPage />} />
           <Route path="/past-papers/exam/:paperId" element={<PastPaperExam />} />
           <Route path="/past-papers/history" element={<PastPaperHistory />} />
@@ -68,9 +72,15 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/settings/profile" element={<PersonalSettingsPage />} />
           <Route path="/competitions" element={<CompetitionInfoIndex />} />
           <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
+          <Route path="/dashboard" element={<Navigate to="/welcome" replace />} />
           <Route path="/exams" element={<ExamsManager />} />
+          <Route path="/exams/generator" element={<ExamGenerator />} />
+          <Route path="/exams/builder/:examId" element={<ExamBuilder />} />
+          <Route path="/exams/analytics/:examId" element={<ExamAnalytics />} />
           <Route path="/exams/:type/:id" element={<OnlineExam />} />
-          {/* Schema编辑器路由 */}
+          {/* Admin routes */}
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/schema-editor" element={<SchemaList />} />
           <Route path="/admin/schema-editor/:schemaName" element={<SchemaEditor />} />
           <Route index element={<Navigate to="/welcome" replace />} />
