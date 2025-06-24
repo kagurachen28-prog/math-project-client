@@ -233,7 +233,21 @@ export const ThemeProvider = ({ children }) => {
       themeStyles, 
       currentGradient,
       isDarkMode: darkMode,
-      toggleDarkMode
+      toggleDarkMode,
+      setTheme: (themeName) => {
+        const theme = colorThemes.find(t => t.name === themeName);
+        if (theme) {
+          setCurrentTheme(theme);
+        }
+      },
+      availableThemes: colorThemes.map(theme => ({
+        name: theme.name,
+        label: theme.label,
+        colors: {
+          primary: theme.colorPrimary,
+          secondary: theme.colorSuccess
+        }
+      }))
     }}>
       <div style={themeStyles} className="theme-container">
         {children}

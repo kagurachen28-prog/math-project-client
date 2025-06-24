@@ -15,7 +15,7 @@ import {
 } from '@ant-design/pro-components';
 import { ConfigProvider, Dropdown } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import NavButtonGroup from '../../components/common/NavButtonGroup';
+import HeaderActions from '../../components/common/HeaderActions';
 import { useI18n } from '../../i18n';
 import { useTheme } from '../../context/ThemeContext';
 import { useAdminCheck } from '../../hooks/useAdminCheck';
@@ -147,16 +147,22 @@ const BasicLayout = ({
     ],
   });
 
-  const getOnlineExamRoutes = (t) => ({
-    path: '/online-exam',
-    name: t('menu.onlineExam'),
-    icon: <QuestionCircleOutlined />,
-  });
-
-  const getPastPapersRoutes = (t) => ({
-    path: '/past-papers',
-    name: t('menu.pastPapers'),
+  const getExamsRoutes = (t) => ({
+    path: '/exams',
+    name: t('menu.exams'),
     icon: <FileTextOutlined />,
+    routes: [
+      {
+        path: '/exams',
+        name: t('menu.examManagement'),
+        key: 'exam-management',
+      },
+      {
+        path: '/past-papers',
+        name: t('menu.pastPapers'),
+        key: 'past-papers',
+      },
+    ],
   });
 
   const getCompetitionsRoutes = (t) => ({
@@ -187,8 +193,7 @@ const BasicLayout = ({
       },
       getFormulaRoutes(t),
       getProblemsRoutes(t),
-      getOnlineExamRoutes(t),
-      getPastPapersRoutes(t),
+      getExamsRoutes(t),
       getCompetitionsRoutes(t),
     ],
   };
@@ -278,11 +283,11 @@ const BasicLayout = ({
               },
             }}
             actionsRender={() => [
-              <NavButtonGroup key="nav-button-group" />
+              <HeaderActions key="header-actions" showSearch={false} showNotifications={false} />
             ]}
             menuItemRender={(item, dom) => {
               const isActive = pathname.startsWith(item.path) || 
-                (item.routes && item.routes.some(route => pathname.startsWith(route.path)));
+                (item.routes && Array.isArray(item.routes) && item.routes.some(route => pathname.startsWith(route.path)));
               // Add a safe fallback for currentTheme in tests
               const primaryColor = currentTheme?.colorPrimary || '#1890ff';
               
