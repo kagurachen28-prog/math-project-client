@@ -323,11 +323,11 @@ const chineseTranslations = {
     numbers: "数论",
     countingAndProbability: "计数与概率",
     problemSolving: "Problem solving",
-    pastPapers: "往年真题",
+    pastPapers: "历年真题",
     exams: "考试",
     examManagement: "考试管理",
-    mockTests: "模拟考试",
-    aiGenerated: "AI生成"
+    mockTests: "模拟考卷",
+    aiGenerated: "智能出题"
   },
   pastPapers: {
     title: "往年真题",
@@ -432,7 +432,7 @@ const chineseTranslations = {
   },
   exams: {
     mockExams: "模拟考卷",
-    aiGeneratedExams: "AI生成",
+    aiGeneratedExams: "智能出题",
     title: "标题",
     competition: "竞赛",
     year: "年份",
@@ -482,12 +482,12 @@ const chineseTranslations = {
     deleteError: "删除考试失败",
     duplicateSuccess: "考试复制成功",
     duplicateError: "复制考试失败",
-    aiGenerator: "AI 考试生成器",
-    generateWithAI: "使用 AI 生成",
+    aiGenerator: "智能出题系统",
+    generateWithAI: "智能生成试卷",
     generate: "生成",
-    aiGenerateTitle: "生成 AI 考试",
-    aiGenerateSuccess: "AI 考试生成成功",
-    aiGenerateError: "AI 考试生成失败",
+    aiGenerateTitle: "智能出题",
+    aiGenerateSuccess: "试卷生成成功",
+    aiGenerateError: "试卷生成失败",
     competitionRule: "竞赛规则",
     targetDifficulty: "目标难度",
     difficulty: {
