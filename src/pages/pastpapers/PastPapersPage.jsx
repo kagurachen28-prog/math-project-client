@@ -23,8 +23,17 @@ const PastPapersPage = () => {
   useEffect(() => {
     const fetchCompetitions = async () => {
       try {
-        const competitionsData = await mathService.getCompetitionList();
-        setCompetitions(competitionsData);
+        // 传递 'all' 来获取所有语言的数据
+        const competitionsData = await mathService.getCompetitionList('all');
+        console.log('Raw competitions data:', competitionsData);
+        // 处理返回的数据，确保有name字段
+        const processedData = competitionsData.map(comp => ({
+          ...comp,
+          // 根据当前locale选择对应的title
+          name: locale === 'zh' ? (comp.title_zh || comp.abbreviation) : (comp.title_en || comp.abbreviation)
+        }));
+        console.log('Processed competitions:', processedData);
+        setCompetitions(processedData);
       } catch (error) {
         console.error('Failed to fetch competitions:', error);
         message.error('获取竞赛列表失败');
@@ -32,7 +41,7 @@ const PastPapersPage = () => {
     };
     
     fetchCompetitions();
-  }, []);
+  }, [locale]);
   
   // 从URL获取竞赛ID
   useEffect(() => {
@@ -70,6 +79,7 @@ const PastPapersPage = () => {
       try {
         setLoading(true);
         const papersData = await mathService.getPapersList(selectedYear, selectedCompetition);
+        console.log('Fetched papers data:', papersData);
         setPapers(papersData);
       } catch (error) {
         console.error('Failed to fetch papers:', error);
@@ -79,9 +89,8 @@ const PastPapersPage = () => {
       }
     };
     
-    if (selectedYear || selectedCompetition) {
-      fetchPapers();
-    }
+    // 总是加载试卷数据，即使没有选择特定的年份或竞赛
+    fetchPapers();
   }, [selectedYear, selectedCompetition]);
 
   // 开始做题
@@ -110,8 +119,11 @@ const PastPapersPage = () => {
       title: locale === 'zh' ? '竞赛' : 'Competition',
       key: 'competition',
       render: (_, record) => {
+        console.log('Rendering competition for record:', record);
+        console.log('Available competitions:', competitions);
         const competition = competitions.find(c => c.id === record.competition_id);
-        return competition ? competition.name : (locale === 'zh' ? '未分类' : 'Uncategorized');
+        console.log('Found competition:', competition);
+        return competition ? (competition.name || competition.abbreviation || `Competition ${competition.id}`) : (locale === 'zh' ? '未分类' : 'Uncategorized');
       },
     },
     {
