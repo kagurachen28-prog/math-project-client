@@ -31,11 +31,15 @@ const PastPapersPage = () => {
         competitionsLoadedRef.current = true;
         
         // 处理返回的数据，确保有name字段
-        const processedData = competitionsData.map(comp => ({
-          ...comp,
-          // 根据当前locale选择对应的title
-          name: locale === 'zh' ? (comp.title_zh || comp.abbreviation) : (comp.title_en || comp.abbreviation)
-        }));
+        const processedData = competitionsData.map(comp => {
+          const name = locale === 'zh' 
+            ? (comp.title_zh || comp.name_zh || comp.name || comp.abbreviation) 
+            : (comp.title_en || comp.name_en || comp.name || comp.abbreviation);
+          return {
+            ...comp,
+            name: name || comp.abbreviation || `Competition ${comp.id}`
+          };
+        });
         setCompetitions(processedData);
       } catch (error) {
         console.error('Failed to fetch competitions:', error);
@@ -48,10 +52,15 @@ const PastPapersPage = () => {
       fetchCompetitions();
     } else {
       // 如果已有原始数据，只更新显示名称而不重新请求
-      const processedData = rawCompetitionsRef.current.map(comp => ({
-        ...comp,
-        name: locale === 'zh' ? (comp.title_zh || comp.abbreviation) : (comp.title_en || comp.abbreviation)
-      }));
+      const processedData = rawCompetitionsRef.current.map(comp => {
+        const name = locale === 'zh' 
+          ? (comp.title_zh || comp.name_zh || comp.name || comp.abbreviation) 
+          : (comp.title_en || comp.name_en || comp.name || comp.abbreviation);
+        return {
+          ...comp,
+          name: name || `Competition ${comp.id}`
+        };
+      });
       setCompetitions(processedData);
     }
   }, [locale]);
@@ -157,12 +166,34 @@ const PastPapersPage = () => {
     {
       title: locale === 'zh' ? '竞赛' : 'Competition',
       key: 'competition',
-      render: (_, record) => {
-        console.log('Rendering competition for record:', record);
-        console.log('Available competitions:', competitions);
+      dataIndex: 'competition_name', // Try using competition_name first
+      render: (competitionName, record) => {
+        // If competition_name is provided directly, use it
+        if (competitionName) {
+          return competitionName;
+        }
+        
+        // Otherwise fall back to looking up by ID
+        if (!competitions || competitions.length === 0) {
+          return locale === 'zh' ? '加载中...' : 'Loading...';
+        }
+        
         const competition = competitions.find(c => c.id === record.competition_id);
-        console.log('Found competition:', competition);
-        return competition ? (competition.name || competition.abbreviation || `Competition ${competition.id}`) : (locale === 'zh' ? '未分类' : 'Uncategorized');
+        
+        if (competition) {
+          return competition.name || competition.abbreviation || `Competition ${competition.id}`;
+        }
+        
+        // If no competition found, check if it's a known competition ID
+        const knownCompetitions = {
+          1: 'AMC 8',
+          2: 'AMC 10',
+          3: 'AMC 12',
+          4: 'AIME',
+          5: 'USAMO'
+        };
+        
+        return knownCompetitions[record.competition_id] || (locale === 'zh' ? '未分类' : 'Uncategorized');
       },
     },
     {

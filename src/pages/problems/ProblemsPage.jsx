@@ -301,8 +301,8 @@ const ProblemsPage = () => {
                         <ProFormSwitch
                           name="Solved"
                           noStyle
-                          checkedChildren={'已解'}
-                          unCheckedChildren={'未解'}
+                          checkedChildren={'是'}
+                          unCheckedChildren={'否'}
                         />
                       </ProFormGroup>
                     ),
