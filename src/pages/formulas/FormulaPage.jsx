@@ -22,6 +22,8 @@ const FormulaPage = () => {
   const [renderedFormulas, setRenderedFormulas] = useState({});
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [selectedFormula, setSelectedFormula] = useState(null);
+  const [readStatusMap, setReadStatusMap] = useState({});
+  const [loadingStates, setLoadingStates] = useState({});
   const { locale } = useI18n();
   
   // Pagination state
@@ -84,6 +86,24 @@ const FormulaPage = () => {
         
         setFormulas(formulaData);
         
+        // Fetch read status for all formulas
+        if (formulaData.length > 0) {
+          try {
+            const ids = formulaData.map(f => f.id);
+            const statusResult = await KnowledgeService.getBatchReadStatus(ids);
+            
+            const statusMap = {};
+            if (statusResult.data) {
+              statusResult.data.forEach(item => {
+                statusMap[item.knowledge_point_id] = item.is_read;
+              });
+            }
+            setReadStatusMap(statusMap);
+          } catch (error) {
+            console.error('Failed to fetch read status:', error);
+          }
+        }
+        
         // Pre-render formulas with improved LaTeX rendering
         const rendered = {};
         for (const formula of formulaData) {
@@ -119,6 +139,30 @@ const FormulaPage = () => {
 
     fetchFormulas();
   }, [location.pathname, getCurrentCategory, locale, pagination.current, pagination.pageSize]); // Add pagination to dependency array
+
+  // Handle read status change
+  const handleReadStatusChange = async (knowledgePointId, checked) => {
+    setLoadingStates(prev => ({ ...prev, [knowledgePointId]: true }));
+    
+    try {
+      const result = await KnowledgeService.updateReadStatus(knowledgePointId, checked);
+      
+      if (result.success) {
+        setReadStatusMap(prev => ({ ...prev, [knowledgePointId]: checked }));
+        message.success(checked 
+          ? (locale === 'zh' ? '已标记为已学' : 'Marked as learned')
+          : (locale === 'zh' ? '已标记为未学' : 'Marked as not learned')
+        );
+      } else {
+        message.error(result.message || (locale === 'zh' ? '更新失败' : 'Update failed'));
+      }
+    } catch (error) {
+      console.error('Error updating read status:', error);
+      message.error(locale === 'zh' ? '更新失败，请重试' : 'Update failed, please try again');
+    } finally {
+      setLoadingStates(prev => ({ ...prev, [knowledgePointId]: false }));
+    }
+  };
 
   // Pre-process selected formula to ensure proper rendering in KnowledgeDetailDrawer
   const prepareFormulaForDrawer = (formula) => {
@@ -187,14 +231,19 @@ const FormulaPage = () => {
                     headerBordered
                     className="formula-card"
                     extra={
-                      <ProFormGroup>
+                      <div onClick={(e) => e.stopPropagation()}>
                         <ProFormSwitch
-                          name="Learnt"
+                          name={`learned_${formula.id}`}
                           noStyle
+                          fieldProps={{
+                            checked: readStatusMap[formula.id] || false,
+                            loading: loadingStates[formula.id] || false,
+                            onChange: (checked) => handleReadStatusChange(formula.id, checked)
+                          }}
                           checkedChildren={locale === 'zh' ? '已学' : 'Learned'}
                           unCheckedChildren={locale === 'zh' ? '未学' : 'Not learned'}
                         />
-                      </ProFormGroup>
+                      </div>
                     }
                     style={{
                       width: '100%',

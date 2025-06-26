@@ -17,10 +17,12 @@ import ServerErrorPage from './pages/errors/500';
 import PersonalSettingsPage from './pages/settings/PersonalSettingsPage';
 import CompetitionInfo from './pages/competitions/CompetitionInfo';
 import CompetitionInfoIndex from './pages/competitions/CompetitionsPage';
+import MockTestsPage from './components/MockTestsPage';
 import PastPapersPage from './pages/pastpapers/PastPapersPage';
 import PastPaperExam from './pages/pastpapers/PastPaperExam';
 import PastPaperHistory from './pages/pastpapers/PastPaperHistory';
 import PastPaperResult from './pages/pastpapers/PastPaperResult';
+import AIGeneratedExamsPage from './components/AIGeneratedExamsPage';
 import ExamsManager from './pages/ExamsManager';
 import ExamBuilder from './pages/ExamBuilder';
 import ExamAnalytics from './pages/ExamAnalytics';
@@ -65,10 +67,12 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
           <Route path="/problems/*" element={<ProblemsPage />} />
           <Route path="/online-exam" element={<Navigate to="/exams" replace />} />
+          <Route path="/mock-tests" element={<MockTestsPage />} />
           <Route path="/past-papers" element={<PastPapersPage />} />
           <Route path="/past-papers/exam/:paperId" element={<PastPaperExam />} />
           <Route path="/past-papers/history" element={<PastPaperHistory />} />
           <Route path="/past-papers/result/:attemptId" element={<PastPaperResult />} />
+          <Route path="/ai-generated" element={<AIGeneratedExamsPage />} />
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="/404" element={<NotFoundPage />} />
@@ -77,7 +81,7 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/competitions" element={<CompetitionInfoIndex />} />
           <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
           <Route path="/dashboard" element={<Navigate to="/welcome" replace />} />
-          <Route path="/exams" element={<ExamsManager />} />
+          <Route path="/exams" element={<Navigate to="/mock-tests" replace />} />
           <Route path="/exams/builder/:examId" element={<ExamBuilder />} />
           <Route path="/exams/analytics/:examId" element={<ExamAnalytics />} />
           <Route path="/exams/:type/:id" element={<OnlineExam />} />

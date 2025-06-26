@@ -7,11 +7,20 @@
 
 export const laTeXTestCases = [
   {
-    id: 'basic-formula-1',
-    name: 'Basic Formula',
+    id: 'mode-formula-with-error',
+    name: 'Mode Formula (with x\\) error)',
     latex: '\n\\[ \\text{Mode} = \\{x | x\\) 具有最大频数的值\\}',
     expectSuccess: true,
     expectedHtml: '',
+    description: 'Mode formula with unmatched parenthesis x\\) that needs special handling'
+  },
+  {
+    id: 'mode-formula-correct',
+    name: 'Mode Formula (correct)',
+    latex: '\\[ \\text{Mode} = \\{x | x \\text{ 具有最大频数的值}\\} \\]',
+    expectSuccess: true,
+    expectedHtml: '',
+    description: 'Correct Mode formula with proper LaTeX syntax'
   },
   {
     id: 'basic-formula-2',
@@ -125,6 +134,46 @@ export const laTeXTestCases = [
     latex: ' = \\frac{\\sin',
     description: 'Incomplete LaTeX formula for error handling testing',
     expectSuccess: false,
+    expectedHtml: ''
+  },
+  {
+    id: 'mode-formula-chinese',
+    name: 'Mode Formula (Chinese)',
+    latex: '\\[ \\text{众数} = \\{x | x 具有最大频数的值\\} \\]',
+    description: 'Mode formula with Chinese text',
+    expectSuccess: true,
+    expectedHtml: ''
+  },
+  {
+    id: 'simple-letter-parentheses',
+    name: 'Simple Letter in Parentheses',
+    latex: '( x )',
+    description: 'Simple mathematical variable in parentheses',
+    expectSuccess: true,
+    expectedHtml: ''
+  },
+  {
+    id: 'fraction-in-parentheses',
+    name: 'Fraction in Double Parentheses',
+    latex: '(\\left( \\frac{a+b}{c} \\right))',
+    description: 'Fraction wrapped in double parentheses with left/right commands',
+    expectSuccess: true,
+    expectedHtml: ''
+  },
+  {
+    id: 'mean-formula-display',
+    name: 'Mean Formula (Display Mode)',
+    latex: '\\[ \\text{Mean} = \\frac{\\sum_{i=1}^{n} x_i}{n} \\]',
+    description: 'Standard mean formula with summation',
+    expectSuccess: true,
+    expectedHtml: ''
+  },
+  {
+    id: 'probability-omega-space',
+    name: 'Probability with Omega (with space)',
+    latex: '\\[ P(A) = \\frac{L(A)}{L(\\Omega )} \\]',
+    description: 'Probability formula with space after Omega',
+    expectSuccess: true,
     expectedHtml: ''
   }
 ];

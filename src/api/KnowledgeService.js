@@ -250,6 +250,42 @@ class KnowledgeService {
       throw error;
     }
   }
+
+  /**
+   * Update knowledge point read status
+   * @param {number} knowledgePointId - The knowledge point ID
+   * @param {boolean} isRead - The read status
+   * @returns {Promise<Object>} The API response
+   */
+  static async updateReadStatus(knowledgePointId, isRead) {
+    try {
+      const response = await authAxios.post('/knowledge-read-status/toggle', {
+        knowledgePointId,
+        isRead
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error updating read status:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get batch read status for multiple knowledge points
+   * @param {Array<number>} knowledgePointIds - Array of knowledge point IDs
+   * @returns {Promise<Object>} The API response with read status data
+   */
+  static async getBatchReadStatus(knowledgePointIds) {
+    try {
+      const response = await authAxios.post('/knowledge-read-status/batch-status', {
+        knowledgePointIds
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching batch read status:', error);
+      throw error;
+    }
+  }
 }
 
 export default KnowledgeService;
