@@ -41,10 +41,30 @@ const mockRehypeStringify = function() {
   };
 };
 
+// Mock for unist-util-visit
+const visit = (tree, test, visitor) => {
+  if (typeof test === 'function') {
+    visitor = test;
+    test = null;
+  }
+  // Basic mock implementation
+  if (visitor && tree) {
+    visitor(tree);
+  }
+};
+
 module.exports = {
   remarkParse: mockRemarkParse,
   remarkMath: mockRemarkMath,
   remarkRehype: mockRemarkRehype,
   rehypeKatex: mockRehypeKatex,
-  rehypeStringify: mockRehypeStringify
+  rehypeStringify: mockRehypeStringify,
+  visit,
+  default: {
+    remarkParse: mockRemarkParse,
+    remarkMath: mockRemarkMath,
+    remarkRehype: mockRemarkRehype,
+    rehypeKatex: mockRehypeKatex,
+    rehypeStringify: mockRehypeStringify
+  }
 };

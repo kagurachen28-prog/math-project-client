@@ -1,0 +1,27 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "🧪 Running tests before commit..."
+
+# Run tests
+npm test -- --watchAll=false --passWithNoTests --bail
+
+# Check if tests passed
+if [ $? -ne 0 ]; then
+  echo "❌ Tests failed! Please fix the failing tests before committing."
+  echo "💡 You can run 'npm test' to see the test results in detail."
+  exit 1
+fi
+
+echo "✅ All tests passed!"
+
+# Optional: Run lint-staged for code quality checks
+# Uncomment the following lines if you want to enforce linting as well
+# echo "🔍 Running code quality checks..."
+# npx lint-staged
+# if [ $? -ne 0 ]; then
+#   echo "❌ Code quality checks failed! Please fix the issues before committing."
+#   exit 1
+# fi
+
+echo "✅ Pre-commit checks passed! Proceeding with commit..."

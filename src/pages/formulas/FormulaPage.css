@@ -1,54 +1,179 @@
-/* Formula page styling */
+/* FormulaPage Enhanced Styles */
 
-/* Card header and body padding adjustment */
-.ant-pro-card-header,
-.ant-pro-card-header-border {
-  padding: 8px !important;
+/* Header Section */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-.ant-pro-card-body {
-  padding: 8px !important;
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: 32px;
 }
 
-/* Set fixed height for the entire ProCard */
+.header-controls {
+  display: flex;
+  align-items: center;
+}
+
+/* Formula Cards */
 .formula-card {
+  transition: all 0.3s ease;
   height: 100%;
-  overflow: hidden;
-  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
 }
 
 .formula-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-/* Theme-colored card title */
-.formula-card .ant-pro-card-title {
-  color: var(--primary-color) !important;
+.formula-card.learned {
+  background-color: #f6ffed;
+  border-color: #b7eb8f;
 }
 
-/* Card content with ellipsis overflow */
-.formula-card-content {
-  min-height: 80px;
-  max-height: 200px;
-  height: 100%; /* Take full height of parent */
+.formula-card .ant-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.formula-card .ant-card-meta {
+  flex: 1;
+}
+
+.formula-card .ant-card-meta-description {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.formula-card .card-title {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+
+.formula-preview {
+  flex: 1;
   overflow: hidden;
-  text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 8; /* Adjust to fit within card */
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+  margin-bottom: 8px;
 }
 
-/* Center LaTeX formulas within card content with inline-flex to prevent line breaks */
-.formula-card-content .katex {
-  display: inline-flex;
-  justify-content: center;
-  margin: 8px 0;
+/* List View Styles */
+.formula-list-item {
+  padding: 16px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: all 0.3s ease;
 }
 
-/* Responsive adjustments */
+.formula-list-item:hover {
+  border-color: #1890ff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.formula-list-item.learned {
+  background-color: #f6ffed;
+  border-color: #b7eb8f;
+}
+
+/* Modal Styles */
+.formula-detail-content {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.formula-detail-content .ant-tabs-content {
+  padding-top: 16px;
+}
+
+/* Progress Circle Custom Style */
+.ant-progress-circle .ant-progress-text {
+  font-weight: 600;
+}
+
+/* Responsive Design */
 @media (max-width: 768px) {
-  .formula-card-content {
-    min-height: 60px;
-    max-height: 150px;
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .header-info {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .header-controls {
+    width: 100%;
+  }
+  
+  .header-controls .ant-space {
+    width: 100%;
+  }
+  
+  .header-controls .ant-input-search {
+    width: 100% !important;
+  }
+}
+
+/* LaTeX Math Rendering */
+.formula-card mjx-container,
+.formula-list-item mjx-container,
+.formula-detail-content mjx-container {
+  font-size: inherit !important;
+  margin: 0 !important;
+  display: inline-block !important;
+}
+
+/* Ensure math formulas don't overflow */
+.formula-card mjx-container svg,
+.formula-list-item mjx-container svg,
+.formula-detail-content mjx-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Animation for smooth transitions */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.formula-card,
+.formula-list-item {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .formula-card.learned {
+    background-color: #162312;
+    border-color: #274916;
+  }
+  
+  .formula-list-item.learned {
+    background-color: #162312;
+    border-color: #274916;
   }
 }

@@ -202,7 +202,7 @@ const LaTeXDebugger = () => {
                 </div>
               ) : (
                 <Text type="secondary">
-                  {locale === 'zh' ? "点击"渲染公式"按钮查看结果" : "Click 'Render Formula' to see results"}
+                  {locale === 'zh' ? '点击"渲染公式"按钮查看结果' : "Click 'Render Formula' to see results"}
                 </Text>
               )}
             </div>

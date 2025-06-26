@@ -25,14 +25,12 @@ const PastPapersPage = () => {
       try {
         // 传递 'all' 来获取所有语言的数据
         const competitionsData = await mathService.getCompetitionList('all');
-        console.log('Raw competitions data:', competitionsData);
         // 处理返回的数据，确保有name字段
         const processedData = competitionsData.map(comp => ({
           ...comp,
           // 根据当前locale选择对应的title
           name: locale === 'zh' ? (comp.title_zh || comp.abbreviation) : (comp.title_en || comp.abbreviation)
         }));
-        console.log('Processed competitions:', processedData);
         setCompetitions(processedData);
       } catch (error) {
         console.error('Failed to fetch competitions:', error);
