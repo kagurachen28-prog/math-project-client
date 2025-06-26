@@ -57,10 +57,24 @@ const PastPapersPage = () => {
     const fetchYears = async () => {
       try {
         setLoading(true);
-        const yearsData = await mathService.getPaperYears();
-        setYears(yearsData);
-        if (yearsData.length > 0) {
-          setSelectedYear(yearsData[0]);
+        // 使用正确的 API 端点
+        const response = await fetch('/api/past-papers/papers/list', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const data = await response.json();
+        console.log('Raw past papers data:', data);
+        
+        const papersData = Array.isArray(data) ? data : (data.papers || []);
+        setPapers(papersData);
+        
+        // 从试卷数据中提取年份
+        const uniqueYears = [...new Set(papersData.map(paper => paper.year))].sort((a, b) => b - a);
+        setYears(uniqueYears);
+        
+        if (uniqueYears.length > 0) {
+          setSelectedYear(uniqueYears[0]);
         }
       } catch (error) {
         console.error('Failed to fetch paper years:', error);
@@ -73,25 +87,31 @@ const PastPapersPage = () => {
     fetchYears();
   }, []);
 
-  // 当选择的年份或竞赛改变时加载对应的试卷
+  // 在客户端过滤试卷数据
+  const [allPapers, setAllPapers] = useState([]);
+  const [filteredPapers, setFilteredPapers] = useState([]);
+  
   useEffect(() => {
-    const fetchPapers = async () => {
-      try {
-        setLoading(true);
-        const papersData = await mathService.getPapersList(selectedYear, selectedCompetition);
-        console.log('Fetched papers data:', papersData);
-        setPapers(papersData);
-      } catch (error) {
-        console.error('Failed to fetch papers:', error);
-        message.error('获取试卷列表失败');
-      } finally {
-        setLoading(false);
-      }
-    };
+    // 保存所有试卷数据的副本
+    setAllPapers(papers);
+    setFilteredPapers(papers);
+  }, [papers]);
+  
+  useEffect(() => {
+    // 根据选择的年份和竞赛过滤试卷
+    let filtered = allPapers;
     
-    // 总是加载试卷数据，即使没有选择特定的年份或竞赛
-    fetchPapers();
-  }, [selectedYear, selectedCompetition]);
+    if (selectedYear) {
+      filtered = filtered.filter(paper => paper.year === selectedYear);
+    }
+    
+    if (selectedCompetition) {
+      filtered = filtered.filter(paper => paper.competition_id === selectedCompetition);
+    }
+    
+    console.log('Filtered papers:', filtered);
+    setFilteredPapers(filtered);
+  }, [selectedYear, selectedCompetition, allPapers]);
 
   // 开始做题
   const startPaper = (paperId) => {
@@ -200,7 +220,7 @@ const PastPapersPage = () => {
         
         <Table
           columns={columns}
-          dataSource={papers}
+          dataSource={filteredPapers}
           rowKey="paper_id"
           loading={loading}
           pagination={false}
