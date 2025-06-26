@@ -8,7 +8,40 @@ const apiCache = {
   problems: {},     // 存储问题详情的缓存
   formulaLists: {}, // 存储公式列表的缓存
   cacheExpiry: {},
-  CACHE_DURATION: 5 * 60 * 1000, // 5 minutes in milliseconds
+  CACHE_DURATION: 15 * 60 * 1000, // 15 minutes in milliseconds
+};
+
+// Request debouncing to prevent rapid successive API calls
+const pendingRequests = new Map();
+const requestDebounceTime = 100; // 100ms debounce
+
+// Debounced request function
+const debouncedRequest = async (requestKey, requestFunction) => {
+  // If there's already a pending request for this key, return that promise
+  if (pendingRequests.has(requestKey)) {
+    return pendingRequests.get(requestKey);
+  }
+
+  // Create new request promise
+  const requestPromise = new Promise(async (resolve, reject) => {
+    try {
+      // Small delay to allow batching of similar requests
+      await new Promise(resolve => setTimeout(resolve, requestDebounceTime));
+      
+      // Check if request is still needed (another request might have cached the result)
+      const result = await requestFunction();
+      resolve(result);
+    } catch (error) {
+      reject(error);
+    } finally {
+      // Remove from pending requests
+      pendingRequests.delete(requestKey);
+    }
+  });
+
+  // Store the promise
+  pendingRequests.set(requestKey, requestPromise);
+  return requestPromise;
 };
 
 // New method to check if cache is valid
@@ -435,21 +468,31 @@ export const getCompetitionList = async (lang) => {
     return apiCache[cacheKey];
   }
 
-  try {
-    const response = await apiClient.get(`/competitions/list`, {
-      params: { lang }
-    });
-    
-    // 缓存响应数据
-    apiCache[cacheKey] = response.data;
-    apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
-    
-    console.log('Fetched and cached competition list');
-    return response.data;
-  } catch (error) {
-    console.error('Failed to fetch competition list:', error);
-    throw error;
-  }
+  // Use debounced request to prevent multiple simultaneous calls
+  const requestKey = `competitions_list_${lang}`;
+  return debouncedRequest(requestKey, async () => {
+    // Double-check cache after debounce delay
+    if (isCacheValid(cacheKey)) {
+      console.log('Using cached competition list (post-debounce)');
+      return apiCache[cacheKey];
+    }
+
+    try {
+      const response = await apiClient.get(`/competitions/list`, {
+        params: { lang }
+      });
+      
+      // 缓存响应数据
+      apiCache[cacheKey] = response.data;
+      apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+      
+      console.log('Fetched and cached competition list');
+      return response.data;
+    } catch (error) {
+      console.error('Failed to fetch competition list:', error);
+      throw error;
+    }
+  });
 };
 
 export const getCompetitionDetail = async (abbr) => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Typography, Timeline, Tag, Button, Input, Space, Table, Select, DatePicker, Badge, message, Spin, Divider, Row, Col } from 'antd';
 import { SearchOutlined, HistoryOutlined, FileTextOutlined, ClockCircleOutlined, CalendarOutlined, GlobalOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -18,13 +18,18 @@ const PastPapersPage = () => {
   const [papers, setPapers] = useState([]);
   const navigate = useNavigate();
   const location = useLocation();
+  const competitionsLoadedRef = useRef(false);
+  const rawCompetitionsRef = useRef([]);
   
-  // 获取竞赛列表
+  // 获取竞赛列表 - 优化：只在组件挂载时获取一次，避免频繁重复请求
   useEffect(() => {
     const fetchCompetitions = async () => {
       try {
         // 传递 'all' 来获取所有语言的数据
         const competitionsData = await mathService.getCompetitionList('all');
+        rawCompetitionsRef.current = competitionsData;
+        competitionsLoadedRef.current = true;
+        
         // 处理返回的数据，确保有name字段
         const processedData = competitionsData.map(comp => ({
           ...comp,
@@ -38,7 +43,17 @@ const PastPapersPage = () => {
       }
     };
     
-    fetchCompetitions();
+    // 只在第一次加载时获取数据
+    if (!competitionsLoadedRef.current) {
+      fetchCompetitions();
+    } else {
+      // 如果已有原始数据，只更新显示名称而不重新请求
+      const processedData = rawCompetitionsRef.current.map(comp => ({
+        ...comp,
+        name: locale === 'zh' ? (comp.title_zh || comp.abbreviation) : (comp.title_en || comp.abbreviation)
+      }));
+      setCompetitions(processedData);
+    }
   }, [locale]);
   
   // 从URL获取竞赛ID
@@ -50,7 +65,7 @@ const PastPapersPage = () => {
     }
   }, [location.search]);
 
-  // 加载所有可用年份
+  // 加载所有可用年份 - 优化：延迟加载，只在用户需要时获取
   useEffect(() => {
     const fetchYears = async () => {
       try {
@@ -82,7 +97,13 @@ const PastPapersPage = () => {
       }
     };
     
-    fetchYears();
+    // 使用 Intersection Observer 实现懒加载
+    // 或延迟一定时间后加载，避免阻塞初始渲染
+    const timeoutId = setTimeout(() => {
+      fetchYears();
+    }, 500); // 延迟500ms加载试卷数据
+    
+    return () => clearTimeout(timeoutId);
   }, []);
 
   // 在客户端过滤试卷数据

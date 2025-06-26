@@ -66,9 +66,12 @@ const ProblemsPage = () => {
       }
       
       const response = await mathService.getProblems(queryParams);
+      console.log('API Response:', response);
       
       // Extract problems array and total count
       const { problems: problemsArray, total } = response;
+      console.log('Problems array:', problemsArray);
+      console.log('Total count:', total);
       setProblems(problemsArray || []);
       
       // Update total for pagination

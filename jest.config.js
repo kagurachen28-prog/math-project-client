@@ -7,6 +7,7 @@ module.exports = {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '\\.(jpg|jpeg|png|gif|svg)$': '<rootDir>/src/__tests__/__mocks__/fileMock.js',
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^antd$': '<rootDir>/src/test-utils/antd-mocks.js',
     '^antd/es/(.*)$': 'antd/lib/$1',
     // 添加对Vite特定导入的支持
     '^virtual:(.*)$': '<rootDir>/src/__mocks__/virtual.js',
