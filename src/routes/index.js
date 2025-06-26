@@ -177,19 +177,26 @@ export const getMenuConfig = (t) => [
     icon: 'BookOutlined',
   },
   {
-    path: '/past-papers',
-    name: t('menu.pastPapers'),
-    icon: 'BookOutlined',
-  },
-  {
-    path: '/mock-tests',
-    name: t('menu.mockTests'),
+    path: '/exams',
+    name: t('menu.exams'),
     icon: 'FileTextOutlined',
-  },
-  {
-    path: '/exams/ai-generated',
-    name: t('menu.aiGenerated'),
-    icon: 'RobotOutlined',
+    routes: [
+      {
+        path: '/mock-tests',
+        name: t('menu.mockTests'),
+        icon: 'FileTextOutlined',
+      },
+      {
+        path: '/past-papers',
+        name: t('menu.pastPapers'),
+        icon: 'BookOutlined',
+      },
+      {
+        path: '/exams/ai-generated',
+        name: t('menu.aiGenerated'),
+        icon: 'RobotOutlined',
+      },
+    ],
   },
   {
     path: '/admin/schema-editor',

@@ -533,6 +533,14 @@ export const renderFormula = async (formulaText) => {
   if (formulaText.includes('Mode') || formulaText.includes('\\text{Mode}')) {
     console.log('检测到可能的众数公式');
     
+    // 特殊处理：检测 x\) 这种错误的括号匹配 (直接字符串匹配)
+    if (formulaText.includes('x\\)') && formulaText.includes('具有最大频数')) {
+      console.log('检测到错误的括号匹配 x\\)，直接应用预定义HTML');
+      const result = FORMULA_PATTERNS.MODE_FORMULA.directHTML();
+      formulaCache.set(formulaText, result);
+      return result;
+    }
+    
     // 万能匹配: Mode + { + | + 中文
     if ((formulaText.match(/Mode.*?[{\\{].*?[|\\|]/) || 
          formulaText.match(/\\text\{Mode\}.*?[{\\{].*?[|\\|]/)) && 
@@ -578,6 +586,15 @@ export const renderFormula = async (formulaText) => {
       formulaText.includes('\\frac')) {
     console.log('检测到均值公式，直接应用预定义HTML');
     const result = FORMULA_PATTERNS.MEAN_FORMULA.directHTML();
+    formulaCache.set(formulaText, result);
+    return result;
+  }
+  
+  // 处理简单的数学表达式 - 括号内的单个字母或简单表达式
+  if (formulaText.match(/^\s*\(\s*[a-zA-Z]\s*\)\s*$/)) {
+    console.log('检测到简单括号表达式');
+    const letter = formulaText.match(/\(\s*([a-zA-Z])\s*\)/)[1];
+    const result = `<span style="display: inline-block;"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>(</mo><mi>${letter}</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">(${letter})</annotation></semantics></math></span></span>`;
     formulaCache.set(formulaText, result);
     return result;
   }
@@ -787,6 +804,15 @@ export const renderFormula = async (formulaText) => {
   const issues = identifyFormulaIssues(processedText);
   if (issues) {
     console.log('检测到公式结构问题:', issues);
+    
+    // 特殊处理不完整的LaTeX公式
+    if (issues.includes('INVALID_FRAC_SYNTAX') && processedText.includes(' = \\frac{\\sin')) {
+      console.log('检测到不完整的分数公式');
+      // 返回错误提示而不是崩溃
+      const errorResult = `<span style="color: red; font-family: monospace;">Error: Incomplete LaTeX formula - ${processedText}</span>`;
+      formulaCache.set(formulaText, errorResult);
+      return errorResult;
+    }
     
     // 修复未闭合的花括号
     if (issues.includes('UNBALANCED_BRACES')) {
