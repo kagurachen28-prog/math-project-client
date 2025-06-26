@@ -5,6 +5,8 @@
 
 import React from 'react';
 
+console.log('ANTD MOCKS LOADED'); // Debug log
+
 // Form Mock with better functionality
 export const Form = ({ children, onFinish, form, ...props }) => {
   const handleSubmit = (e) => {
@@ -240,6 +242,9 @@ export const Tabs = ({ children, defaultActiveKey, onChange, ...props }) => {
 
 Tabs.TabPane = ({ children, ...props }) => children;
 
+// TabPane should also be accessible as a separate export
+export const TabPane = Tabs.TabPane;
+
 // Message mock
 let messageQueue = [];
 
@@ -269,25 +274,22 @@ export const message = {
 };
 
 // Theme mock
+const mockToken = {
+  colorPrimary: '#1890ff',
+  colorSuccess: '#52c41a',
+  colorWarning: '#faad14',
+  colorError: '#f5222d',
+  colorInfo: '#1890ff',
+  borderRadius: 4
+};
+
+const useToken = () => ({
+  token: mockToken
+});
+
 export const theme = {
-  token: {
-    colorPrimary: '#1890ff',
-    colorSuccess: '#52c41a',
-    colorWarning: '#faad14',
-    colorError: '#f5222d',
-    colorInfo: '#1890ff',
-    borderRadius: 4
-  },
-  useToken: () => ({
-    token: {
-      colorPrimary: '#1890ff',
-      colorSuccess: '#52c41a',
-      colorWarning: '#faad14',
-      colorError: '#f5222d',
-      colorInfo: '#1890ff',
-      borderRadius: 4
-    }
-  })
+  token: mockToken,
+  useToken
 };
 
 // Icons mock
@@ -300,6 +302,95 @@ export const Tooltip = ({ title, children, ...props }) => (
   <div title={title} {...props}>{children}</div>
 );
 
+// Pagination component
+export const Pagination = ({ 
+  current = 1, 
+  pageSize = 10, 
+  total = 0, 
+  onChange,
+  ...props 
+}) => {
+  const totalPages = Math.ceil(total / pageSize);
+  
+  return (
+    <div className="ant-pagination" {...props}>
+      <button 
+        disabled={current <= 1}
+        onClick={() => onChange && onChange(current - 1, pageSize)}
+      >
+        Previous
+      </button>
+      <span>Page {current} of {totalPages}</span>
+      <button 
+        disabled={current >= totalPages}
+        onClick={() => onChange && onChange(current + 1, pageSize)}
+      >
+        Next
+      </button>
+    </div>
+  );
+};
+
+// Card component
+export const Card = ({ children, title, onClick, hoverable, ...props }) => (
+  <div 
+    className="ant-card" 
+    onClick={onClick}
+    style={{ cursor: hoverable || onClick ? 'pointer' : 'default' }}
+    {...props}
+  >
+    {title && <div className="ant-card-head">{title}</div>}
+    <div className="ant-card-body">{children}</div>
+  </div>
+);
+
+// Spin component  
+export const Spin = ({ spinning, children, size, ...props }) => (
+  spinning ? <div className="ant-spin" {...props}>Loading...</div> : children
+);
+
+// Empty component
+export const Empty = ({ description, ...props }) => (
+  <div className="ant-empty" {...props}>{description || 'No Data'}</div>
+);
+
+// Typography component
+export const Typography = {
+  Title: ({ children, level, ...props }) => {
+    const Tag = `h${level || 1}`;
+    return React.createElement(Tag, props, children);
+  },
+  Text: ({ children, ...props }) => <span {...props}>{children}</span>,
+  Paragraph: ({ children, ...props }) => <p {...props}>{children}</p>,
+};
+
+// Additional components
+export const Image = ({ src, alt, ...props }) => <img src={src} alt={alt} {...props} />;
+export const Tag = ({ children, ...props }) => <span className="ant-tag" {...props}>{children}</span>;
+
+// Export all mocks as named exports as well
+export { 
+  theme, 
+  message, 
+  List, 
+  Card, 
+  Spin, 
+  Empty, 
+  Button, 
+  Pagination,
+  Form,
+  Input,
+  Select,
+  Switch,
+  Modal,
+  Table,
+  Tabs,
+  Tooltip,
+  Typography,
+  Image,
+  Tag
+};
+
 // Export all mocks
 export default {
   Form,
@@ -311,16 +402,18 @@ export default {
   Table,
   List,
   Tabs,
+  Pagination,
+  Card,
+  Spin,
+  Empty,
   message,
+  theme,
   // Add more components as needed
-  Card: ({ children, ...props }) => <div className="ant-card" {...props}>{children}</div>,
   Row: ({ children, ...props }) => <div className="ant-row" {...props}>{children}</div>,
   Col: ({ children, ...props }) => <div className="ant-col" {...props}>{children}</div>,
   Space: ({ children, ...props }) => <div className="ant-space" {...props}>{children}</div>,
-  Spin: ({ spinning, children }) => spinning ? <div>Loading...</div> : children,
   Progress: ({ percent }) => <div>Progress: {percent}%</div>,
   Tag: ({ children, ...props }) => <span className="ant-tag" {...props}>{children}</span>,
-  Empty: ({ description }) => <div className="ant-empty">{description || 'No Data'}</div>,
   Divider: () => <hr className="ant-divider" />,
   Typography: {
     Title: ({ children, level, ...props }) => {
@@ -330,7 +423,6 @@ export default {
     Text: ({ children, ...props }) => <span {...props}>{children}</span>,
     Paragraph: ({ children, ...props }) => <p {...props}>{children}</p>,
   },
-  theme,
   Tooltip,
   CalculatorOutlined,
   CopyOutlined,

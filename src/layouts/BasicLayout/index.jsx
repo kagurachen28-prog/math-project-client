@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   BookOutlined, 
   UserOutlined,
@@ -24,7 +24,7 @@ import { useAdminCheck } from '../../hooks/useAdminCheck';
  * BasicLayout - Main layout component following Ant Design Pro principles
  * Handles menu configuration, layout settings, and user navigation
  */
-const BasicLayout = ({ 
+const BasicLayout = React.memo(({ 
   children, 
   username, 
   onLogout, 
@@ -85,8 +85,19 @@ const BasicLayout = ({
     };
   }, [username]); // Re-check when username changes (after login)
 
-  // Menu route definitions - moved from MainApp
-  const getFormulaRoutes = (t) => ({
+  // Memoize admin check to prevent unnecessary recalculations
+  const showAdminMenu = useMemo(() => {
+    return userRoles.includes('admin') || isAdmin || isKnownAdmin;
+  }, [userRoles, isAdmin, isKnownAdmin]);
+
+  // Memoize menu item click handler
+  const handleMenuItemClick = useCallback((path) => {
+    navigate(path);
+    onPathChange(path);
+  }, [navigate, onPathChange]);
+
+  // Menu route definitions - moved from MainApp, memoized to prevent recreation
+  const getFormulaRoutes = useCallback((t) => ({
     path: '/formulas',
     name: t('menu.formulas'),
     icon: <BookOutlined />,
@@ -117,9 +128,9 @@ const BasicLayout = ({
         key: 'problem solving',
       },
     ],
-  });
+  }), []);
 
-  const getProblemsRoutes = (t) => ({
+  const getProblemsRoutes = useCallback((t) => ({
     path: '/problems',
     name: t('menu.problems'),
     icon: <QuestionCircleOutlined />,
@@ -145,9 +156,9 @@ const BasicLayout = ({
         key: 'problems-counting_and_probability',
       },
     ],
-  });
+  }), []);
 
-  const getExamsRoutes = (t) => ({
+  const getExamsRoutes = useCallback((t) => ({
     path: '/exams',
     name: t('menu.exams'),
     icon: <FileTextOutlined />,
@@ -168,27 +179,28 @@ const BasicLayout = ({
         key: 'ai-generated',
       },
     ],
-  });
+  }), []);
 
-  const getCompetitionsRoutes = (t) => ({
+  const getCompetitionsRoutes = useCallback((t) => ({
     path: '/competitions',
     name: t('menu.competitions'),
     icon: <BookOutlined />,
-  });
+  }), []);
 
-  const getSchemaEditorRoutes = (t) => ({
+  const getSchemaEditorRoutes = useCallback((t) => ({
     path: '/admin/schema-editor',
     name: t('admin.schemaEditor.title'),
     icon: <DatabaseOutlined />,
-  });
+  }), []);
 
-  const getAdminDashboardRoutes = (t) => ({
+  const getAdminDashboardRoutes = useCallback((t) => ({
     path: '/admin',
     name: t('admin.dashboard.title'),
     icon: <DashboardOutlined />,
-  });
+  }), []);
 
-  const routes = {
+  // Memoize routes to prevent recreation on each render
+  const routes = useMemo(() => ({
     path: '/',
     routes: [
       {
@@ -201,13 +213,7 @@ const BasicLayout = ({
       getExamsRoutes(t),
       getCompetitionsRoutes(t),
     ],
-  };
-
-  // Handle menu item click
-  const handleMenuItemClick = (path) => {
-    navigate(path);
-    onPathChange(path);
-  };
+  }), [t, getFormulaRoutes, getProblemsRoutes, getExamsRoutes, getCompetitionsRoutes]);
 
   return (
     <div
@@ -245,17 +251,7 @@ const BasicLayout = ({
               src: 'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
               size: 'medium',
               title: username,
-              render: (_, dom) => {
-                const showAdminMenu = userRoles.includes('admin') || isAdmin || isKnownAdmin;
-                console.log('=== Admin Menu Debug ===');
-                console.log('Username:', username);
-                console.log('User Email:', userEmail);
-                console.log('User Roles:', userRoles);
-                console.log('isAdmin (from hook):', isAdmin);
-                console.log('isKnownAdmin:', isKnownAdmin);
-                console.log('Show Admin Menu?', showAdminMenu);
-                console.log('========================');
-                
+              render: useCallback((_, dom) => {
                 return (
                   <Dropdown
                     menu={{
@@ -267,7 +263,7 @@ const BasicLayout = ({
                           onClick: () => handleMenuItemClick('/settings/profile'),
                         },
                         // Show admin dashboard for admin users
-                        ...(userRoles.includes('admin') || isAdmin || isKnownAdmin ? [{
+                        ...(showAdminMenu ? [{
                           key: 'admin',
                           icon: <DashboardOutlined />,
                           label: t('admin.dashboard.title'),
@@ -289,12 +285,12 @@ const BasicLayout = ({
                   {dom}
                 </Dropdown>
                 );
-              },
+              }, [showAdminMenu, t, handleMenuItemClick]),
             }}
             actionsRender={() => [
               <HeaderActions key="header-actions" showSearch={false} showNotifications={false} />
             ]}
-            menuItemRender={(item, dom) => {
+            menuItemRender={useCallback((item, dom) => {
               const isActive = pathname.startsWith(item.path) || 
                 (item.routes && Array.isArray(item.routes) && item.routes.some(route => pathname.startsWith(route.path)));
               // Add a safe fallback for currentTheme in tests
@@ -315,10 +311,10 @@ const BasicLayout = ({
                   {dom}
                 </div>
               );
-            }}
-            onMenuHeaderClick={() => {
+            }, [pathname, currentTheme, handleMenuItemClick])}
+            onMenuHeaderClick={useCallback(() => {
               handleMenuItemClick('/welcome');
-            }}
+            }, [handleMenuItemClick])}
             {...settings}
           >
             {children}
@@ -336,6 +332,9 @@ const BasicLayout = ({
       </ProConfigProvider>
     </div>
   );
-};
+});
+
+// Add display name for debugging
+BasicLayout.displayName = 'BasicLayout';
 
 export default BasicLayout;
