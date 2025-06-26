@@ -49,7 +49,9 @@ const FormulaPage = () => {
   }, [location.pathname, locale]);
 
   useEffect(() => {
-    filterAndSortFormulas();
+    if (formulas.length > 0) {
+      filterAndSortFormulas();
+    }
   }, [formulas, searchText, filterStatus, sortBy, readStatusMap]);
 
   const fetchFormulas = async () => {
@@ -120,6 +122,14 @@ const FormulaPage = () => {
   const filterAndSortFormulas = () => {
     let filtered = [...formulas];
     
+    console.log('Filtering formulas:', {
+      totalFormulas: formulas.length,
+      searchText,
+      filterStatus,
+      readStatusMap,
+      learnedIds: Object.keys(readStatusMap).filter(id => readStatusMap[id])
+    });
+    
     // Search filter
     if (searchText) {
       filtered = filtered.filter(f => 
@@ -130,10 +140,12 @@ const FormulaPage = () => {
     
     // Status filter
     if (filterStatus === 'learned') {
-      filtered = filtered.filter(f => readStatusMap[f.id]);
+      filtered = filtered.filter(f => readStatusMap[f.id] === true);
     } else if (filterStatus === 'unlearned') {
       filtered = filtered.filter(f => !readStatusMap[f.id]);
     }
+    
+    console.log('Filtered result:', filtered.length, 'formulas');
     
     // Sorting
     if (sortBy === 'difficulty') {

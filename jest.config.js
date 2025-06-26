@@ -7,7 +7,7 @@ module.exports = {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '\\.(jpg|jpeg|png|gif|svg)$': '<rootDir>/src/__tests__/__mocks__/fileMock.js',
     '^@/(.*)$': '<rootDir>/src/$1',
-    '^antd$': '<rootDir>/src/test-utils/antd-mocks.js',
+    '^antd$': '<rootDir>/src/__mocks__/antd.js',
     '^antd/es/(.*)$': 'antd/lib/$1',
     // 添加对Vite特定导入的支持
     '^virtual:(.*)$': '<rootDir>/src/__mocks__/virtual.js',
@@ -25,7 +25,9 @@ module.exports = {
     '^rehype-katex$': '<rootDir>/src/__mocks__/unified-mocks.js',
     '^rehype-stringify$': '<rootDir>/src/__mocks__/unified-mocks.js',
     '^unist-util-visit$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^unist-util-visit-parents$': '<rootDir>/src/__mocks__/unified-mocks.js'
+    '^unist-util-visit-parents$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    // Mock styled-components
+    '^styled-components$': '<rootDir>/src/__mocks__/styled-components.js'
   },
   transformIgnorePatterns: [
     '/node_modules/(?!(antd|@ant-design|rc-|@babel/runtime|unified|remark-parse|remark-math|remark-rehype|rehype-katex|rehype-stringify|unist-util-visit|mdast-util-|micromark|decode-named-character-reference|character-entities|property-information|space-separated-tokens|comma-separated-tokens|hast-util-|web-namespaces|vfile|trough|bail|is-plain-obj|unified-|vfile-message|unist-util-|mdast-util-|axios|devlop)/.*)'
