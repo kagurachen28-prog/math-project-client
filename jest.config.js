@@ -18,14 +18,14 @@ module.exports = {
     '^../OnlineExam$': '<rootDir>/src/OnlineExam',
     '^../src/i18n$': '<rootDir>/src/i18n/index',
     // Mock ES模块库
-    '^unified$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^remark-parse$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^remark-math$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^remark-rehype$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^rehype-katex$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^rehype-stringify$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^unist-util-visit$': '<rootDir>/src/__mocks__/unified-mocks.js',
-    '^unist-util-visit-parents$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^unified$': '<rootDir>/src/__mocks__/unified.js',
+    '^remark-parse$': '<rootDir>/src/__mocks__/remark-parse.js',
+    '^remark-math$': '<rootDir>/src/__mocks__/remark-math.js',
+    '^remark-rehype$': '<rootDir>/src/__mocks__/remark-rehype.js',
+    '^rehype-katex$': '<rootDir>/src/__mocks__/rehype-katex.js',
+    '^rehype-stringify$': '<rootDir>/src/__mocks__/rehype-stringify.js',
+    '^unist-util-visit$': '<rootDir>/src/__mocks__/unist-util-visit.js',
+    '^unist-util-visit-parents$': '<rootDir>/src/__mocks__/unist-util-visit.js',
     // Mock styled-components
     '^styled-components$': '<rootDir>/src/__mocks__/styled-components.js'
   },

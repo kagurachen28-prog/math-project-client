@@ -82,12 +82,7 @@ global.import.meta = {
 };
 
 // Mock packages that use ES Modules
-jest.mock('unified', () => ({
-  unified: jest.fn().mockReturnValue({
-    use: jest.fn().mockReturnThis(),
-    process: jest.fn().mockResolvedValue({ toString: () => '<span>Mocked HTML output</span>' })
-  })
-}));
+// Note: This is now handled by the unified-mocks.js file via jest.config.js moduleNameMapper
 
 jest.mock('axios', () => ({
   create: jest.fn().mockReturnValue({
