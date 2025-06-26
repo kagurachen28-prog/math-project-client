@@ -153,14 +153,14 @@ const BasicLayout = ({
     icon: <FileTextOutlined />,
     routes: [
       {
-        path: '/mock-tests',
-        name: t('menu.mockTests'),
-        key: 'mock-tests',
-      },
-      {
         path: '/past-papers',
         name: t('menu.pastPapers'),
         key: 'past-papers',
+      },
+      {
+        path: '/mock-tests',
+        name: t('menu.mockTests'),
+        key: 'mock-tests',
       },
       {
         path: '/ai-generated',
