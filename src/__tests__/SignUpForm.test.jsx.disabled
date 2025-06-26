@@ -71,15 +71,55 @@ jest.mock('@ant-design/pro-components', () => ({
 }));
 
 // Mock antd components
-jest.mock('antd', () => ({
-  Progress: ({ percent, 'data-testid': testId, 'data-percent': dataPercent }) => (
-    <div data-testid={testId} data-percent={dataPercent}>
-      Progress: {percent}%
-    </div>
-  ),
-  message: {
-    error: jest.fn()
-  }
+jest.mock('antd', () => {
+  const mockReact = require('react');
+  
+  const Form = ({ children, layout, onFinish, ...props }) => (
+    mockReact.createElement('form', { 
+      onSubmit: (e) => {
+        e.preventDefault();
+        if (onFinish) onFinish({});
+      },
+      ...props 
+    }, children)
+  );
+  
+  Form.Item = ({ children, label, validateStatus, help, ...props }) => (
+    mockReact.createElement('div', { className: 'ant-form-item', ...props },
+      label && mockReact.createElement('label', null, label),
+      children,
+      help && mockReact.createElement('div', { className: 'ant-form-item-explain' }, help)
+    )
+  );
+  
+  return {
+    Form,
+    Input: ({ onChange, ...props }) => mockReact.createElement('input', { 
+      onChange: (e) => onChange && onChange(e),
+      ...props 
+    }),
+    Checkbox: ({ children, ...props }) => mockReact.createElement('label', props,
+      mockReact.createElement('input', { type: 'checkbox' }),
+      children
+    ),
+    Button: ({ children, ...props }) => mockReact.createElement('button', props, children),
+    Progress: ({ percent, 'data-testid': testId, 'data-percent': dataPercent }) => (
+      mockReact.createElement('div', { 
+        'data-testid': testId, 
+        'data-percent': dataPercent 
+      }, `Progress: ${percent}%`)
+    ),
+    message: {
+      error: jest.fn()
+    }
+  };
+});
+
+// Mock antd icons
+jest.mock('@ant-design/icons', () => ({
+  LockOutlined: () => require('react').createElement('span', { className: 'anticon anticon-lock' }),
+  UserOutlined: () => require('react').createElement('span', { className: 'anticon anticon-user' }),
+  MailOutlined: () => require('react').createElement('span', { className: 'anticon anticon-mail' })
 }));
 
 // Mock the i18n hook - this is already done in __mocks__/i18n.js

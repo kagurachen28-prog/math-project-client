@@ -368,28 +368,14 @@ export const Typography = {
 export const Image = ({ src, alt, ...props }) => <img src={src} alt={alt} {...props} />;
 export const Tag = ({ children, ...props }) => <span className="ant-tag" {...props}>{children}</span>;
 
-// Export all mocks as named exports as well
-export { 
-  theme, 
-  message, 
-  List, 
-  Card, 
-  Spin, 
-  Empty, 
-  Button, 
-  Pagination,
-  Form,
-  Input,
-  Select,
-  Switch,
-  Modal,
-  Table,
-  Tabs,
-  Tooltip,
-  Typography,
-  Image,
-  Tag
-};
+// Layout component with Header, Content, Footer, Sider
+export const Layout = ({ children, ...props }) => <div className="ant-layout" {...props}>{children}</div>;
+Layout.Header = ({ children, ...props }) => <header className="ant-layout-header" {...props}>{children}</header>;
+Layout.Content = ({ children, ...props }) => <main className="ant-layout-content" {...props}>{children}</main>;
+Layout.Footer = ({ children, ...props }) => <footer className="ant-layout-footer" {...props}>{children}</footer>;
+Layout.Sider = ({ children, ...props }) => <aside className="ant-layout-sider" {...props}>{children}</aside>;
+
+// Theme is already exported above in the named exports section
 
 // Export all mocks
 export default {
@@ -415,6 +401,7 @@ export default {
   Progress: ({ percent }) => <div>Progress: {percent}%</div>,
   Tag: ({ children, ...props }) => <span className="ant-tag" {...props}>{children}</span>,
   Divider: () => <hr className="ant-divider" />,
+  Layout: Layout,
   Typography: {
     Title: ({ children, level, ...props }) => {
       const Tag = `h${level || 1}`;
