@@ -5,6 +5,7 @@ module.exports = {
   },
   moduleNameMapper: {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '\\.(jpg|jpeg|png|gif|svg)$': '<rootDir>/src/__tests__/__mocks__/fileMock.js',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^antd/es/(.*)$': 'antd/lib/$1',
     // 添加对Vite特定导入的支持
@@ -16,18 +17,25 @@ module.exports = {
     '^../OnlineExam$': '<rootDir>/src/OnlineExam',
     '^../src/i18n$': '<rootDir>/src/i18n/index',
     // Mock ES模块库
-    '^remark-parse$': '<rootDir>/src/__mocks__/markdown-processors.js',
-    '^remark-math$': '<rootDir>/src/__mocks__/markdown-processors.js',
-    '^remark-rehype$': '<rootDir>/src/__mocks__/markdown-processors.js',
-    '^rehype-katex$': '<rootDir>/src/__mocks__/markdown-processors.js',
-    '^rehype-stringify$': '<rootDir>/src/__mocks__/markdown-processors.js',
-    '^unified$': '<rootDir>/src/__mocks__/unified.js'
+    '^unified$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^remark-parse$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^remark-math$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^remark-rehype$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^rehype-katex$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^rehype-stringify$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^unist-util-visit$': '<rootDir>/src/__mocks__/unified-mocks.js',
+    '^unist-util-visit-parents$': '<rootDir>/src/__mocks__/unified-mocks.js'
   },
   transformIgnorePatterns: [
     '/node_modules/(?!(antd|@ant-design|rc-|@babel/runtime|unified|remark-parse|remark-math|remark-rehype|rehype-katex|rehype-stringify|unist-util-visit|mdast-util-|micromark|decode-named-character-reference|character-entities|property-information|space-separated-tokens|comma-separated-tokens|hast-util-|web-namespaces|vfile|trough|bail|is-plain-obj|unified-|vfile-message|unist-util-|mdast-util-|axios|devlop)/.*)'
   ],
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.js'],
   testMatch: ['<rootDir>/src/**/__tests__/**/*.{js,jsx}', '<rootDir>/src/**/*.{spec,test}.{js,jsx}', '<rootDir>/__tests__/**/*.{js,jsx}'],
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '/__mocks__/',
+    '/src/__tests__/__mocks__/',
+  ],
   moduleFileExtensions: ['js', 'jsx', 'json', 'node'],
   // 环境变量，模拟Vite的环境变量
   globals: {
@@ -37,5 +45,27 @@ module.exports = {
         BASE_URL: '/'
       }
     }
-  }
+  },
+  // Coverage configuration
+  collectCoverageFrom: [
+    'src/**/*.{js,jsx}',
+    '!src/index.js',
+    '!src/setupTests.js',
+    '!src/**/*.test.{js,jsx}',
+    '!src/**/*.spec.{js,jsx}',
+    '!src/__tests__/**',
+    '!src/__mocks__/**',
+    '!src/**/*.disabled',
+    '!**/node_modules/**',
+  ],
+  coverageThreshold: {
+    global: {
+      statements: 0,  // Start with 0 to establish baseline
+      branches: 0,
+      functions: 0,
+      lines: 0,
+    },
+  },
+  coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
+  coverageDirectory: 'coverage',
 };

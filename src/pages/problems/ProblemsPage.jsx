@@ -80,48 +80,44 @@ const ProblemsPage = () => {
         for (const problem of problemsArray) {
           if (problem.content) {
             // 改进的题目内容提取函数，更健壮地处理不同数据结构
-            const extractStatementContent = (contentObj) => {
-              if (!contentObj) return null;
+            const extractStatementContent = (problem) => {
+              if (!problem) return '题目数据不完整';
               
-              // 标准结构: content.core.stem.content
-              if (contentObj.core?.stem?.content) {
-                return contentObj.core.stem.content;
+              // 优先使用API返回的statement字段
+              if (problem.content?.statement && typeof problem.content.statement === 'string' && problem.content.statement.trim()) {
+                return problem.content.statement;
               }
               
-              // 备选结构1: content.statement (可能是字符串或对象)
-              if (contentObj.statement) {
-                if (typeof contentObj.statement === 'string') {
-                  return contentObj.statement;
-                } else if (contentObj.statement.content) {
-                  return contentObj.statement.content;
-                } else if (contentObj.statement.text) {
-                  return contentObj.statement.text;
+              // 尝试从stem提取
+              if (problem.stem) {
+                if (typeof problem.stem === 'string') {
+                  return problem.stem;
+                } else if (problem.stem.content && typeof problem.stem.content === 'string' && problem.stem.content.trim()) {
+                  return problem.stem.content;
                 }
               }
               
-              // 备选结构2: content.core.stem (可能是字符串或对象)
-              if (contentObj.core?.stem) {
-                if (typeof contentObj.core.stem === 'string') {
-                  return contentObj.core.stem;
-                } else if (contentObj.core.stem.content) {
-                  return contentObj.core.stem.content;
-                } else if (contentObj.core.stem.text) {
-                  return contentObj.core.stem.text;
+              // 尝试从content.core.stem提取
+              if (problem.content?.core?.stem) {
+                const stem = problem.content.core.stem;
+                if (typeof stem === 'string' && stem.trim()) {
+                  return stem;
+                } else if (stem.content && typeof stem.content === 'string' && stem.content.trim()) {
+                  return stem.content;
                 }
               }
               
-              // 找不到可识别的结构，尝试JSON序列化并带警告
-              console.warn('Unable to extract problem statement in standard format:', contentObj);
-              try {
-                return JSON.stringify(contentObj);
-              } catch (e) {
-                console.error('Failed to stringify content object:', e);
-                return '无法显示题目内容';
+              // 检查是否有图片
+              if (problem.content?.core?.stem?.multimedia?.images && problem.content.core.stem.multimedia.images.length > 0) {
+                return `<div>题目包含图片: <img src="${problem.content.core.stem.multimedia.images[0]}" alt="题目图片" style="max-width: 300px; max-height: 200px;" /></div>`;
               }
+              
+              // 如果什么都没有，显示提示信息
+              return '题目内容暂无文字描述';
             };
             
             // 提取题目文本并渲染公式
-            const statementContent = extractStatementContent(problem.content);
+            const statementContent = extractStatementContent(problem);
             if (statementContent) {
               try {
                 rendered[problem.id] = await renderFormula(statementContent);
