@@ -60,6 +60,9 @@ export const mockTranslations = {
   }
 };
 
+// Mock the I18nProvider component
+export const I18nProvider = ({ children }) => children;
+
 export const useI18n = () => ({
   t: (key, params = {}) => {
     const translations = {
@@ -101,7 +104,16 @@ export const useI18n = () => ({
       'exam.navigation': 'Navigation',
       'exam.completed': '{answered}/{total} answered',
       'exam.autoSubmit.title': 'Time Expired',
-      'exam.autoSubmit.content': 'Your exam time has expired. Your answers will be submitted now.'
+      'exam.autoSubmit.content': 'Your exam time has expired. Your answers will be submitted now.',
+      // Add signup translations
+      'signup.email': 'Email',
+      'signup.enter_email': 'Enter email',
+      'signup.username': 'Username',
+      'signup.password': 'Password',
+      'signup.confirm_password': 'Confirm Password',
+      'signup.agree': 'I agree to terms',
+      'signup.sign_up': 'Sign Up',
+      'signup.terms': 'Terms of Service'
     };
     return translations[key] || key;
   },
