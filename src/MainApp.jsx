@@ -81,7 +81,7 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/competitions" element={<CompetitionInfoIndex />} />
           <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
           <Route path="/dashboard" element={<Navigate to="/welcome" replace />} />
-          <Route path="/exams" element={<Navigate to="/mock-tests" replace />} />
+          <Route path="/exams" element={<Navigate to="/past-papers" replace />} />
           <Route path="/exams/builder/:examId" element={<ExamBuilder />} />
           <Route path="/exams/analytics/:examId" element={<ExamAnalytics />} />
           <Route path="/exams/:type/:id" element={<OnlineExam />} />
