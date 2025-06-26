@@ -237,6 +237,10 @@ const BasicLayout = ({
             hideMenuWhenCollapsed={false}
             fixedHeader={true}
             fixSiderbar={true}
+            menu={{
+              type: 'sub',
+              defaultOpenAll: true
+            }}
             avatarProps={{
               src: 'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
               size: 'medium',
