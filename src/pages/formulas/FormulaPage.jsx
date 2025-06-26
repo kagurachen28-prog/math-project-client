@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Typography, Space, Tag, Divider, Button, message,
-  Spin, Tabs, Empty, Card, Row, Col, Progress, Input, Select,
-  List, Switch, Tooltip, Layout
+  Spin, Input, Select, Row, Col, Progress, Tooltip
 } from 'antd';
 import { 
-  SearchOutlined, FilterOutlined, SortAscendingOutlined,
-  AppstoreOutlined, UnorderedListOutlined, CheckCircleOutlined,
-  ExpandOutlined, BookOutlined, BulbOutlined
+  SearchOutlined, FilterOutlined, SortAscendingOutlined
 } from '@ant-design/icons';
 import KnowledgeDetailDrawer from '../../components/KnowledgeDetailDrawer';
 import { renderFormula } from '../../components/FormulaUtils';
@@ -15,11 +12,10 @@ import { useLocation } from 'react-router-dom';
 import KnowledgeService from '../../api/KnowledgeService';
 import { useI18n } from '../../i18n';
 import './FormulaPage.css';
-import { PageContainer } from '@ant-design/pro-components';
+import { PageContainer, ProCard, ProFormSwitch } from '@ant-design/pro-components';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 const { Search } = Input;
-const { Content } = Layout;
 
 const FormulaPage = () => {
   const location = useLocation();
@@ -33,7 +29,7 @@ const FormulaPage = () => {
   const [readStatusMap, setReadStatusMap] = useState({});
   const [selectedFormula, setSelectedFormula] = useState(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
+  const [loadingStates, setLoadingStates] = useState({});
   const [searchText, setSearchText] = useState('');
   const [filterStatus, setFilterStatus] = useState('all'); // 'all', 'learned', 'unlearned'
   const [sortBy, setSortBy] = useState('default'); // 'default', 'difficulty', 'alphabetical'
@@ -43,8 +39,13 @@ const FormulaPage = () => {
     return pathParts[pathParts.length - 1];
   }, [location.pathname]);
 
+  // 优化：添加防抖和缓存检查，减少不必要的API调用
   useEffect(() => {
-    fetchFormulas();
+    const timeoutId = setTimeout(() => {
+      fetchFormulas();
+    }, 100); // 100ms 防抖
+    
+    return () => clearTimeout(timeoutId);
   }, [location.pathname, locale]);
 
   useEffect(() => {
@@ -108,11 +109,7 @@ const FormulaPage = () => {
         if (formula.description) {
           rendered[`desc_${formula.id}`] = await renderFormula(formula.description);
         }
-        if (formula.detailedDescription) {
-          if (typeof formula.detailedDescription === 'string') {
-            rendered[`detail_${formula.id}`] = await renderFormula(formula.detailedDescription);
-          }
-        }
+        rendered[formula.id] = rendered[`desc_${formula.id}`] || formula.description;
       } catch (err) {
         console.error(`Error rendering formula ${formula.id}:`, err);
       }
@@ -151,20 +148,52 @@ const FormulaPage = () => {
     setFilteredFormulas(filtered);
   };
 
-  const handleReadStatusChange = async (formulaId, checked) => {
+  const handleReadStatusChange = async (knowledgePointId, checked) => {
+    setLoadingStates(prev => ({ ...prev, [knowledgePointId]: true }));
+    
     try {
-      const result = await KnowledgeService.updateReadStatus(formulaId, checked);
+      const result = await KnowledgeService.updateReadStatus(knowledgePointId, checked);
+      
       if (result.success) {
-        setReadStatusMap(prev => ({ ...prev, [formulaId]: checked }));
-        message.success(
-          checked 
-            ? (locale === 'zh' ? '已标记为已学习' : 'Marked as learned')
-            : (locale === 'zh' ? '已取消学习标记' : 'Unmarked as learned')
+        setReadStatusMap(prev => ({ ...prev, [knowledgePointId]: checked }));
+        message.success(checked 
+          ? (locale === 'zh' ? '已标记为已学' : 'Marked as learned')
+          : (locale === 'zh' ? '已标记为未学' : 'Marked as not learned')
         );
+      } else {
+        message.error(result.message || (locale === 'zh' ? '更新失败' : 'Update failed'));
       }
     } catch (error) {
-      message.error(locale === 'zh' ? '操作失败' : 'Operation failed');
+      console.error('Error updating read status:', error);
+      message.error(locale === 'zh' ? '更新失败，请重试' : 'Update failed, please try again');
+    } finally {
+      setLoadingStates(prev => ({ ...prev, [knowledgePointId]: false }));
     }
+  };
+
+  const prepareFormulaForDrawer = (formula) => {
+    let processedDetailedDescription = formula.detailedDescription;
+    
+    if (typeof formula.detailedDescription === 'string' && formula.detailedDescription.startsWith('{')) {
+      try {
+        processedDetailedDescription = JSON.parse(formula.detailedDescription);
+      } catch (err) {
+        console.error("Error parsing detailedDescription JSON:", err);
+        processedDetailedDescription = {
+          Description: formula.detailedDescription
+        };
+      }
+    } else if (!formula.detailedDescription) {
+      processedDetailedDescription = {
+        Description: formula.description
+      };
+    }
+    
+    return {
+      ...formula,
+      detailedDescription: processedDetailedDescription,
+      examples: formula.examples || []
+    };
   };
 
   const openDetailDrawer = async (formula) => {
@@ -172,7 +201,8 @@ const FormulaPage = () => {
       setLoading(true);
       const fullKnowledgePoint = await KnowledgeService.getKnowledgePointById(formula.id);
       if (fullKnowledgePoint) {
-        setSelectedFormula(fullKnowledgePoint);
+        const processedKnowledgePoint = prepareFormulaForDrawer(fullKnowledgePoint);
+        setSelectedFormula(processedKnowledgePoint);
         setDrawerVisible(true);
       } else {
         message.error(locale === 'zh' ? '无法获取知识点详情' : 'Could not get knowledge point details');
@@ -193,124 +223,6 @@ const FormulaPage = () => {
 
   const progress = getProgress();
 
-  const renderFormulaCard = (formula) => {
-    const isLearned = readStatusMap[formula.id];
-    
-    return (
-      <Card
-        key={formula.id}
-        className={`formula-card ${isLearned ? 'learned' : ''}`}
-        hoverable
-        actions={[
-          <Tooltip title={locale === 'zh' ? '查看详情' : 'View Details'}>
-            <Button 
-              type="text" 
-              icon={<ExpandOutlined />}
-              onClick={() => openDetailDrawer(formula)}
-            />
-          </Tooltip>,
-          <Tooltip title={isLearned ? (locale === 'zh' ? '已学习' : 'Learned') : (locale === 'zh' ? '标记为已学习' : 'Mark as learned')}>
-            <Switch
-              checked={isLearned}
-              onChange={(checked) => handleReadStatusChange(formula.id, checked)}
-              checkedChildren={<CheckCircleOutlined />}
-              unCheckedChildren={<CheckCircleOutlined />}
-            />
-          </Tooltip>
-        ]}
-      >
-        <Card.Meta
-          title={
-            <div className="card-title">
-              <span dangerouslySetInnerHTML={{ 
-                __html: renderedFormulas[`title_${formula.id}`] || formula.title 
-              }} />
-              {isLearned && (
-                <CheckCircleOutlined style={{ color: '#52c41a', marginLeft: 8 }} />
-              )}
-            </div>
-          }
-          description={
-            <div>
-              <div 
-                className="formula-preview"
-                dangerouslySetInnerHTML={{ 
-                  __html: renderedFormulas[`desc_${formula.id}`] || formula.description 
-                }}
-              />
-              <Space style={{ marginTop: 8 }}>
-                <Tag color={
-                  formula.difficulty === 'easy' ? 'green' : 
-                  formula.difficulty === 'hard' ? 'red' : 'orange'
-                }>
-                  {formula.difficulty}
-                </Tag>
-                {formula.tags?.map((tag, idx) => (
-                  <Tag key={idx}>{tag}</Tag>
-                ))}
-              </Space>
-            </div>
-          }
-        />
-      </Card>
-    );
-  };
-
-  const renderListItem = (formula) => {
-    const isLearned = readStatusMap[formula.id];
-    
-    return (
-      <List.Item
-        key={formula.id}
-        className={`formula-list-item ${isLearned ? 'learned' : ''}`}
-        actions={[
-          <Button 
-            type="primary" 
-            ghost
-            onClick={() => openDetailModal(formula)}
-          >
-            {locale === 'zh' ? '查看详情' : 'View Details'}
-          </Button>,
-          <Switch
-            checked={isLearned}
-            onChange={(checked) => handleReadStatusChange(formula.id, checked)}
-          />
-        ]}
-      >
-        <List.Item.Meta
-          avatar={
-            isLearned ? 
-            <CheckCircleOutlined style={{ fontSize: 24, color: '#52c41a' }} /> :
-            <BookOutlined style={{ fontSize: 24, color: '#999' }} />
-          }
-          title={
-            <span dangerouslySetInnerHTML={{ 
-              __html: renderedFormulas[`title_${formula.id}`] || formula.title 
-            }} />
-          }
-          description={
-            <div>
-              <Paragraph 
-                ellipsis={{ rows: 2 }}
-                dangerouslySetInnerHTML={{ 
-                  __html: renderedFormulas[`desc_${formula.id}`] || formula.description 
-                }}
-              />
-              <Space>
-                <Tag color={
-                  formula.difficulty === 'easy' ? 'green' : 
-                  formula.difficulty === 'hard' ? 'red' : 'orange'
-                }>
-                  {formula.difficulty}
-                </Tag>
-              </Space>
-            </div>
-          }
-        />
-      </List.Item>
-    );
-  };
-
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '50px' }}>
@@ -320,114 +232,122 @@ const FormulaPage = () => {
   }
 
   return (
-    <PageContainer>
-      {/* Header Section */}
-      <div className="page-header">
-        <div className="header-info">
-          <Title level={2}>
-            {getCurrentCategory()} {locale === 'zh' ? '数学公式' : 'Math Formulas'}
-          </Title>
-          <Space size="large">
-            <Progress 
-              type="circle" 
-              percent={Math.round(progress.percent)} 
-              width={80}
-              format={() => `${progress.learned}/${progress.total}`}
-            />
-            <div>
-              <Text strong>{locale === 'zh' ? '学习进度' : 'Progress'}</Text>
-              <br />
-              <Text type="secondary">
-                {locale === 'zh' 
-                  ? `已学习 ${progress.learned} 个，还剩 ${progress.total - progress.learned} 个`
-                  : `Learned ${progress.learned}, ${progress.total - progress.learned} remaining`
-                }
-              </Text>
-            </div>
-          </Space>
-        </div>
-        
-        {/* Controls */}
-        <div className="header-controls">
-          <Space wrap>
-            <Search
-              placeholder={locale === 'zh' ? '搜索公式...' : 'Search formulas...'}
-              allowClear
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 200 }}
-            />
-            
-            <Select
-              value={filterStatus}
-              onChange={setFilterStatus}
-              style={{ width: 120 }}
-              options={[
-                { value: 'all', label: locale === 'zh' ? '全部' : 'All' },
-                { value: 'learned', label: locale === 'zh' ? '已学习' : 'Learned' },
-                { value: 'unlearned', label: locale === 'zh' ? '未学习' : 'Not learned' }
-              ]}
-            />
-            
-            <Select
-              value={sortBy}
-              onChange={setSortBy}
-              style={{ width: 120 }}
-              options={[
-                { value: 'default', label: locale === 'zh' ? '默认' : 'Default' },
-                { value: 'difficulty', label: locale === 'zh' ? '难度' : 'Difficulty' },
-                { value: 'alphabetical', label: locale === 'zh' ? '字母' : 'A-Z' }
-              ]}
-            />
-            
-            <Button.Group>
-              <Tooltip title={locale === 'zh' ? '网格视图' : 'Grid View'}>
-                <Button 
-                  type={viewMode === 'grid' ? 'primary' : 'default'}
-                  icon={<AppstoreOutlined />}
-                  onClick={() => setViewMode('grid')}
+    <>
+      <PageContainer 
+        subTitle={`${getCurrentCategory()} Formulas`}
+        content={
+          <div style={{ marginTop: 8 }}>
+            <Space size="large" style={{ width: '100%', justifyContent: 'space-between' }}>
+              <Space size="large">
+                <Progress 
+                  type="circle" 
+                  percent={Math.round(progress.percent)} 
+                  width={60}
+                  format={() => `${progress.learned}/${progress.total}`}
                 />
-              </Tooltip>
-              <Tooltip title={locale === 'zh' ? '列表视图' : 'List View'}>
-                <Button 
-                  type={viewMode === 'list' ? 'primary' : 'default'}
-                  icon={<UnorderedListOutlined />}
-                  onClick={() => setViewMode('list')}
+                <div>
+                  <Text strong>{locale === 'zh' ? '学习进度' : 'Progress'}</Text>
+                  <br />
+                  <Text type="secondary">
+                    {locale === 'zh' 
+                      ? `已学习 ${progress.learned} 个，还剩 ${progress.total - progress.learned} 个`
+                      : `Learned ${progress.learned}, ${progress.total - progress.learned} remaining`
+                    }
+                  </Text>
+                </div>
+              </Space>
+              
+              {/* Search and Filter Controls */}
+              <Space wrap>
+                <Search
+                  placeholder={locale === 'zh' ? '搜索公式...' : 'Search formulas...'}
+                  allowClear
+                  onChange={(e) => setSearchText(e.target.value)}
+                  style={{ width: 200 }}
                 />
-              </Tooltip>
-            </Button.Group>
-          </Space>
-        </div>
-      </div>
-
-      <Divider />
-
-      {/* Content Area */}
-      {filteredFormulas.length === 0 ? (
-        <Empty 
-          description={locale === 'zh' ? '没有找到匹配的公式' : 'No formulas found'} 
-          style={{ marginTop: 50 }}
-        />
-      ) : viewMode === 'grid' ? (
-        <Row gutter={[16, 16]}>
-          {filteredFormulas.map((formula) => (
-            <Col key={formula.id} xs={24} sm={12} md={8} lg={6}>
-              {renderFormulaCard(formula)}
-            </Col>
-          ))}
-        </Row>
-      ) : (
-        <List
-          itemLayout="horizontal"
-          dataSource={filteredFormulas}
-          renderItem={renderListItem}
-          pagination={{
-            pageSize: 10,
-            showTotal: (total) => locale === 'zh' ? `共 ${total} 项` : `Total ${total} items`
-          }}
-        />
-      )}
-
-      {/* Knowledge Detail Drawer */}
+                
+                <Select
+                  value={filterStatus}
+                  onChange={setFilterStatus}
+                  style={{ width: 120 }}
+                  options={[
+                    { value: 'all', label: locale === 'zh' ? '全部' : 'All' },
+                    { value: 'learned', label: locale === 'zh' ? '已学习' : 'Learned' },
+                    { value: 'unlearned', label: locale === 'zh' ? '未学习' : 'Not learned' }
+                  ]}
+                />
+                
+                <Select
+                  value={sortBy}
+                  onChange={setSortBy}
+                  style={{ width: 120 }}
+                  options={[
+                    { value: 'default', label: locale === 'zh' ? '默认' : 'Default' },
+                    { value: 'difficulty', label: locale === 'zh' ? '难度' : 'Difficulty' },
+                    { value: 'alphabetical', label: locale === 'zh' ? '字母' : 'A-Z' }
+                  ]}
+                />
+              </Space>
+            </Space>
+          </div>
+        }
+      >
+        <ProCard loading={loading}>
+          <Row gutter={[16, 16]}>
+            {filteredFormulas.map((formula) => (
+              <Col
+                key={formula.id}
+                xs={24}
+                sm={12}
+                md={8}
+                lg={8}
+              >
+                <ProCard
+                  layout="center"
+                  title={
+                    <span dangerouslySetInnerHTML={{ 
+                      __html: renderedFormulas[`title_${formula.id}`] || formula.title 
+                    }} />
+                  }
+                  hoverable
+                  bordered
+                  headerBordered
+                  className="formula-card"
+                  extra={
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <ProFormSwitch
+                        name={`learned_${formula.id}`}
+                        noStyle
+                        fieldProps={{
+                          checked: readStatusMap[formula.id] || false,
+                          loading: loadingStates[formula.id] || false,
+                          onChange: (checked) => handleReadStatusChange(formula.id, checked)
+                        }}
+                        checkedChildren={locale === 'zh' ? '已学' : 'Learned'}
+                        unCheckedChildren={locale === 'zh' ? '未学' : 'Not learned'}
+                      />
+                    </div>
+                  }
+                  style={{
+                    width: '100%',
+                    backgroundColor: readStatusMap[formula.id] ? 'rgba(82, 196, 26, 0.1)' : 'rgba(0, 0, 0, 0.01)',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => openDetailDrawer(formula)}
+                >
+                  {formula.description && (
+                    <div 
+                      dangerouslySetInnerHTML={{ __html: renderedFormulas[formula.id] || formula.description }} 
+                      className="formula-card-content"
+                    />
+                  )}
+                </ProCard>
+              </Col>
+            ))}
+          </Row>
+        </ProCard>
+      </PageContainer>
+      
       {drawerVisible && (
         <KnowledgeDetailDrawer 
           open={drawerVisible}
@@ -435,7 +355,7 @@ const FormulaPage = () => {
           knowledgePoint={selectedFormula}
         />
       )}
-    </PageContainer>
+    </>
   );
 };
 

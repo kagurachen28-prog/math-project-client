@@ -176,27 +176,31 @@ const ExamsManager = () => {
   }, []);
 
   useEffect(() => {
-    const fetchCompetitions = async () => {
+    // 批量获取初始化数据，减少并发请求
+    const fetchInitialData = async () => {
       try {
-        const response = await fetch('/api/competitions');
-        const data = await response.json();
-        setCompetitions(data);
+        // 并行获取竞赛列表和规则，减少串行请求时间
+        const [competitionsResponse] = await Promise.all([
+          fetch('/api/competitions'),
+          fetchCompetitionRules() // 这个函数内部处理状态设置
+        ]);
+        
+        const competitionsData = await competitionsResponse.json();
+        setCompetitions(competitionsData);
       } catch (error) {
-        console.error('Error fetching competitions:', error);
+        console.error('Error fetching initial data:', error);
       }
     };
     
-    fetchCompetitions();
-    fetchCompetitionRules();
+    fetchInitialData();
   }, []);
 
   useEffect(() => {
     if (user) {
       fetchExams(activeTab);
       
-      if (activeTab !== 'official') {
-        fetchAvailableUsers();
-      }
+      // 延迟加载用户列表，只有在需要时才获取
+      // 避免在初始化时就获取用户列表
     }
   }, [activeTab, user]);
 
@@ -339,6 +343,12 @@ const ExamsManager = () => {
       ...exam,
       type: activeTab === 'aiGenerated' ? 'ai_generated' : activeTab
     });
+    
+    // 懒加载：只在打开分享模态框时才获取用户列表
+    if (availableUsers.length === 0) {
+      fetchAvailableUsers();
+    }
+    
     setPermissionModalVisible(true);
   };
 

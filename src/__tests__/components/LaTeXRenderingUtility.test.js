@@ -16,7 +16,7 @@ jest.mock('../../components/debug/LaTeXRenderingTest', () => {
       // Check how renderFormula behaves for each test case
       const renderFormula = require('../../components/FormulaUtils').renderFormula;
       
-      let passed = 0;
+      let passedCount = 0;
       let failed = 0;
       const details = [];
       
@@ -26,10 +26,10 @@ jest.mock('../../components/debug/LaTeXRenderingTest', () => {
           
           // Determine if test passed based on result content
           const hasError = String(result).includes('error') || String(result).includes('katex-error');
-          const passed = test.expectSuccess ? !hasError : hasError;
+          const testPassed = test.expectSuccess ? !hasError : hasError;
           
-          if (passed) {
-            passed++;
+          if (testPassed) {
+            passedCount++;
             details.push({
               id: test.id,
               name: test.name,
@@ -62,7 +62,7 @@ jest.mock('../../components/debug/LaTeXRenderingTest', () => {
         success: failed === 0,
         results: {
           totalTests: mockTestCases.length,
-          passed,
+          passed: passedCount,
           failed,
           details
         }

@@ -268,6 +268,38 @@ export const message = {
   _clearMessages: () => { messageQueue = []; },
 };
 
+// Theme mock
+export const theme = {
+  token: {
+    colorPrimary: '#1890ff',
+    colorSuccess: '#52c41a',
+    colorWarning: '#faad14',
+    colorError: '#f5222d',
+    colorInfo: '#1890ff',
+    borderRadius: 4
+  },
+  useToken: () => ({
+    token: {
+      colorPrimary: '#1890ff',
+      colorSuccess: '#52c41a',
+      colorWarning: '#faad14',
+      colorError: '#f5222d',
+      colorInfo: '#1890ff',
+      borderRadius: 4
+    }
+  })
+};
+
+// Icons mock
+export const CalculatorOutlined = () => <span className="anticon anticon-calculator" />;
+export const CopyOutlined = () => <span className="anticon anticon-copy" />;
+export const CheckOutlined = () => <span className="anticon anticon-check" />;
+
+// Tooltip mock
+export const Tooltip = ({ title, children, ...props }) => (
+  <div title={title} {...props}>{children}</div>
+);
+
 // Export all mocks
 export default {
   Form,
@@ -298,4 +330,9 @@ export default {
     Text: ({ children, ...props }) => <span {...props}>{children}</span>,
     Paragraph: ({ children, ...props }) => <p {...props}>{children}</p>,
   },
+  theme,
+  Tooltip,
+  CalculatorOutlined,
+  CopyOutlined,
+  CheckOutlined,
 };
