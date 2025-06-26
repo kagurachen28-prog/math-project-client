@@ -57,12 +57,15 @@ class MockProcessor {
         case 'text':
           return node.value;
         case 'math':
-          return `<span class="math math-inline">${node.value}</span>`;
+          return `<span class="katex math-inline">${node.value}</span>`;
         case 'mathBlock':
-          return `<div class="math math-block">${node.value}</div>`;
+          return `<div class="katex-display math-block">${node.value}</div>`;
         case 'element':
           const children = node.children ? node.children.map(processNode).join('') : '';
-          return `<${node.tagName}>${children}</${node.tagName}>`;
+          const classAttr = node.properties?.className 
+            ? ` class="${node.properties.className.join(' ')}"` 
+            : '';
+          return `<${node.tagName}${classAttr}>${children}</${node.tagName}>`;
         default:
           return node.value || '';
       }
@@ -93,6 +96,20 @@ class MockProcessor {
   }
 
   async process(content) {
+    // Handle simple inline math formulas
+    if (/^\$[^$]+\$$/.test(content.trim())) {
+      const mathContent = content.trim().slice(1, -1);
+      const result = `<span class="katex math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML">${mathContent}</math></span>`;
+      return {
+        value: result,
+        toString: () => result,
+        data: {},
+        messages: [],
+        history: [],
+        cwd: process.cwd()
+      };
+    }
+    
     const tree = this.parse(content);
     const processedTree = this.run(tree);
     const result = this.stringify(processedTree);
@@ -220,31 +237,62 @@ class MockProcessor {
 // Export mocked packages
 export const unified = () => new MockProcessor();
 
-export const remarkParse = {
+// Export unified as both named and default export
+module.exports = unified;
+module.exports.unified = unified;
+
+// Export plugins as default exports for their respective modules
+const remarkParsePlugin = {
   name: 'remarkParse',
   parse: (content) => new MockProcessor().parse(content)
 };
 
-export const remarkMath = {
+const remarkMathPlugin = {
   name: 'remarkMath',
   settings: {}
 };
 
-export const remarkRehype = {
+const remarkRehypePlugin = {
   name: 'remarkRehype',
   settings: {}
 };
 
-export const rehypeKatex = {
+const rehypeKatexPlugin = {
   name: 'rehypeKatex',
   settings: {}
 };
 
-export const rehypeStringify = {
+const rehypeStringifyPlugin = {
   name: 'rehypeStringify',
   stringify: (tree) => new MockProcessor().stringify(tree)
 };
 
+// Export for remark-parse
+if (module.exports.remarkParse === undefined) {
+  module.exports = remarkParsePlugin;
+}
+
+// Export for remark-math
+if (module.exports.remarkMath === undefined) {
+  module.exports = remarkMathPlugin;
+}
+
+// Export for remark-rehype
+if (module.exports.remarkRehype === undefined) {
+  module.exports = remarkRehypePlugin;
+}
+
+// Export for rehype-katex
+if (module.exports.rehypeKatex === undefined) {
+  module.exports = rehypeKatexPlugin;
+}
+
+// Export for rehype-stringify
+if (module.exports.rehypeStringify === undefined) {
+  module.exports = rehypeStringifyPlugin;
+}
+
+// Export visit function
 export const visit = (tree, test, visitor) => {
   if (typeof test === 'function') {
     visitor = test;
@@ -264,21 +312,13 @@ export const visit = (tree, test, visitor) => {
   visitNode(tree, null, null);
 };
 
+// Export for unist-util-visit
+if (module.exports.visit === undefined) {
+  module.exports = { visit };
+  module.exports.visit = visit;
+}
+
 // Constants used by unist-util-visit
 export const CONTINUE = true;
 export const SKIP = 'skip';
 export const EXIT = false;
-
-// Default export for unified
-export default {
-  unified,
-  remarkParse,
-  remarkMath,
-  remarkRehype,
-  rehypeKatex,
-  rehypeStringify,
-  visit,
-  CONTINUE,
-  SKIP,
-  EXIT
-};

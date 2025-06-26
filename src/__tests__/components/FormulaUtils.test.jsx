@@ -179,7 +179,7 @@ describe('FormulaUtils Components', () => {
       const result = await renderFormula(mathWithParens);
       
       expect(typeof result).toBe('string');
-      expect(result).toContain('<span>');
+      expect(result).toMatch(/<span/);  // Use regex to be more flexible
     });
     
     it('handles set notation', async () => {
