@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Typography, Space, Tag, Divider, Button, message,
-  Spin, Input, Select, Row, Col, Progress, Tooltip
+  Spin, Input, Select, Row, Col, Progress, Tooltip, Empty
 } from 'antd';
 import { 
   SearchOutlined, FilterOutlined, SortAscendingOutlined
@@ -12,7 +12,8 @@ import { useLocation } from 'react-router-dom';
 import KnowledgeService from '../../api/KnowledgeService';
 import { useI18n } from '../../i18n';
 import './FormulaPage.css';
-import { PageContainer, ProCard, ProFormSwitch } from '@ant-design/pro-components';
+import { PageContainer, ProCard } from '@ant-design/pro-components';
+import { Form, Switch } from 'antd';
 
 const { Title, Text } = Typography;
 const { Search } = Input;
@@ -39,19 +40,14 @@ const FormulaPage = () => {
     return pathParts[pathParts.length - 1];
   }, [location.pathname]);
 
-  // 优化：添加防抖和缓存检查，减少不必要的API调用
+  // Load formulas when component mounts or location changes
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      fetchFormulas();
-    }, 100); // 100ms 防抖
-    
-    return () => clearTimeout(timeoutId);
+    fetchFormulas();
   }, [location.pathname, locale]);
 
+  // Apply filters whenever dependencies change
   useEffect(() => {
-    if (formulas.length > 0) {
-      filterAndSortFormulas();
-    }
+    filterAndSortFormulas();
   }, [formulas, searchText, filterStatus, sortBy, readStatusMap]);
 
   const fetchFormulas = async () => {
@@ -120,21 +116,19 @@ const FormulaPage = () => {
   };
 
   const filterAndSortFormulas = () => {
+    if (!formulas || formulas.length === 0) {
+      setFilteredFormulas([]);
+      return;
+    }
+
     let filtered = [...formulas];
     
-    console.log('Filtering formulas:', {
-      totalFormulas: formulas.length,
-      searchText,
-      filterStatus,
-      readStatusMap,
-      learnedIds: Object.keys(readStatusMap).filter(id => readStatusMap[id])
-    });
-    
     // Search filter
-    if (searchText) {
+    if (searchText && searchText.trim()) {
+      const searchLower = searchText.toLowerCase();
       filtered = filtered.filter(f => 
-        f.title.toLowerCase().includes(searchText.toLowerCase()) ||
-        f.description.toLowerCase().includes(searchText.toLowerCase())
+        f.title.toLowerCase().includes(searchLower) ||
+        f.description.toLowerCase().includes(searchLower)
       );
     }
     
@@ -144,8 +138,6 @@ const FormulaPage = () => {
     } else if (filterStatus === 'unlearned') {
       filtered = filtered.filter(f => !readStatusMap[f.id]);
     }
-    
-    console.log('Filtered result:', filtered.length, 'formulas');
     
     // Sorting
     if (sortBy === 'difficulty') {
@@ -210,7 +202,6 @@ const FormulaPage = () => {
 
   const openDetailDrawer = async (formula) => {
     try {
-      setLoading(true);
       const fullKnowledgePoint = await KnowledgeService.getKnowledgePointById(formula.id);
       if (fullKnowledgePoint) {
         const processedKnowledgePoint = prepareFormulaForDrawer(fullKnowledgePoint);
@@ -222,15 +213,15 @@ const FormulaPage = () => {
     } catch (error) {
       console.error('Error loading knowledge point details:', error);
       message.error(locale === 'zh' ? '加载知识点详情失败' : 'Failed to load knowledge point details');
-    } finally {
-      setLoading(false);
     }
   };
 
   const getProgress = () => {
     const total = formulas.length;
     const learned = Object.values(readStatusMap).filter(v => v).length;
-    return { percent: total > 0 ? (learned / total) * 100 : 0, learned, total };
+    const percent = total > 0 ? (learned / total) * 100 : 0;
+    
+    return { percent, learned, total };
   };
 
   const progress = getProgress();
@@ -254,7 +245,7 @@ const FormulaPage = () => {
                 <Progress 
                   type="circle" 
                   percent={Math.round(progress.percent)} 
-                  width={60}
+                  size={60}
                   format={() => `${progress.learned}/${progress.total}`}
                 />
                 <div>
@@ -305,58 +296,67 @@ const FormulaPage = () => {
         }
       >
         <ProCard loading={loading}>
-          <Row gutter={[16, 16]}>
-            {filteredFormulas.map((formula) => (
-              <Col
-                key={formula.id}
-                xs={24}
-                sm={12}
-                md={8}
-                lg={8}
-              >
-                <ProCard
-                  layout="center"
-                  title={
-                    <span dangerouslySetInnerHTML={{ 
-                      __html: renderedFormulas[`title_${formula.id}`] || formula.title 
-                    }} />
-                  }
-                  hoverable
-                  bordered
-                  headerBordered
-                  className="formula-card"
-                  extra={
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <ProFormSwitch
-                        name={`learned_${formula.id}`}
-                        noStyle
-                        fieldProps={{
-                          checked: readStatusMap[formula.id] || false,
-                          loading: loadingStates[formula.id] || false,
-                          onChange: (checked) => handleReadStatusChange(formula.id, checked)
-                        }}
-                        checkedChildren={locale === 'zh' ? '已学' : 'Learned'}
-                        unCheckedChildren={locale === 'zh' ? '未学' : 'Not learned'}
-                      />
-                    </div>
-                  }
-                  style={{
-                    width: '100%',
-                    backgroundColor: readStatusMap[formula.id] ? 'rgba(82, 196, 26, 0.1)' : 'rgba(0, 0, 0, 0.01)',
-                    cursor: 'pointer'
-                  }}
-                  onClick={() => openDetailDrawer(formula)}
+          {filteredFormulas.length === 0 ? (
+            <Empty 
+              description={
+                filterStatus === 'learned' 
+                  ? (locale === 'zh' ? '暂无已学习的公式' : 'No learned formulas yet')
+                  : filterStatus === 'unlearned'
+                  ? (locale === 'zh' ? '太棒了！你已经学习了所有公式' : 'Great! You have learned all formulas')
+                  : (locale === 'zh' ? '没有找到匹配的公式' : 'No matching formulas found')
+              }
+              style={{ marginTop: 50, marginBottom: 50 }}
+            />
+          ) : (
+            <Row gutter={[16, 16]}>
+              {filteredFormulas.map((formula) => (
+                <Col
+                  key={formula.id}
+                  xs={24}
+                  sm={12}
+                  md={8}
+                  lg={8}
                 >
-                  {formula.description && (
-                    <div 
-                      dangerouslySetInnerHTML={{ __html: renderedFormulas[formula.id] || formula.description }} 
-                      className="formula-card-content"
-                    />
-                  )}
-                </ProCard>
-              </Col>
-            ))}
-          </Row>
+                  <ProCard
+                    layout="center"
+                    title={
+                      <span dangerouslySetInnerHTML={{ 
+                        __html: renderedFormulas[`title_${formula.id}`] || formula.title 
+                      }} />
+                    }
+                    hoverable
+                    bordered
+                    headerBordered
+                    className="formula-card"
+                    extra={
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Switch
+                          checked={readStatusMap[formula.id] || false}
+                          loading={loadingStates[formula.id] || false}
+                          onChange={(checked) => handleReadStatusChange(formula.id, checked)}
+                          checkedChildren={locale === 'zh' ? '已学' : 'Learned'}
+                          unCheckedChildren={locale === 'zh' ? '未学' : 'Not learned'}
+                        />
+                      </div>
+                    }
+                    style={{
+                      width: '100%',
+                      backgroundColor: readStatusMap[formula.id] ? 'rgba(82, 196, 26, 0.1)' : 'rgba(0, 0, 0, 0.01)',
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => openDetailDrawer(formula)}
+                  >
+                    {formula.description && (
+                      <div 
+                        dangerouslySetInnerHTML={{ __html: renderedFormulas[formula.id] || formula.description }} 
+                        className="formula-card-content"
+                      />
+                    )}
+                  </ProCard>
+                </Col>
+              ))}
+            </Row>
+          )}
         </ProCard>
       </PageContainer>
       
