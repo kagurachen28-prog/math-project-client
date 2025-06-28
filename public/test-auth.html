@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Set Test Auth Token</title>
+</head>
+<body>
+    <h1>Set Test Auth Token</h1>
+    <button onclick="setToken()">Set Test Token</button>
+    <p id="status"></p>
+    
+    <script>
+        function setToken() {
+            // This is the test token we generated
+            const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJ0ZXN0QGV4YW1wbGUuY29tIiwibmFtZSI6IlRlc3QgVXNlciIsInJvbGVzIjpbInN0dWRlbnQiXSwiaXNfYWRtaW4iOmZhbHNlLCJpYXQiOjE3NTA5NTA0NDEsImV4cCI6MTc1MTAzNjg0MX0.8Q-IYzjEDDL1q0Mk0-GSanpX6xm_oMaja_QqECd5nJU';
+            
+            // Set the token in localStorage
+            localStorage.setItem('authToken', token);
+            localStorage.setItem('user', JSON.stringify({
+                id: 2,
+                email: 'test@example.com',
+                name: 'Test User',
+                roles: ['student']
+            }));
+            
+            document.getElementById('status').textContent = 'Token set! You can now navigate to the app.';
+            
+            // Redirect to main app after 2 seconds
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
