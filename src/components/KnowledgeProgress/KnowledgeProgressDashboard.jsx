@@ -2,6 +2,14 @@ import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Progress, Card, Row, Col, Spin, Typography, Badge, List, Tag } from 'antd';
 import { fetchKnowledgeProgress } from '../../redux/slices/knowledgeProgressSlice';
+import { 
+  selectKnowledgeProgressItems,
+  selectKnowledgeProgressStatistics,
+  selectKnowledgeProgressStatus,
+  selectKnowledgeProgressError,
+  selectOverallProgressPercentage,
+  selectCategoriesWithProgress
+} from '../../redux/selectors';
 
 const { Title, Text } = Typography;
 
@@ -9,13 +17,21 @@ const { Title, Text } = Typography;
  * Knowledge Progress Dashboard Component
  * 
  * Displays a summary of the user's knowledge point progress with statistics
+ * Optimized with memoized selectors to prevent unnecessary re-renders
  * 
  * @param {Object} props - Component props
  * @param {number} props.userId - User ID to fetch progress for
  */
 const KnowledgeProgressDashboard = ({ userId }) => {
   const dispatch = useDispatch();
-  const { items, statistics, status, error } = useSelector(state => state.knowledgeProgress);
+  
+  // Use memoized selectors instead of direct state access
+  const items = useSelector(selectKnowledgeProgressItems);
+  const statistics = useSelector(selectKnowledgeProgressStatistics);
+  const status = useSelector(selectKnowledgeProgressStatus);
+  const error = useSelector(selectKnowledgeProgressError);
+  const overallProgress = useSelector(selectOverallProgressPercentage);
+  const categoriesWithProgress = useSelector(selectCategoriesWithProgress);
   
   useEffect(() => {
     if (userId) {
@@ -169,4 +185,6 @@ const KnowledgeProgressDashboard = ({ userId }) => {
   );
 };
 
-export default KnowledgeProgressDashboard; 
+// Memoize the component to prevent unnecessary re-renders
+// Component will only re-render if userId prop changes
+export default React.memo(KnowledgeProgressDashboard); 

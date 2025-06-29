@@ -1100,4 +1100,6 @@ const ExamsManager = () => {
   );
 };
 
-export default ExamsManager;
+// Memoize the component to prevent unnecessary re-renders
+// This is especially important for pages with large data tables
+export default React.memo(ExamsManager);

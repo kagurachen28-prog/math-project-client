@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import { message } from 'antd';
 
 // Create authentication context
@@ -7,13 +7,15 @@ const AuthContext = createContext(null);
 /**
  * AuthProvider - Manages authentication state and methods
  * Provides login, logout, and token validation functionality
+ * Optimized with useMemo and useCallback to prevent unnecessary re-renders
  */
 export const AuthProvider = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState('');
   const [shouldRedirect, setShouldRedirect] = useState(false);
 
-  const handleLogin = async (username) => {
+  // Memoize handleLogin to prevent recreation on every render
+  const handleLogin = useCallback(async (username) => {
     return new Promise((resolve) => {
       setIsLoggedIn(true);
       setUsername(username);
@@ -21,9 +23,10 @@ export const AuthProvider = ({ children }) => {
       message.success('登录成功');
       resolve(true);
     });
-  };
+  }, []);
 
-  const handleLogout = () => {
+  // Memoize handleLogout to prevent recreation on every render
+  const handleLogout = useCallback(() => {
     setIsLoggedIn(false);
     setUsername('');
     localStorage.removeItem('authToken');
@@ -34,9 +37,10 @@ export const AuthProvider = ({ children }) => {
     
     // Trigger events to update UI
     window.dispatchEvent(new Event('roleUpdate'));
-  };
+  }, []);
 
-  const validateToken = async () => {
+  // Memoize validateToken to prevent recreation on every render
+  const validateToken = useCallback(async () => {
     const token = localStorage.getItem('authToken');
     if (!token) {
       setIsLoggedIn(false);
@@ -51,7 +55,7 @@ export const AuthProvider = ({ children }) => {
       message.warning('登录状态已过期，请重新登录');
     }
     return isValid;
-  };
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -84,16 +88,17 @@ export const AuthProvider = ({ children }) => {
     }
   }, [isLoggedIn, shouldRedirect]);
 
+  // Memoize the context value to prevent unnecessary re-renders of consumers
+  const contextValue = useMemo(() => ({
+    isLoggedIn,
+    username,
+    onLogin: handleLogin,
+    onLogout: handleLogout,
+    validateToken,
+  }), [isLoggedIn, username, handleLogin, handleLogout, validateToken]);
+
   return (
-    <AuthContext.Provider
-      value={{
-        isLoggedIn,
-        username,
-        onLogin: handleLogin,
-        onLogout: handleLogout,
-        validateToken,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );
