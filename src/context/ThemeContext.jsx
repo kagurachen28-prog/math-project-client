@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import { theme } from 'antd';
 
 const { defaultConfig } = theme;
@@ -159,13 +159,13 @@ export const ThemeProvider = ({ children }) => {
     return document.documentElement.getAttribute('data-theme') === 'dark';
   });
   
-  // 更改主题的方法
-  const changeTheme = (themeIndex) => {
+  // Memoize changeTheme to prevent recreation on every render
+  const changeTheme = useCallback((themeIndex) => {
     setCurrentTheme(colorThemes[themeIndex]);
-  };
+  }, []);
   
-  // 切换暗黑模式的方法
-  const toggleDarkMode = (value) => {
+  // Memoize toggleDarkMode to prevent recreation on every render
+  const toggleDarkMode = useCallback((value) => {
     const isDark = typeof value === 'boolean' ? value : value === 'dark';
     setDarkMode(isDark);
     
@@ -177,7 +177,7 @@ export const ThemeProvider = ({ children }) => {
     
     // 触发主题变化事件
     window.dispatchEvent(new Event('theme-change'));
-  };
+  }, []);
   
   // 监听窗口的theme-change事件
   useEffect(() => {
@@ -213,8 +213,8 @@ export const ThemeProvider = ({ children }) => {
     gradientPalette.dark[gradientType] : 
     gradientPalette.light[gradientType];
   
-  // 创建一个CSS变量字符串，可以应用到根元素
-  const themeStyles = {
+  // Memoize themeStyles to prevent recreation on every render
+  const themeStyles = useMemo(() => ({
     '--primary-color': currentTheme.colorPrimary,
     '--primary-color-rgb': `${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}`,
     '--success-color': currentTheme.colorSuccess,
@@ -224,31 +224,42 @@ export const ThemeProvider = ({ children }) => {
     '--error-color': currentTheme.colorError,
     '--error-color-rgb': `${errorRgb.r}, ${errorRgb.g}, ${errorRgb.b}`,
     '--theme-gradient': currentGradient,
-  };
+  }), [currentTheme, primaryRgb, successRgb, warningRgb, errorRgb, currentGradient]);
+  
+  // Memoize setTheme function
+  const setTheme = useCallback((themeName) => {
+    const theme = colorThemes.find(t => t.name === themeName);
+    if (theme) {
+      setCurrentTheme(theme);
+    }
+  }, []);
+  
+  // Memoize availableThemes to prevent recreation on every render
+  const availableThemes = useMemo(() => 
+    colorThemes.map(theme => ({
+      name: theme.name,
+      label: theme.label,
+      colors: {
+        primary: theme.colorPrimary,
+        secondary: theme.colorSuccess
+      }
+    })), []
+  );
+  
+  // Memoize the context value to prevent unnecessary re-renders of consumers
+  const contextValue = useMemo(() => ({ 
+    currentTheme, 
+    changeTheme, 
+    themeStyles, 
+    currentGradient,
+    isDarkMode: darkMode,
+    toggleDarkMode,
+    setTheme,
+    availableThemes
+  }), [currentTheme, changeTheme, themeStyles, currentGradient, darkMode, toggleDarkMode, setTheme, availableThemes]);
   
   return (
-    <ThemeContext.Provider value={{ 
-      currentTheme, 
-      changeTheme, 
-      themeStyles, 
-      currentGradient,
-      isDarkMode: darkMode,
-      toggleDarkMode,
-      setTheme: (themeName) => {
-        const theme = colorThemes.find(t => t.name === themeName);
-        if (theme) {
-          setCurrentTheme(theme);
-        }
-      },
-      availableThemes: colorThemes.map(theme => ({
-        name: theme.name,
-        label: theme.label,
-        colors: {
-          primary: theme.colorPrimary,
-          secondary: theme.colorSuccess
-        }
-      }))
-    }}>
+    <ThemeContext.Provider value={contextValue}>
       <div style={themeStyles} className="theme-container">
         {children}
       </div>

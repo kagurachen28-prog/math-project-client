@@ -371,4 +371,6 @@ const FormulaPage = () => {
   );
 };
 
-export default FormulaPage;
+// Memoize the component to prevent unnecessary re-renders
+// Formula rendering can be expensive, so this optimization is important
+export default React.memo(FormulaPage);

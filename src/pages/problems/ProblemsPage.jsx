@@ -363,4 +363,6 @@ const ProblemsPage = () => {
   );
 };
 
-export default ProblemsPage;
+// Memoize the component to prevent unnecessary re-renders
+// The component will only re-render if its props change
+export default React.memo(ProblemsPage);
