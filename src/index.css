@@ -14,3 +14,114 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Dark mode styles for login form */
+html[data-theme='dark'] {
+  background-color: #141414;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme='dark'] .ant-pro-form-login-page-container {
+  background-color: #141414;
+}
+
+html[data-theme='dark'] .ant-pro-form-login-container {
+  background-color: #1f1f1f;
+}
+
+html[data-theme='dark'] .ant-input-affix-wrapper {
+  background-color: #1f1f1f;
+  border-color: #434343;
+}
+
+html[data-theme='dark'] .ant-input-affix-wrapper:hover {
+  border-color: #595959;
+}
+
+html[data-theme='dark'] .ant-input-affix-wrapper-focused {
+  border-color: #177ddc;
+}
+
+html[data-theme='dark'] .ant-input {
+  background-color: #1f1f1f;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme='dark'] .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+html[data-theme='dark'] .ant-pro-form-login-title {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme='dark'] .ant-pro-form-login-desc {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+html[data-theme='dark'] .ant-tabs-tab {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+html[data-theme='dark'] .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #177ddc;
+}
+
+html[data-theme='dark'] .ant-checkbox-wrapper {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+html[data-theme='dark'] .ant-btn-default {
+  background-color: transparent;
+  border-color: #434343;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme='dark'] .ant-btn-default:hover {
+  background-color: transparent;
+  border-color: #595959;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme='dark'] .ant-layout {
+  background-color: #000000;
+}
+
+html[data-theme='dark'] .ant-layout-content {
+  background-color: #000000;
+}
+
+/* Additional dark mode styles for better contrast */
+html[data-theme='dark'] .ant-pro-form-login-page {
+  background-color: #000000;
+}
+
+html[data-theme='dark'] .ant-pro-form-login-main {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Dark mode for dropdown menus */
+html[data-theme='dark'] .ant-dropdown {
+  background-color: #1f1f1f;
+}
+
+html[data-theme='dark'] .ant-dropdown-menu {
+  background-color: #1f1f1f;
+}
+
+html[data-theme='dark'] .ant-dropdown-menu-item {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme='dark'] .ant-dropdown-menu-item:hover {
+  background-color: #262626;
+}
+
+/* Fix for the password visibility toggle */
+html[data-theme='dark'] .ant-input-password-icon {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme='dark'] .ant-input-password-icon:hover {
+  color: rgba(255, 255, 255, 0.85);
+}

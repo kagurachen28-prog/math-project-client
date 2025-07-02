@@ -310,12 +310,64 @@ describe('SummaryPage (LandingPage)', () => {
     localStorageMock.getItem.mockImplementation((key) => {
       if (key === 'user_id') return '1';
       if (key === 'authToken') return 'test-token';
+      if (key === 'user_roles') return '[]';
       return null;
     });
+    
+    // Mock fetch for API calls
+    global.fetch.mockImplementation((url) => {
+      if (url.includes('/api/user-progress/summary/')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            summary: {
+              total_problems_attempted: 10,
+              problems_solved_correctly: 8,
+              total_problem_attempts: 15,
+              knowledge_points_started: 5,
+              knowledge_points_completed: 3,
+              total_knowledge_time_minutes: 120,
+              total_exams_attempted: 2,
+              exams_completed: 1,
+              average_exam_score: 85
+            },
+            recentProblems: [],
+            knowledgeProgress: [],
+            recentExams: [],
+            dailyActivity: []
+          })
+        });
+      }
+      if (url.includes('/api/exam-dashboard')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            overview: {
+              totalExamsTaken: 5,
+              averageScore: 80,
+              passRate: 0.8,
+              studyStreak: 7
+            },
+            myExams: [],
+            recentResults: []
+          })
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({})
+      });
+    });
+  });
+  
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  test('renders with title', () => {
-    render(<LandingPage />);
+  test('renders with title', async () => {
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Check that the component renders with a title
     const title = screen.getByTestId('typography-title-2');
@@ -329,7 +381,9 @@ describe('SummaryPage (LandingPage)', () => {
     mathService.getAggregatedMockProblemsData.mockResolvedValueOnce(problemsData);
     
     // Render component
-    render(<LandingPage />);
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Wait for api calls to complete
     await waitFor(() => {
@@ -342,9 +396,11 @@ describe('SummaryPage (LandingPage)', () => {
     expect(mathService.getAggregatedMockProblemsData).toHaveBeenCalledTimes(1);
   });
   
-  test('navigation hook is available', () => {
+  test('navigation hook is available', async () => {
     // Render component
-    render(<LandingPage />);
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Verify that the navigation hook is available
     expect(mockNavigate).toBeDefined();
@@ -355,8 +411,10 @@ describe('SummaryPage (LandingPage)', () => {
     expect(mockNavigate).toHaveBeenCalledWith(testPath);
   });
 
-  test('renders tabs component', () => {
-    render(<LandingPage />);
+  test('renders tabs component', async () => {
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Check that tabs are rendered
     const tabs = screen.getByTestId('tabs');
@@ -370,7 +428,9 @@ describe('SummaryPage (LandingPage)', () => {
     mathService.getAggregatedKnowledgeData.mockRejectedValueOnce(new Error('API Error'));
     mathService.getAggregatedMockProblemsData.mockRejectedValueOnce(new Error('API Error'));
     
-    render(<LandingPage />);
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Wait for component to mount and handle errors
     await waitFor(() => {
@@ -388,16 +448,21 @@ describe('SummaryPage (LandingPage)', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  test('renders without user authentication', () => {
+  test('renders without user authentication', async () => {
     // Clear auth data
     localStorageMock.getItem.mockReturnValue(null);
     
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
     
-    render(<LandingPage />);
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
-    // Should log error about missing auth
-    expect(consoleErrorSpy).toHaveBeenCalledWith('No user ID or auth token found');
+    // Wait for async operations to complete
+    await waitFor(() => {
+      // Should log error about missing auth
+      expect(consoleErrorSpy).toHaveBeenCalledWith('No user ID or auth token found');
+    });
     
     // But should still render
     expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
@@ -406,8 +471,10 @@ describe('SummaryPage (LandingPage)', () => {
   });
 
 
-  test('renders multiple tab panels', () => {
-    render(<LandingPage />);
+  test('renders multiple tab panels', async () => {
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Check for tab panels
     const tabs = screen.getByTestId('tabs');
@@ -418,16 +485,20 @@ describe('SummaryPage (LandingPage)', () => {
     expect(tabPanels.length).toBeGreaterThan(0);
   });
 
-  test('component has proper layout structure', () => {
-    render(<LandingPage />);
+  test('component has proper layout structure', async () => {
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Check for main layout elements
     expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
     expect(screen.getByTestId('tabs')).toBeInTheDocument();
   });
 
-  test('theme hooks return correct gradient values', () => {
-    render(<LandingPage />);
+  test('theme hooks return correct gradient values', async () => {
+    await act(async () => {
+      render(<LandingPage />);
+    });
     
     // Theme hooks should be called and return gradient values
     expect(mockTechGradient).toBe('linear-gradient(120deg, #1890ff, #36cfc9)');

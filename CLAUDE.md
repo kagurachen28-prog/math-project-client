@@ -2,6 +2,23 @@
 
 ## Recent Changes (2025-07-02)
 
+### SummaryPage Test Fixes
+Fixed React act() warnings in SummaryPage tests by:
+
+#### Changes Made:
+1. Wrapped all render calls in `act()` to handle async state updates
+2. Added comprehensive localStorage mocks for userId, authToken, and user_roles
+3. Mocked fetch API calls for user progress and dashboard endpoints
+4. Added afterEach cleanup to restore mocks
+
+#### Key Fixes:
+- All async operations now properly wrapped in act()
+- Mock data provided for API endpoints to prevent network calls
+- Console errors for missing auth are expected in the auth test case
+- Tests now pass without act() warnings
+
+## Previous Changes (2025-07-02)
+
 ### Unified Header Implementation
 Created a consistent header design across the application to fix inconsistencies between login and main pages.
 

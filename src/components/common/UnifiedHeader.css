@@ -62,20 +62,20 @@
 }
 
 /* Dark mode styles */
-body[data-theme='dark'] .unified-header {
+html[data-theme='dark'] .unified-header {
   background: #141414;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-body[data-theme='dark'] .unified-header-title {
+html[data-theme='dark'] .unified-header-title {
   color: rgba(255, 255, 255, 0.85);
 }
 
-body[data-theme='dark'] .unified-header-username {
+html[data-theme='dark'] .unified-header-username {
   color: rgba(255, 255, 255, 0.85);
 }
 
-body[data-theme='dark'] .unified-header-user:hover {
+html[data-theme='dark'] .unified-header-user:hover {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
