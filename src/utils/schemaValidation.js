@@ -12,8 +12,11 @@ import * as yup from 'yup';
 import { buildYup } from 'json-schema-to-yup';
 import validationMessages from '../i18n/validationMessages';
 
-// Initialize AJV with formats
-const ajv = new Ajv({ allErrors: true });
+// Initialize AJV with formats and allow union types
+const ajv = new Ajv({ 
+  allErrors: true,
+  allowUnionTypes: true  // Allow union types to suppress strict mode warnings
+});
 addFormats(ajv);
 
 /**
