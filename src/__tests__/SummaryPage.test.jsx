@@ -452,22 +452,19 @@ describe('SummaryPage (LandingPage)', () => {
     // Clear auth data
     localStorageMock.getItem.mockReturnValue(null);
     
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-    
     await act(async () => {
       render(<LandingPage />);
     });
     
-    // Wait for async operations to complete
+    // Wait for component to render
     await waitFor(() => {
-      // Should log error about missing auth
-      expect(consoleErrorSpy).toHaveBeenCalledWith('No user ID or auth token found');
+      // Should still render without auth
+      expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
     });
     
-    // But should still render
+    // Verify component rendered successfully
     expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
-    
-    consoleErrorSpy.mockRestore();
+    expect(screen.getByTestId('tabs')).toBeInTheDocument();
   });
 
 

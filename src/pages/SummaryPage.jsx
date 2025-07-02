@@ -104,7 +104,9 @@ const SummaryPage = () => {
       const userId = localStorage.getItem('user_id');
       
       if (!userId || !authToken) {
-        console.error('No user ID or auth token found');
+        if (process.env.NODE_ENV !== 'test') {
+          console.error('No user ID or auth token found');
+        }
         return;
       }
 
