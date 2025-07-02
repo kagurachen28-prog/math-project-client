@@ -57,8 +57,18 @@ jest.mock('antd', () => {
 
   Tabs.TabPane = ({ children, ...props }) => children;
 
+  const Layout = ({ children, ...props }) => 
+    mockReact.createElement('div', { className: 'ant-layout', ...props }, children);
+  
+  Layout.Header = ({ children, ...props }) => 
+    mockReact.createElement('header', { className: 'ant-layout-header', ...props }, children);
+  
+  Layout.Content = ({ children, ...props }) => 
+    mockReact.createElement('main', { className: 'ant-layout-content', ...props }, children);
+
   return {
     List,
+    Layout,
     Card: ({ children, title, onClick, hoverable, ...props }) => 
       mockReact.createElement('div', {
         className: 'ant-card',
@@ -99,24 +109,30 @@ jest.mock('antd', () => {
     },
     Typography,
     Tabs,
-    Select: ({ children, options, onChange, value, disabled, placeholder, 'data-testid': testId, ...props }) => {
-      const handleChange = (e) => {
-        if (onChange) onChange(e.target.value);
-      };
-      
-      return mockReact.createElement('select', {
-        value,
-        onChange: handleChange,
-        disabled,
-        'data-testid': testId || (disabled ? 'subcategory-selector-disabled' : 'category-selector'),
-        ...props
+    Select: Object.assign(
+      ({ children, options, onChange, value, disabled, placeholder, 'data-testid': testId, ...props }) => {
+        const handleChange = (e) => {
+          if (onChange) onChange(e.target.value);
+        };
+        
+        return mockReact.createElement('select', {
+          value,
+          onChange: handleChange,
+          disabled,
+          'data-testid': testId || (disabled ? 'subcategory-selector-disabled' : 'category-selector'),
+          ...props
+        },
+          placeholder && mockReact.createElement('option', { value: '', disabled: true }, placeholder),
+          options ? options.map(opt => 
+            mockReact.createElement('option', { key: opt.value, value: opt.value }, opt.label)
+          ) : children
+        );
       },
-        placeholder && mockReact.createElement('option', { value: '', disabled: true }, placeholder),
-        options ? options.map(opt => 
-          mockReact.createElement('option', { key: opt.value, value: opt.value }, opt.label)
-        ) : children
-      );
-    },
+      {
+        Option: ({ children, value, ...props }) => 
+          mockReact.createElement('option', { value, ...props }, children)
+      }
+    ),
     Image: ({ src, alt, ...props }) => mockReact.createElement('img', { src, alt, ...props }),
     Tag: ({ children, ...props }) => mockReact.createElement('span', { className: 'ant-tag', ...props }, children),
   };
@@ -170,15 +186,19 @@ jest.mock('../../api/KnowledgePointsI18nService', () => ({
   getKnowledgePoint: jest.fn(() => Promise.resolve(null))
 }));
 
+// Mock context providers
+jest.mock('../../context/FeatureFlagsContext', () => ({
+  FeatureFlagsProvider: ({ children }) => children,
+  useFeatureFlags: () => ({ enableKnowledgePointsI18n: true })
+}));
+
 import { I18nProvider } from '../../i18n';
 import { FeatureFlagsProvider } from '../../context/FeatureFlagsContext';
-import { 
-  CategorySelector,
-  SubcategorySelector,
-  KnowledgePointsList,
-  KnowledgePointDetail,
-  KnowledgePointsBrowser
-} from '../../components';
+import CategorySelector from '../../components/i18n/CategorySelector';
+import SubcategorySelector from '../../components/i18n/SubcategorySelector';
+import KnowledgePointsList from '../../components/i18n/KnowledgePointsList';
+import KnowledgePointDetail from '../../components/i18n/KnowledgePointDetail';
+import KnowledgePointsBrowser from '../../components/i18n/KnowledgePointsBrowser';
 
 // Mock the hooks that fetch data
 jest.mock('../../hooks/useKnowledgePointsI18n', () => ({
@@ -237,13 +257,18 @@ jest.mock('../../hooks/useKnowledgePointsI18n', () => ({
 }));
 
 // Wrapper component for providing context to the components
-const TestWrapper = ({ children, initialFeatureFlags = {} }) => (
-  <FeatureFlagsProvider initialFlags={{ enableKnowledgePointsI18n: true, ...initialFeatureFlags }}>
-    <I18nProvider defaultLocale="en">
-      {children}
-    </I18nProvider>
-  </FeatureFlagsProvider>
-);
+const TestWrapper = ({ children, initialFeatureFlags = {} }) => {
+  const React = require('react');
+  return React.createElement(
+    FeatureFlagsProvider,
+    { initialFlags: { enableKnowledgePointsI18n: true, ...initialFeatureFlags } },
+    React.createElement(
+      I18nProvider,
+      { defaultLocale: 'en' },
+      children
+    )
+  );
+};
 
 describe('Knowledge Points i18n Components', () => {
   test('Language switcher in KnowledgePointsBrowser works correctly when i18n is enabled', () => {
