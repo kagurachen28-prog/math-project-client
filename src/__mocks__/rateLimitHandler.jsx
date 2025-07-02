@@ -28,6 +28,14 @@ export const RateLimitModal = ({ visible, onClose }) => {
 };
 
 // Mock handler functions
+export const showRateLimitModal = jest.fn((retryAfter) => {
+  rateLimitState = {
+    isLimited: true,
+    retryAfter: retryAfter / 1000, // Convert ms to seconds
+    message: 'Rate limit exceeded'
+  };
+});
+
 export const handleRateLimit = jest.fn((error) => {
   if (error.response?.status === 429) {
     const retryAfter = error.response.headers?.['retry-after'] || 60;
@@ -85,6 +93,7 @@ export const mockRateLimit = (retryAfter = 60, message = 'Rate limit exceeded') 
 
 export const resetRateLimit = () => {
   clearRateLimit();
+  showRateLimitModal.mockClear();
   handleRateLimit.mockClear();
   checkRateLimit.mockClear();
   getRateLimitInfo.mockClear();
@@ -92,6 +101,7 @@ export const resetRateLimit = () => {
 
 export default {
   RateLimitModal,
+  showRateLimitModal,
   handleRateLimit,
   checkRateLimit,
   getRateLimitInfo,
