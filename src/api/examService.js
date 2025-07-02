@@ -506,6 +506,16 @@ export const getAIGeneratedExamById = (id, options = {}) => {
   return getExamById(id, 'ai_generated', options);
 };
 
+/**
+ * Clear the exam cache - useful for testing
+ */
+export const clearExamCache = () => {
+  examCache.examLists = {};
+  examCache.examDetails = {};
+  examCache.examStats = {};
+  examCache.cacheExpiry = {};
+};
+
 export default {
   getExams,
   getExamById,
@@ -526,5 +536,7 @@ export default {
   getAIGeneratedExams,
   getOfficialExamById,
   getMockExamById,
-  getAIGeneratedExamById
+  getAIGeneratedExamById,
+  // Cache management
+  clearExamCache
 };
