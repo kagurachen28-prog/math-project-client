@@ -23,17 +23,30 @@ export default defineConfig({
     'process.env': {},
     global: 'globalThis',
   },
-  esbuild: {
-    loader: 'jsx',
-    include: /\.jsx$|\.js$/,
+  build: {
+    outDir: 'build', // 输出目录与 CRA 保持一致
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd', '@ant-design/icons'],
+        },
+      },
+    },
   },
   optimizeDeps: {
+    exclude: ['fs', 'path', 'url', 'source-map-js'],
     esbuildOptions: {
       loader: {
         '.js': 'jsx',
       },
     },
     include: ['react', 'react-dom', 'antd'],
+  },
+  esbuild: {
+    loader: 'jsx',
+    include: /\.jsx$|\.js$/,
   },
   // 设置开发服务器代理，对应 CRA 的 proxy 配置
   server: {
@@ -47,19 +60,6 @@ export default defineConfig({
   },
   // 公共资源目录配置
   publicDir: 'public',
-  // 构建配置
-  build: {
-    outDir: 'build', // 输出目录与 CRA 保持一致
-    sourcemap: true,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          antd: ['antd', '@ant-design/icons'],
-        },
-      },
-    },
-  },
   // 环境变量前缀，同时支持VITE_APP_和REACT_APP_前缀
   envPrefix: ['VITE_APP_', 'REACT_APP_'],
 });
