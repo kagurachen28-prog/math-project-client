@@ -35,6 +35,20 @@ jest.mock('antd', () => ({
       validateFields: jest.fn(),
     }]),
   },
+  Typography: {
+    Title: ({ children }) => <h1>{children}</h1>,
+    Paragraph: ({ children }) => <p>{children}</p>,
+    Text: ({ children }) => <span>{children}</span>,
+  },
+  Modal: ({ visible, onOk, onCancel, children, ...props }) => 
+    visible ? <div data-testid="modal" {...props}>{children}</div> : null,
+  Button: ({ children, onClick, ...props }) => 
+    <button onClick={onClick} {...props}>{children}</button>,
+  Space: ({ children }) => <div>{children}</div>,
+  Tooltip: ({ title, children }) => <div title={title}>{children}</div>,
+  theme: {
+    useToken: jest.fn().mockReturnValue({ token: { colorPrimary: '#1890ff' } })
+  }
 }));
 
 // Mock Pro Components globally
@@ -81,23 +95,40 @@ global.import.meta = {
   glob: jest.fn(() => ({}))
 };
 
+// Mock i18n
+jest.mock('./i18n', () => ({
+  useI18n: () => ({
+    t: (key) => key,
+    locale: 'en-US'
+  })
+}));
+
 // Mock packages that use ES Modules
 // Note: This is now handled by the unified-mocks.js file via jest.config.js moduleNameMapper
 
-jest.mock('axios', () => ({
-  create: jest.fn().mockReturnValue({
+jest.mock('axios', () => {
+  // Create a factory function for axios instances
+  const createMockInstance = () => {
+    const instance = {
+      interceptors: {
+        request: { use: jest.fn(), eject: jest.fn() },
+        response: { use: jest.fn(), eject: jest.fn() }
+      },
+      get: jest.fn().mockResolvedValue({}),
+      post: jest.fn().mockResolvedValue({}),
+      put: jest.fn().mockResolvedValue({}),
+      delete: jest.fn().mockResolvedValue({}),
+      patch: jest.fn().mockResolvedValue({})
+    };
+    return instance;
+  };
+
+  return {
+    create: jest.fn(createMockInstance),
+    defaults: { baseURL: '' },
     interceptors: {
       request: { use: jest.fn(), eject: jest.fn() },
       response: { use: jest.fn(), eject: jest.fn() }
-    },
-    get: jest.fn().mockResolvedValue({}),
-    post: jest.fn().mockResolvedValue({}),
-    put: jest.fn().mockResolvedValue({}),
-    delete: jest.fn().mockResolvedValue({})
-  }),
-  defaults: { baseURL: '' },
-  interceptors: {
-    request: { use: jest.fn(), eject: jest.fn() },
-    response: { use: jest.fn(), eject: jest.fn() }
-  }
-}));
+    }
+  };
+});
