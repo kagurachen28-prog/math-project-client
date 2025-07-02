@@ -12,9 +12,7 @@ jest.mock('react-hook-form', () => ({
       onValid?.({
         email: 'test@example.com',
         name: 'testuser',
-        password: 'StrongPass123!',
-        confirmPassword: 'StrongPass123!',
-        agreement: true
+        password: 'StrongPass123!'
       });
     },
     setValue: jest.fn(),
@@ -30,7 +28,11 @@ jest.mock('react-hook-form', () => ({
       value: '', 
       onChange: jest.fn() 
     };
-    return renderProp ? renderProp({ field }) : null;
+    const fieldState = {
+      invalid: false,
+      error: null
+    };
+    return renderProp ? renderProp({ field, fieldState }) : null;
   }
 }));
 
@@ -44,36 +46,57 @@ jest.mock('../utils/schemaValidation', () => ({
   }))
 }));
 
+jest.mock('../i18n', () => ({
+  useI18n: () => ({
+    t: (key) => key, // Return the key as the translation
+    locale: 'en'
+  })
+}));
+
+jest.mock('../schemas/userSchema.json', () => ({
+  type: 'object',
+  properties: {
+    email: { type: 'string' },
+    name: { type: 'string' },
+    password: { type: 'string' }
+  },
+  required: ['email']
+}), { virtual: true });
+
 // Mock antd components
 jest.mock('antd', () => {
   const React = require('react');
   
+  const Input = React.forwardRef(({ onChange, ...props }, ref) => 
+    React.createElement('input', { ref, onChange, ...props })
+  );
+  
+  // Add Input.Password component
+  Input.Password = React.forwardRef(({ onChange, ...props }, ref) => 
+    React.createElement('input', { ref, onChange, type: 'password', ...props })
+  );
+  
   return {
-    Form: ({ children, onFinish }) => (
-      <form onSubmit={(e) => {
+    Form: ({ children, onFinish }) => React.createElement('form', {
+      onSubmit: (e) => {
         e.preventDefault();
         onFinish?.();
-      }}>
-        {children}
-      </form>
+      }
+    }, children),
+    Input: Input,
+    Checkbox: ({ children, ...props }) => React.createElement('label', {},
+      React.createElement('input', { type: 'checkbox', ...props }),
+      children
     ),
-    Input: React.forwardRef(({ onChange, ...props }, ref) => (
-      <input ref={ref} onChange={onChange} {...props} />
-    )),
-    Checkbox: ({ children, ...props }) => (
-      <label>
-        <input type="checkbox" {...props} />
-        {children}
-      </label>
-    ),
-    Button: ({ children, htmlType, ...props }) => (
-      <button type={htmlType} {...props}>{children}</button>
-    ),
-    Progress: ({ percent }) => (
-      <div data-testid="password-strength" data-percent={percent}>
-        Progress: {percent}%
-      </div>
-    ),
+    Button: ({ children, htmlType, ...props }) => {
+      // Remove non-HTML attributes that would trigger warnings
+      const { block, ...htmlProps } = props;
+      return React.createElement('button', { type: htmlType, ...htmlProps }, children);
+    },
+    Progress: ({ percent }) => React.createElement('div', {
+      'data-testid': 'password-strength',
+      'data-percent': percent
+    }, `Progress: ${percent}%`),
     message: {
       error: jest.fn(),
       success: jest.fn()
@@ -81,9 +104,11 @@ jest.mock('antd', () => {
   };
 });
 
-// Mock antd Form.Item
-const FormItem = ({ children }) => <div>{children}</div>;
-require('antd').Form.Item = FormItem;
+// Mock antd Form.Item - need to define after the antd mock
+jest.mocked(require('antd')).Form.Item = ({ children }) => {
+  const React = require('react');
+  return React.createElement('div', {}, children);
+};
 
 // Mock antd icons
 jest.mock('@ant-design/icons', () => {
@@ -115,12 +140,12 @@ describe('SignUpForm', () => {
     );
 
     // Check for form elements
-    expect(screen.getByPlaceholderText('signup.email')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('signup.username')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('signup.password')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('signup.confirm_password')).toBeInTheDocument();
-    expect(screen.getByText('signup.agree')).toBeInTheDocument();
-    expect(screen.getByText('signup.sign_up')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('signup.enter_email')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('signup.enter_username')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('signup.enter_password')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('signup.confirm_password_text')).toBeInTheDocument();
+    expect(screen.getByText('signup.agreement')).toBeInTheDocument();
+    expect(screen.getByText('signup.register')).toBeInTheDocument();
   });
 
   test('shows password strength indicator', async () => {
@@ -150,16 +175,14 @@ describe('SignUpForm', () => {
     );
 
     // Submit the form
-    const submitButton = screen.getByText('signup.sign_up');
+    const submitButton = screen.getByText('signup.register');
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(mockOnFinish).toHaveBeenCalledWith({
         email: 'test@example.com',
         name: 'testuser',
-        password: 'StrongPass123!',
-        confirmPassword: 'StrongPass123!',
-        agreement: true
+        password: 'StrongPass123!'
       });
     });
   });
@@ -172,6 +195,6 @@ describe('SignUpForm', () => {
       />
     );
 
-    expect(screen.getByText('signup.terms')).toBeInTheDocument();
+    expect(screen.getByText('signup.user_agreement')).toBeInTheDocument();
   });
 });

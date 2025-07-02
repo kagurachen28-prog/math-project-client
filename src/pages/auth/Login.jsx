@@ -12,7 +12,7 @@ import { LoginForm, ProConfigProvider, ProFormText, ProFormCaptcha, ProFormCheck
 import axios from 'axios';
 import { theme } from 'antd';
 import MathCCGenerator from '../../components/MathCCGenerator';
-import LanguageSwitcher from '../../components/LanguageSwitcher';
+import UnifiedHeader from '../../components/common/UnifiedHeader';
 import { useI18n } from '../../i18n';
 import * as mathService from '../../api/mathService';
 import { useAuth } from '../../context/AuthContext';
@@ -178,25 +178,10 @@ const Login = () => {
   return (
     <ProConfigProvider hashed={false}>
       <Layout style={{ minHeight: '100vh' }}>
-        <Header style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: token.colorBgContainer,
-          padding: '0 24px',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <Text strong style={{ 
-              fontSize: 20,
-              color: token.colorPrimary,
-              marginRight: 40
-            }}>
-              {t('login.title')}
-            </Text>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        <UnifiedHeader 
+          title={t('login.title')}
+          showUserInfo={false}
+          extra={
             <Button 
               type="text" 
               icon={<InfoCircleOutlined />}
@@ -204,17 +189,8 @@ const Login = () => {
             >
               {t('login.competitions')}
             </Button>
-
-            <LanguageSwitcher />
-
-            <Switch
-              checkedChildren={<BulbOutlined />}
-              unCheckedChildren={<BulbOutlined />}
-              checked={darkMode}
-              onChange={toggleDarkMode}
-            />
-          </div>
-        </Header>
+          }
+        />
 
         <div style={{ 
           backgroundColor: token.colorBgContainer,

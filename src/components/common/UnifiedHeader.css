@@ -1,0 +1,105 @@
+.unified-header {
+  background: #fff;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  height: 64px;
+  position: relative;
+  z-index: 10;
+}
+
+.unified-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.unified-header-logo {
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
+.unified-header-logo img {
+  height: 32px;
+  width: auto;
+}
+
+.unified-header-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.unified-header-right {
+  display: flex;
+  align-items: center;
+}
+
+.unified-header-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.unified-header-user:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.unified-header-username {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.85);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dark mode styles */
+body[data-theme='dark'] .unified-header {
+  background: #141414;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+body[data-theme='dark'] .unified-header-title {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme='dark'] .unified-header-username {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme='dark'] .unified-header-user:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .unified-header {
+    padding: 0 16px;
+  }
+  
+  .unified-header-username {
+    display: none;
+  }
+  
+  .unified-header-title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .unified-header-logo {
+    display: none;
+  }
+  
+  .unified-header-title {
+    font-size: 16px;
+  }
+}

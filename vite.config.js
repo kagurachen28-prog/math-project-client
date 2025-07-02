@@ -36,13 +36,13 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    exclude: ['fs', 'path', 'url', 'source-map-js'],
+    exclude: ['fs', 'path', 'url'],
     esbuildOptions: {
       loader: {
         '.js': 'jsx',
       },
     },
-    include: ['react', 'react-dom', 'antd'],
+    include: ['react', 'react-dom', 'antd', 'source-map-js', 'source-map'],
   },
   esbuild: {
     loader: 'jsx',

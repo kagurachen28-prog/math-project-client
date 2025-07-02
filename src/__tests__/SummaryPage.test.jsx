@@ -1,6 +1,13 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
+
+// Add TextEncoder/TextDecoder polyfill
+if (typeof global.TextEncoder === 'undefined') {
+  const { TextEncoder, TextDecoder } = require('util');
+  global.TextEncoder = TextEncoder;
+  global.TextDecoder = TextDecoder;
+}
 
 // Mock image imports
 jest.mock('../res/algebra_logo.png', () => 'algebra_logo.png');
@@ -44,7 +51,26 @@ jest.mock('rc-resize-observer', () => ({
 // Mock the i18n hook
 jest.mock('../i18n', () => ({
   useI18n: () => ({
-    t: (key) => key,
+    t: (key) => {
+      const translations = {
+        'summary.title': 'AI Math Competition Platform',
+        'summary.subtitle': 'Comprehensive competition math training powered by AI',
+        'summary.knowledgePoints': 'Knowledge Points',
+        'summary.problems': 'Practice Problems',
+        'summary.formulas': 'Formulas',
+        'summary.loading': 'Loading...',
+        'summary.error': 'Failed to load data',
+        'summary.exploreTopics': 'Explore Topics',
+        'summary.startPractice': 'Start Practice',
+        'summary.viewFormulas': 'View Formulas',
+        'summary.practiceProblems': 'Practice Problems',
+        'summary.categories.algebra': 'Algebra',
+        'summary.categories.geometry': 'Geometry',
+        'summary.categories.counting': 'Counting & Probability',
+        'summary.categories.numbers': 'Number Theory',
+      };
+      return translations[key] || key;
+    },
     language: 'en'
   })
 }));
@@ -56,6 +82,7 @@ jest.mock('../components/cards/ExploreCard', () => ({
     <div data-testid="explore-card" onClick={onClick}>
       <h3>{title}</h3>
       <p>{description}</p>
+      <img src={image} alt={title} />
     </div>
   )
 }));
@@ -165,8 +192,15 @@ jest.mock('antd', () => ({
     </div>
   ),
   Tabs: Object.assign(
-    ({ children, defaultActiveKey, onChange }) => (
-      <div data-testid="tabs" data-default-key={defaultActiveKey}>{children}</div>
+    ({ children, defaultActiveKey, onChange, items }) => (
+      <div data-testid="tabs" data-default-key={defaultActiveKey}>
+        {items?.map((item) => (
+          <div key={item.key} data-testid={`tab-${item.key}`}>
+            {item.label}
+          </div>
+        ))}
+        {children}
+      </div>
     ),
     {
       TabPane: ({ children, tab, key }) => (
@@ -182,14 +216,12 @@ jest.mock('antd', () => ({
   ),
   Spin: ({ children, spinning }) => (
     <div data-testid="spin" data-spinning={spinning}>{children}</div>
-  )
+  ),
+  Empty: ({ description }) => (
+    <div data-testid="empty">{description || 'No Data'}</div>
+  ),
 }));
 
-// Control the promises for api calls
-let knowledgePromiseResolve;
-let problemsPromiseResolve;
-let knowledgePromise;
-let problemsPromise;
 
 // Mock the mathService module
 jest.mock('../api/mathService', () => ({
@@ -206,6 +238,22 @@ jest.mock('../api/mathService', () => ({
     return Promise.resolve({ count: counts[category] || 0 });
   })
 }));
+
+// Mock antd icons
+jest.mock('@ant-design/icons', () => ({
+  BookOutlined: () => <span>BookOutlined</span>,
+  QuestionCircleOutlined: () => <span>QuestionCircleOutlined</span>,
+  CalculatorOutlined: () => <span>CalculatorOutlined</span>,
+  FunctionOutlined: () => <span>FunctionOutlined</span>,
+  ProjectOutlined: () => <span>ProjectOutlined</span>,
+  PercentageOutlined: () => <span>PercentageOutlined</span>,
+  NumberOutlined: () => <span>NumberOutlined</span>,
+  TrophyOutlined: () => <span>TrophyOutlined</span>,
+  BulbOutlined: () => <span>BulbOutlined</span>,
+  RiseOutlined: () => <span>RiseOutlined</span>,
+  FundOutlined: () => <span>FundOutlined</span>,
+}));
+
 
 // Mock the resize observer
 class ResizeObserverMock {
@@ -236,20 +284,6 @@ global.fetch = jest.fn(() =>
 import LandingPage from '../pages/SummaryPage';
 import * as mathService from '../api/mathService';
 
-// Reset and create new controllable promises before each test
-beforeEach(() => {
-  knowledgePromise = new Promise(resolve => {
-    knowledgePromiseResolve = resolve;
-  });
-  
-  problemsPromise = new Promise(resolve => {
-    problemsPromiseResolve = resolve;
-  });
-  
-  // Update the mock implementation to use our controllable promises
-  mathService.getAggregatedKnowledgeData.mockImplementation(() => knowledgePromise);
-  mathService.getAggregatedMockProblemsData.mockImplementation(() => problemsPromise);
-});
 
 describe('SummaryPage (LandingPage)', () => {
   const knowledgeData = {
@@ -272,24 +306,30 @@ describe('SummaryPage (LandingPage)', () => {
   
   beforeEach(() => {
     jest.clearAllMocks();
+    // Mock localStorage to have auth data
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user_id') return '1';
+      if (key === 'authToken') return 'test-token';
+      return null;
+    });
   });
 
-  test('renders with loading state initially', () => {
+  test('renders with title', () => {
     render(<LandingPage />);
     
     // Check that the component renders with a title
     const title = screen.getByTestId('typography-title-2');
     expect(title).toBeInTheDocument();
-    expect(title).toHaveTextContent('summary.title');
+    expect(title).toHaveTextContent('AI Math Competition Platform');
   });
 
-  test('fetches and displays knowledge point statistics', async () => {
+  test('fetches data on mount', async () => {
+    // Mock the API responses
+    mathService.getAggregatedKnowledgeData.mockResolvedValueOnce(knowledgeData);
+    mathService.getAggregatedMockProblemsData.mockResolvedValueOnce(problemsData);
+    
     // Render component
     render(<LandingPage />);
-    
-    // Resolve promises after component has mounted
-    knowledgePromiseResolve(knowledgeData);
-    problemsPromiseResolve(problemsData);
     
     // Wait for api calls to complete
     await waitFor(() => {
@@ -313,5 +353,85 @@ describe('SummaryPage (LandingPage)', () => {
     const testPath = '/test-path';
     mockNavigate(testPath);
     expect(mockNavigate).toHaveBeenCalledWith(testPath);
+  });
+
+  test('renders tabs component', () => {
+    render(<LandingPage />);
+    
+    // Check that tabs are rendered
+    const tabs = screen.getByTestId('tabs');
+    expect(tabs).toBeInTheDocument();
+  });
+
+  test('handles API errors gracefully', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    
+    // Mock the API to reject immediately
+    mathService.getAggregatedKnowledgeData.mockRejectedValueOnce(new Error('API Error'));
+    mathService.getAggregatedMockProblemsData.mockRejectedValueOnce(new Error('API Error'));
+    
+    render(<LandingPage />);
+    
+    // Wait for component to mount and handle errors
+    await waitFor(() => {
+      // Component should render despite errors
+      expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
+    });
+    
+    // Verify that the component handled the error internally
+    expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
+    expect(screen.getByTestId('tabs')).toBeInTheDocument();
+    
+    // Verify some error was logged
+    expect(consoleErrorSpy).toHaveBeenCalled();
+    
+    consoleErrorSpy.mockRestore();
+  });
+
+  test('renders without user authentication', () => {
+    // Clear auth data
+    localStorageMock.getItem.mockReturnValue(null);
+    
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    
+    render(<LandingPage />);
+    
+    // Should log error about missing auth
+    expect(consoleErrorSpy).toHaveBeenCalledWith('No user ID or auth token found');
+    
+    // But should still render
+    expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
+    
+    consoleErrorSpy.mockRestore();
+  });
+
+
+  test('renders multiple tab panels', () => {
+    render(<LandingPage />);
+    
+    // Check for tab panels
+    const tabs = screen.getByTestId('tabs');
+    expect(tabs).toBeInTheDocument();
+    
+    // Should have multiple tabs
+    const tabPanels = screen.getAllByTestId(/tab-/);
+    expect(tabPanels.length).toBeGreaterThan(0);
+  });
+
+  test('component has proper layout structure', () => {
+    render(<LandingPage />);
+    
+    // Check for main layout elements
+    expect(screen.getByTestId('typography-title-2')).toBeInTheDocument();
+    expect(screen.getByTestId('tabs')).toBeInTheDocument();
+  });
+
+  test('theme hooks return correct gradient values', () => {
+    render(<LandingPage />);
+    
+    // Theme hooks should be called and return gradient values
+    expect(mockTechGradient).toBe('linear-gradient(120deg, #1890ff, #36cfc9)');
+    expect(mockWarmGradient).toBe('linear-gradient(120deg, #fa541c, #fadb14)');
+    expect(mockNatureGradient).toBe('linear-gradient(120deg, #52c41a, #fadb14)');
   });
 });

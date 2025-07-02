@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { renderFormula } from '../../components/FormulaUtils';
+import { renderFormula } from '../../components/FormulaUtils.jsx';
 
 describe('LaTeX Rendering', () => {
   beforeEach(() => {
