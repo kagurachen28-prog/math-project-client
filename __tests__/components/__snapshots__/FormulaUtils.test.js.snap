@@ -1,0 +1,174 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`renderFormula should handle all test cases 1`] = `
+[
+  {
+    "hasResult": true,
+    "name": "Basic Mode Formula",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Basic Probability Formula with Brackets",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Basic Mean Formula",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Square Brackets Notation",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Inline Parentheses",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Complex Formula with Parentheses",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Multi-line Expressions",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Matrix",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Mixed Text and Math",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Summation",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Complex Formula with Multiple Elements",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Nested Math Expressions",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Median Formula with Condition",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Arithmetic Sequence Formula",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Probability Measure",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Trigonometric Test - sin θ",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Probability Formula with Dollar",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Nested Fractions",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Matrix Multiplication",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Complex Function",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Derivative Formula",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Matrices and Vectors",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Greek Logic",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Piecewise Function",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Error Formula Case",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": false,
+    "name": "Empty string",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Unbalanced brackets",
+    "resultType": "string",
+    "success": true,
+  },
+  {
+    "hasResult": true,
+    "name": "Unbalanced left/right commands",
+    "resultType": "string",
+    "success": true,
+  },
+]
+`;
