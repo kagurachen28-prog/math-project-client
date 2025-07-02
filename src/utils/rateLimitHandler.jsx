@@ -4,6 +4,11 @@ import RateLimitModal from '../components/RateLimitModal';
 // 防止多个弹窗
 let activeModal = null;
 
+// Test helper function to reset activeModal (only for testing)
+export const __resetActiveModal = () => {
+  activeModal = null;
+};
+
 /**
  * 显示限流提示弹窗
  * @param {number} retryAfter - 重试等待时间（毫秒）

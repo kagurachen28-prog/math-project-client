@@ -248,4 +248,204 @@ describe('Schema Validation Utility', () => {
       expect(result.valid).toBe(false);
     });
   });
+
+  // Test additional validation types coverage
+  describe('Additional Validation Types Coverage', () => {
+    test('should handle minLength validation in createLocalizedErrorMessages', () => {
+      const schema = {
+        properties: {
+          password: { 
+            type: 'string', 
+            minLength: 8,
+            title: 'Password'
+          }
+        },
+        required: ['password']
+      };
+      
+      const errorMessages = SchemaValidation.createLocalizedErrorMessages(schema);
+      expect(errorMessages['password.minLength']).toContain('Password');
+    });
+
+    test('should handle maxLength validation in createLocalizedErrorMessages', () => {
+      const schema = {
+        properties: {
+          username: { 
+            type: 'string', 
+            maxLength: 20,
+            title: 'Username'
+          }
+        },
+        required: ['username']
+      };
+      
+      const errorMessages = SchemaValidation.createLocalizedErrorMessages(schema);
+      expect(errorMessages['username.maxLength']).toContain('Username');
+    });
+
+    test('should handle minimum validation in createLocalizedErrorMessages', () => {
+      const schema = {
+        properties: {
+          age: { 
+            type: 'number', 
+            minimum: 18,
+            title: 'Age'
+          }
+        },
+        required: ['age']
+      };
+      
+      const errorMessages = SchemaValidation.createLocalizedErrorMessages(schema);
+      expect(errorMessages['age.minimum']).toContain('Age');
+    });
+
+    test('should handle maximum validation in createLocalizedErrorMessages', () => {
+      const schema = {
+        properties: {
+          score: { 
+            type: 'number', 
+            maximum: 100,
+            title: 'Score'
+          }
+        },
+        required: ['score']
+      };
+      
+      const errorMessages = SchemaValidation.createLocalizedErrorMessages(schema);
+      expect(errorMessages['score.maximum']).toContain('Score');
+    });
+
+    test('should handle enum validation in createLocalizedErrorMessages', () => {
+      const schema = {
+        properties: {
+          status: { 
+            type: 'string', 
+            enum: ['active', 'inactive', 'pending'],
+            title: 'Status'
+          }
+        },
+        required: ['status']
+      };
+      
+      const errorMessages = SchemaValidation.createLocalizedErrorMessages(schema);
+      expect(errorMessages['status.enum']).toContain('Status');
+      expect(errorMessages['status.enum']).toContain('active, inactive, pending');
+    });
+  });
+
+  // Test error handling in convertJsonSchemaToYup
+  describe('Error Handling in convertJsonSchemaToYup', () => {
+    test('should handle invalid schema gracefully', () => {
+      // Create a mock for console.error to avoid console output during test
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      
+      // This should cause buildYup to throw an error
+      const invalidSchema = {
+        properties: {
+          test: {
+            type: 'invalidType' // This will cause buildYup to fail
+          }
+        }
+      };
+      
+      const result = SchemaValidation.convertJsonSchemaToYup(invalidSchema);
+      
+      // Should return a passthrough schema
+      expect(result).toBeDefined();
+      expect(typeof result.validateSync).toBe('function');
+      
+      consoleSpy.mockRestore();
+    });
+
+    test('should handle schema with custom error messages', () => {
+      const schema = {
+        properties: {
+          email: { 
+            type: 'string', 
+            format: 'email',
+            title: 'Email'
+          }
+        },
+        required: ['email']
+      };
+      
+      const customMessages = {
+        'email.required': 'Custom email required message',
+        'email.format': 'Custom email format message'
+      };
+      
+      const result = SchemaValidation.convertJsonSchemaToYup(schema, {
+        errorMessages: customMessages,
+        locale: 'zh-CN'
+      });
+      
+      expect(result).toBeDefined();
+    });
+
+    test('should handle null input for formatErrorMessage', () => {
+      const result = SchemaValidation.formatErrorMessage(null, 'Field');
+      expect(result).toBe('');
+    });
+
+    test('should handle undefined input for formatErrorMessage', () => {
+      const result = SchemaValidation.formatErrorMessage(undefined, 'Field');
+      expect(result).toBe('');
+    });
+
+    test('should handle empty string input for formatErrorMessage', () => {
+      const result = SchemaValidation.formatErrorMessage('', 'Field');
+      expect(result).toBe('');
+    });
+
+    test('should handle null errors in formatAjvErrors', () => {
+      const result = SchemaValidation.formatAjvErrors(null);
+      expect(result).toEqual({});
+    });
+
+    test('should handle undefined errors in formatAjvErrors', () => {
+      const result = SchemaValidation.formatAjvErrors(undefined);
+      expect(result).toEqual({});
+    });
+  });
+
+  // Test edge cases in createLocalizedErrorMessages
+  describe('createLocalizedErrorMessages edge cases', () => {
+    test('should handle schema with properties that have errorKey', () => {
+      const schema = {
+        properties: {
+          email: {
+            type: 'string',
+            format: 'email',
+            errorKey: 'userEmail',
+            title: 'Email Address'
+          }
+        },
+        required: ['email']
+      };
+      
+      const customMessages = {
+        'userEmail.required': 'User email is required',
+        'userEmail.format': 'User email format is invalid'
+      };
+      
+      const result = SchemaValidation.createLocalizedErrorMessages(schema, customMessages);
+      expect(result['email.required']).toBe('User email is required');
+      expect(result['email.format']).toBe('User email format is invalid');
+    });
+
+    test('should handle complex error path in formatAjvErrors', () => {
+      const ajvErrors = [
+        {
+          keyword: 'required',
+          instancePath: '/nested/field',
+          schemaPath: '#/properties/nested/properties/field/required',
+          params: { missingProperty: 'field' },
+          message: 'must have required property'
+        }
+      ];
+      
+      const result = SchemaValidation.formatAjvErrors(ajvErrors);
+      expect(result).toHaveProperty('nested/field');
+    });
+  });
 });
