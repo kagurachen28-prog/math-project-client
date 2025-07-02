@@ -118,7 +118,7 @@ describe('FormulaUtils Components', () => {
       expect(copyButton).toHaveClass('copy-button');
     });
     
-    it('handles copy functionality', () => {
+    it('handles copy functionality', async () => {
       navigator.clipboard.writeText.mockResolvedValue(undefined);
       
       const { container } = render(
@@ -130,11 +130,46 @@ describe('FormulaUtils Components', () => {
       
       const copyButton = container.querySelector('.copy-button');
       
-      // Click copy button
-      fireEvent.click(copyButton);
+      // Click copy button and wait for async operations
+      await act(async () => {
+        fireEvent.click(copyButton);
+      });
       
       // Check clipboard API was called
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(testFormula);
+      
+      // Verify success message was shown
+      expect(message.success).toHaveBeenCalledWith('Formula copied to clipboard');
+      
+      // Fast forward timers to clear the copied state
+      act(() => {
+        jest.runAllTimers();
+      });
+    });
+
+    it('handles copy error gracefully', async () => {
+      const copyError = new Error('Failed to copy');
+      navigator.clipboard.writeText.mockRejectedValue(copyError);
+      
+      const { container } = render(
+        <CopyableFormula 
+          formula={testFormula} 
+          renderedHTML={renderedHTML} 
+        />
+      );
+      
+      const copyButton = container.querySelector('.copy-button');
+      
+      // Click copy button and wait for async operations
+      await act(async () => {
+        fireEvent.click(copyButton);
+      });
+      
+      // Check clipboard API was called
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(testFormula);
+      
+      // Verify error message was shown
+      expect(message.error).toHaveBeenCalledWith('Failed to copy formula');
     });
   });
 
