@@ -272,10 +272,11 @@ const Login = () => {
             centered
             activeKey={loginType}
             onChange={(activeKey) => setLoginType(activeKey)}
-          >
-            <Tabs.TabPane key={'account'} tab={t('login.accountLogin')} />
-            <Tabs.TabPane key={'phone'} tab={t('login.phoneLogin')} />
-          </Tabs>
+            items={[
+              { key: 'account', label: t('login.accountLogin') },
+              { key: 'phone', label: t('login.phoneLogin') },
+            ]}
+          />
           {loginType === 'account' && (
             <>
               <ProFormText
