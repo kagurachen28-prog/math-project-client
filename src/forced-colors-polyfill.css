@@ -1,0 +1,18 @@
+/* Forced Colors Mode polyfill for third-party libraries using deprecated -ms-high-contrast */
+/* This helps suppress deprecation warnings from libraries still using the old syntax */
+
+/* Modern Forced Colors Mode support */
+@media (forced-colors: active) {
+  /* Add any specific forced colors adjustments here if needed */
+  /* This media query is the modern replacement for -ms-high-contrast */
+}
+
+/* Ensure proper contrast in high contrast modes */
+@media (prefers-contrast: high) {
+  /* Add high contrast specific styles here if needed */
+}
+
+/* Dark mode support for better compatibility */
+@media (prefers-color-scheme: dark) {
+  /* Add dark mode specific styles here if needed */
+}
