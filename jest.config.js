@@ -13,6 +13,8 @@ module.exports = {
     '^virtual:(.*)$': '<rootDir>/src/__mocks__/virtual.js',
     // 修复文件扩展名问题
     '^(.*)\\.js$': '$1',
+    // Mock rateLimitHandler
+    '^.*/rateLimitHandler\\.jsx$': '<rootDir>/src/__mocks__/rateLimitHandler.jsx',
     // 关键组件的模拟
     '^../components/LoadingSpinner$': '<rootDir>/src/components/LoadingSpinner',
     '^../OnlineExam$': '<rootDir>/src/OnlineExam',
@@ -63,10 +65,10 @@ module.exports = {
   ],
   coverageThreshold: {
     global: {
-      statements: 0,  // Start with 0 to establish baseline
-      branches: 0,
-      functions: 0,
-      lines: 0,
+      statements: 8,  // Current: ~8.4%
+      branches: 6,    // Current: ~6.56%
+      functions: 5,   // Current: ~5.75%
+      lines: 8,       // Current: ~8.55%
     },
   },
   coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
