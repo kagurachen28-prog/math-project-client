@@ -37,6 +37,7 @@ describe('API Integration', () => {
   let requestInterceptor;
   let responseInterceptor;
   let responseErrorInterceptor;
+  let originalConsoleError;
 
   // Capture interceptors on module load
   beforeAll(() => {
@@ -48,6 +49,15 @@ describe('API Integration', () => {
       responseInterceptor = mockAxiosInstance.interceptors.response.use.mock.calls[0][0];
       responseErrorInterceptor = mockAxiosInstance.interceptors.response.use.mock.calls[0][1];
     }
+    
+    // Mock console.error to suppress expected error logs
+    originalConsoleError = console.error;
+    console.error = jest.fn();
+  });
+
+  afterAll(() => {
+    // Restore console.error
+    console.error = originalConsoleError;
   });
 
   beforeEach(() => {
