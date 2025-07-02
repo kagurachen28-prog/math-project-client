@@ -89,9 +89,9 @@ export const getSchema = (schemaType, version) => {
     return null;
   }
   
-  // If version is specified, return that version
-  if (version && schemaRegistry[schemaType][version]) {
-    return schemaRegistry[schemaType][version];
+  // If version is specified, return that version or null if not found
+  if (version) {
+    return schemaRegistry[schemaType][version] || null;
   }
   
   // Otherwise, find the latest version
@@ -359,6 +359,12 @@ export const validateWithVersion = (schemaType, data, targetVersion) => {
   };
 };
 
+// Helper functions for testing
+export const clearRegistries = () => {
+  Object.keys(schemaRegistry).forEach(key => delete schemaRegistry[key]);
+  Object.keys(migrationRegistry).forEach(key => delete migrationRegistry[key]);
+};
+
 export default {
   registerSchema,
   getSchema,
@@ -369,5 +375,6 @@ export default {
   findMigrationPath,
   migrateData,
   detectVersion,
-  validateWithVersion
+  validateWithVersion,
+  clearRegistries
 };
