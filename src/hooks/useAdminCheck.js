@@ -14,10 +14,8 @@ export const useAdminCheck = (username) => {
       try {
         roles = JSON.parse(localStorage.getItem('user_roles') || '[]');
       } catch (parseError) {
-        console.error('useAdminCheck: Failed to parse user_roles:', parseError);
         roles = [];
       }
-      console.log('useAdminCheck: Checking roles from localStorage:', roles);
       
       // If we have admin role, set it immediately
       if (Array.isArray(roles) && roles.includes('admin')) {
@@ -36,12 +34,10 @@ export const useAdminCheck = (username) => {
         
         if (response.ok) {
           const data = await response.json();
-          console.log('useAdminCheck: Backend admin check:', data);
           setIsAdmin(data.isAdmin);
           
           // Update localStorage if there's a mismatch
           if (data.isAdmin && !roles.includes('admin')) {
-            console.log('useAdminCheck: Updating localStorage with admin role');
             localStorage.setItem('user_roles', JSON.stringify(['admin']));
           }
         }
@@ -54,7 +50,6 @@ export const useAdminCheck = (username) => {
   };
 
   useEffect(() => {
-    console.log('useAdminCheck: Username changed to:', username);
     checkAdminStatus();
   }, [username]);
 
@@ -62,7 +57,6 @@ export const useAdminCheck = (username) => {
   useEffect(() => {
     const handleStorageChange = (e) => {
       if (e.key === 'user_roles' || e.key === 'authToken') {
-        console.log('useAdminCheck: Storage changed, rechecking admin status');
         checkAdminStatus();
       }
     };
