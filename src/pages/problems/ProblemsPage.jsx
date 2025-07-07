@@ -66,12 +66,9 @@ const ProblemsPage = () => {
       }
       
       const response = await mathService.getProblems(queryParams);
-      console.log('API Response:', response);
       
       // Extract problems array and total count
       const { problems: problemsArray, total } = response;
-      console.log('Problems array:', problemsArray);
-      console.log('Total count:', total);
       setProblems(problemsArray || []);
       
       // Update total for pagination
@@ -112,11 +109,11 @@ const ProblemsPage = () => {
               
               // 检查是否有图片
               if (problem.content?.core?.stem?.multimedia?.images && problem.content.core.stem.multimedia.images.length > 0) {
-                return `<div>题目包含图片: <img src="${problem.content.core.stem.multimedia.images[0]}" alt="题目图片" style="max-width: 300px; max-height: 200px;" /></div>`;
+                return `[Contains image: ${problem.content.core.stem.multimedia.images[0].split('/').pop()}]`;
               }
               
               // 如果什么都没有，显示提示信息
-              return '题目内容暂无文字描述';
+              return 'Problem content has no text description';
             };
             
             // 提取题目文本并渲染公式
@@ -125,7 +122,6 @@ const ProblemsPage = () => {
               try {
                 rendered[problem.id] = await renderFormula(statementContent);
               } catch (error) {
-                console.error('Error rendering formula for problem:', problem.id, error);
                 rendered[problem.id] = `<span class="formula-error">公式渲染错误: ${statementContent}</span>`;
               }
             } else {
@@ -136,7 +132,6 @@ const ProblemsPage = () => {
       }
       setRenderedProblems(rendered);
     } catch (error) {
-      console.error('Error loading problems:', error);
       message.error('Failed to load problems');
     } finally {
       setLoading(false);
@@ -177,7 +172,6 @@ const ProblemsPage = () => {
 
   // 添加题目点击处理函数
   const handleProblemClick = async (record) => {
-    console.log("题目点击事件 - 选中的题目:", record);
     
     try {
       // 先设置loading状态
@@ -185,13 +179,11 @@ const ProblemsPage = () => {
       
       // 从API获取完整的题目数据
       const problemDetail = await mathService.getProblemById(record.id);
-      console.log("获取到的题目详情:", problemDetail);
       
       // 使用完整数据设置选中题目
       setSelectedProblem(problemDetail);
       setDrawerVisible(true);
     } catch (error) {
-      console.error("获取题目详情失败:", error);
       message.error("获取题目详情失败");
       
       // 如果获取失败，回退到使用列表中的数据
