@@ -35,7 +35,8 @@ import {
   InfoCircleOutlined,
   LockOutlined,
   UserOutlined,
-  ShareAltOutlined
+  ShareAltOutlined,
+  PrinterOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { renderProblemContent } from '../components/ProblemRenderer';
@@ -43,6 +44,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../context/ThemeContext';
 import { getExamById, hasExamPermission, shareExam } from '../api/examService';
 import ExamPermissionModal from '../components/ExamPermissionModal';
+import PrintExamModal from '../components/PrintExamModal';
 
 const { useBreakpoint } = Grid;
 const { Header, Content, Sider } = Layout;
@@ -82,6 +84,7 @@ const OnlineExamSystem = () => {
     isOwner: false
   });
   const [availableUsers, setAvailableUsers] = useState([]);
+  const [printModalVisible, setPrintModalVisible] = useState(false);
   
   const screens = useBreakpoint();
   const { token } = useToken();
@@ -644,6 +647,12 @@ const OnlineExamSystem = () => {
               <Button type="default" onClick={() => navigate('/exams')}>
                 {t('exam.backToExams')}
               </Button>
+              <Button 
+                icon={<PrinterOutlined />} 
+                onClick={() => setPrintModalVisible(true)}
+              >
+                {locale === 'zh' ? '打印试卷' : 'Print Exam'}
+              </Button>
               {(examPermissions.canShare || examPermissions.isOwner) && (
                 <Button 
                   icon={<ShareAltOutlined />} 
@@ -749,6 +758,14 @@ const OnlineExamSystem = () => {
             availableUsers={availableUsers}
           />
         )}
+        
+        {/* Print Modal */}
+        <PrintExamModal
+          visible={printModalVisible}
+          onClose={() => setPrintModalVisible(false)}
+          examData={examData}
+          questions={questions}
+        />
       </Layout>
     );
   }
@@ -1227,22 +1244,36 @@ const OnlineExamSystem = () => {
             
             <Divider />
             
-            <Button 
-              type="primary" 
-              danger
-              onClick={() => {
-                Modal.confirm({
-                  title: t('exam.confirmSubmit.title'),
-                  icon: <ExclamationCircleOutlined />,
-                  content: t('exam.confirmSubmit.content'),
-                  okText: t('exam.confirmSubmit.ok'),
-                  cancelText: t('exam.confirmSubmit.cancel'),
-                  onOk: handleSubmit,
-                });
-              }}
-            >
-              {t('exam.submit')}
-            </Button>
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Button 
+                icon={<PrinterOutlined />}
+                onClick={() => {
+                  setShowInfoDrawer(false);
+                  setPrintModalVisible(true);
+                }}
+                style={{ width: '100%' }}
+              >
+                {locale === 'zh' ? '打印试卷' : 'Print Exam'}
+              </Button>
+              
+              <Button 
+                type="primary" 
+                danger
+                onClick={() => {
+                  Modal.confirm({
+                    title: t('exam.confirmSubmit.title'),
+                    icon: <ExclamationCircleOutlined />,
+                    content: t('exam.confirmSubmit.content'),
+                    okText: t('exam.confirmSubmit.ok'),
+                    cancelText: t('exam.confirmSubmit.cancel'),
+                    onOk: handleSubmit,
+                  });
+                }}
+                style={{ width: '100%' }}
+              >
+                {t('exam.submit')}
+              </Button>
+            </Space>
           </Space>
         </Drawer>
 
@@ -1292,6 +1323,14 @@ const OnlineExamSystem = () => {
             style={{ backgroundColor: safeTheme.colorPrimary }} // 确保浮动按钮使用当前主题色
           />
         </FloatButton.Group>
+        
+        {/* Print Modal */}
+        <PrintExamModal
+          visible={printModalVisible}
+          onClose={() => setPrintModalVisible(false)}
+          examData={examData}
+          questions={questions}
+        />
       </Layout>
     </Layout>
   );

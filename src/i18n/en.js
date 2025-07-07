@@ -23,7 +23,10 @@ const examsTranslation = {
   description: 'Description',
   selectCompetition: 'Select Competition',
   aiPrompt: 'AI Prompt',
-  aiModel: 'AI Model Version'
+  aiModel: 'AI Model Version',
+  print: 'Print',
+  printExam: 'Print Exam',
+  printError: 'Failed to load exam print data'
 };
 
 // Common UI elements translations

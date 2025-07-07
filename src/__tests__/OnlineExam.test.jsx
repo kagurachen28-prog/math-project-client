@@ -145,6 +145,13 @@ jest.mock('../i18n', () => ({
   }),
 }));
 
+// Mock PrintExamModal component
+jest.mock('../components/PrintExamModal', () => ({
+  __esModule: true,
+  default: ({ visible, onClose }) => 
+    visible ? <div data-testid="print-modal">Print Modal</div> : null
+}));
+
 // Mock theme context
 jest.mock('../context/ThemeContext', () => ({
   useTheme: () => ({

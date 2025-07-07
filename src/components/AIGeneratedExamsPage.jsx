@@ -6,11 +6,12 @@ import {
 import { 
   RobotOutlined, EditOutlined, DeleteOutlined, EyeOutlined,
   CopyOutlined, BarChartOutlined, ShareAltOutlined, 
-  GlobalOutlined, LockOutlined, DownOutlined
+  GlobalOutlined, LockOutlined, DownOutlined, PrinterOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import * as examService from '../api/examService';
 import ExamPermissionModal from './ExamPermissionModal';
+import PrintExamModal from './PrintExamModal';
 import { useI18n } from '../i18n';
 
 const AIGeneratedExamsPage = () => {
@@ -28,6 +29,9 @@ const AIGeneratedExamsPage = () => {
   const [selectedRule, setSelectedRule] = useState(null);
   const [exams, setExams] = useState([]);
   const [aiGenerateForm] = Form.useForm();
+  const [printModalVisible, setPrintModalVisible] = useState(false);
+  const [printExamData, setPrintExamData] = useState(null);
+  const [printQuestions, setPrintQuestions] = useState([]);
 
   // Function definitions
   const fetchExams = async () => {
@@ -213,6 +217,24 @@ const AIGeneratedExamsPage = () => {
     }
   };
 
+  const handlePrintExam = async (exam) => {
+    try {
+      setLoading(true);
+      
+      // Fetch full exam data including questions
+      const fullExam = await examService.getExamById(exam.id, 'ai_generated');
+      
+      setPrintExamData(fullExam);
+      setPrintQuestions(fullExam.problems || []);
+      setPrintModalVisible(true);
+    } catch (error) {
+      console.error('Error loading exam for printing:', error);
+      message.error(t('exams.printError'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleAIGenerate = async () => {
     try {
       const values = await aiGenerateForm.validateFields();
@@ -343,6 +365,15 @@ const AIGeneratedExamsPage = () => {
                 size="small" 
                 icon={<EyeOutlined />} 
                 onClick={() => handleViewExam(record)} 
+              />
+            </Tooltip>
+            
+            <Tooltip title={t('exams.print')}>
+              <Button 
+                type="default" 
+                size="small" 
+                icon={<PrinterOutlined />} 
+                onClick={() => handlePrintExam(record)} 
               />
             </Tooltip>
             
@@ -539,6 +570,14 @@ const AIGeneratedExamsPage = () => {
           </Form.Item>
         </Form>
       </Modal>
+      
+      {/* Print Modal */}
+      <PrintExamModal
+        visible={printModalVisible}
+        onClose={() => setPrintModalVisible(false)}
+        examData={printExamData}
+        questions={printQuestions}
+      />
     </div>
   );
 };

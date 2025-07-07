@@ -23,7 +23,10 @@ const examsTranslation = {
   description: '描述',
   selectCompetition: '选择竞赛',
   aiPrompt: 'AI提示词',
-  aiModel: 'AI模型版本'
+  aiModel: 'AI模型版本',
+  print: '打印',
+  printExam: '打印试卷',
+  printError: '加载试卷打印数据失败'
 };
 
 // Common UI elements translations
