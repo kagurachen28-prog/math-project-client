@@ -185,7 +185,7 @@ describe('apiClient', () => {
         await expect(errorHandler(error)).rejects.toEqual({
           ...error,
           isRateLimit: true,
-          retryAfter: 60000,
+          retryAfter: 60,
           message: '请求频率过高，请稍后再试'
         });
         
@@ -206,7 +206,7 @@ describe('apiClient', () => {
         await expect(errorHandler(error)).rejects.toEqual({
           ...error,
           isRateLimit: true,
-          retryAfter: 60000,
+          retryAfter: 60,
           message: '请求频率过高，请稍后再试'
         });
         

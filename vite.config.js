@@ -15,6 +15,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'), // 设置 @ 别名指向 src 目录
+      // Provide browser-compatible polyfill for source-map-js
+      'source-map-js': resolve(__dirname, './src/polyfills/source-map-polyfill.js'),
     },
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
   },
@@ -41,8 +43,19 @@ export default defineConfig({
       loader: {
         '.js': 'jsx',
       },
+      define: {
+        global: 'globalThis',
+      },
     },
-    include: ['react', 'react-dom', 'antd', 'source-map-js', 'source-map'],
+    include: [
+      'react', 
+      'react-dom', 
+      'antd', 
+      'source-map-js', 
+      'source-map',
+      'sanitize-html',
+      'postcss'
+    ],
   },
   esbuild: {
     loader: 'jsx',

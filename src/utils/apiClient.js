@@ -44,12 +44,13 @@ apiClient.interceptors.response.use(
         
       case 429: // 请求过多
         // 获取重试时间（如果服务端提供）
-        const retryAfter = error.response.headers['retry-after'] 
-          ? parseInt(error.response.headers['retry-after'], 10) * 1000
-          : 60000; // 默认1分钟
+        const retryAfterHeader = error.response.headers['retry-after'];
+        const retryAfter = retryAfterHeader 
+          ? parseInt(retryAfterHeader, 10)
+          : 60; // 默认60秒
         
-        // 显示限流提示
-        showRateLimitModal(retryAfter);
+        // 跳转到429错误页面，传递重试时间
+        window.location.href = `/429?retryAfter=${retryAfter}`;
         
         // 返回被拒绝的promise，但提供更友好的错误信息
         return Promise.reject({
