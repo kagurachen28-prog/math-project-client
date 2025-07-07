@@ -188,6 +188,7 @@ jest.mock('@ant-design/icons', () => ({
   GlobalOutlined: () => <span>GlobalOutlined</span>,
   LinkOutlined: () => <span>LinkOutlined</span>,
   CopyOutlined: () => <span>CopyOutlined</span>,
+  PrinterOutlined: () => <span>PrinterOutlined</span>,
 }));
 
 // Mock ExamPermissionModal
