@@ -72,5 +72,5 @@ module.exports = {
     },
   },
   coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
-  coverageDirectory: 'coverage',
+  coverageDirectory: 'coverage-reports/coverage',
 };

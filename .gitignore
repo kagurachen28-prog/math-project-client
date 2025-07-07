@@ -7,6 +7,8 @@
 
 # testing
 /coverage
+/coverage-reports
+coverage-dashboard.html
 
 # production
 /build
