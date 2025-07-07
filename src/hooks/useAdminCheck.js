@@ -10,11 +10,17 @@ export const useAdminCheck = (username) => {
   const checkAdminStatus = async () => {
     try {
       // First check localStorage
-      const roles = JSON.parse(localStorage.getItem('user_roles') || '[]');
+      let roles = [];
+      try {
+        roles = JSON.parse(localStorage.getItem('user_roles') || '[]');
+      } catch (parseError) {
+        console.error('useAdminCheck: Failed to parse user_roles:', parseError);
+        roles = [];
+      }
       console.log('useAdminCheck: Checking roles from localStorage:', roles);
       
       // If we have admin role, set it immediately
-      if (roles.includes('admin')) {
+      if (Array.isArray(roles) && roles.includes('admin')) {
         setIsAdmin(true);
       }
       
