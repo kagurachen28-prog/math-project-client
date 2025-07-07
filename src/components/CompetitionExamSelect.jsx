@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useContext } from 'react';
 import { Select, Space, Spin, Form, Typography, Empty, Tag, Flex } from 'antd';
 import { TrophyOutlined, FileTextOutlined, ExperimentOutlined, RobotOutlined } from '@ant-design/icons';
 import PropTypes from 'prop-types';
@@ -18,6 +18,9 @@ const { Option, OptGroup } = Select;
  *   allowedExamTypes={['official', 'mock']}
  *   defaultValues={{ competitionId: 1, examId: 2, examType: 'official' }}
  * />
+ * 
+ * 注意：如果使用 formItemProps.name 属性，组件必须被包含在 <Form> 组件内，
+ * 否则将不会渲染 Form.Item 包装器。
  */
 const CompetitionExamSelect = ({
   competitions = [],
@@ -32,6 +35,13 @@ const CompetitionExamSelect = ({
   formItemProps = {},
 }) => {
   const { t } = useI18n();
+  
+  // Check if we're inside a Form context
+  const formContext = useContext(Form.FormContext);
+  const isInFormContext = !!formContext;
+  
+  // Only use Form.Item if we have formItemProps.name AND we're inside a Form context
+  const shouldUseFormItem = formItemProps.name && isInFormContext;
   
   // Component state
   const [selectedCompetition, setSelectedCompetition] = useState(null);
@@ -288,7 +298,7 @@ const CompetitionExamSelect = ({
   
   return (
     <div style={style}>
-      {formItemProps.name ? (
+      {shouldUseFormItem ? (
         <Form.Item
           label={formItemProps.label || t('competitions.select')}
           name={formItemProps.name}
@@ -325,7 +335,7 @@ const CompetitionExamSelect = ({
       )}
       
       {/* 考试选择框 */}
-      {formItemProps.name ? (
+      {shouldUseFormItem ? (
         <Form.Item
           label={t('exams.select')}
           name={`${formItemProps.name}_exam`}
