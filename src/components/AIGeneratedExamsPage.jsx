@@ -50,7 +50,6 @@ const AIGeneratedExamsPage = () => {
         prefetchExamPermissions(data || []);
       }
     } catch (error) {
-      console.error('Error fetching AI generated exams:', error);
       message.error(t('exams.fetchError'));
       setExams([]);
     } finally {
@@ -70,7 +69,6 @@ const AIGeneratedExamsPage = () => {
         
         permissions[exam.id] = { edit: canEdit, delete: canDelete, share: canShare };
       } catch (error) {
-        console.error(`Error checking permissions for exam ${exam.id}:`, error);
         permissions[exam.id] = { edit: false, delete: false, share: false };
       }
     }
@@ -84,7 +82,7 @@ const AIGeneratedExamsPage = () => {
       const data = await response.json();
       setAvailableUsers(data);
     } catch (error) {
-      console.error('Error fetching available users:', error);
+      // Error fetching available users
     }
   };
 
@@ -100,11 +98,9 @@ const AIGeneratedExamsPage = () => {
       if (Array.isArray(data)) {
         setCompetitionRules(data);
       } else {
-        console.error('Competition rules response is not an array:', data);
         setCompetitionRules([]);
       }
     } catch (error) {
-      console.error('Error fetching competition rules:', error);
       setCompetitionRules([]);
     }
   };
@@ -123,7 +119,7 @@ const AIGeneratedExamsPage = () => {
           });
         }
       } catch (error) {
-        console.error('Error fetching user info:', error);
+        // Error fetching user info
       }
     };
     
@@ -157,7 +153,6 @@ const AIGeneratedExamsPage = () => {
       setDeleteConfirmVisible(false);
       setSelectedExam(null);
     } catch (error) {
-      console.error('Error deleting exam:', error);
       message.error(t('exams.deleteError'));
     } finally {
       setLoading(false);
@@ -210,7 +205,6 @@ const AIGeneratedExamsPage = () => {
       
       setExams(prev => [...prev, createdExam]);
     } catch (error) {
-      console.error('Error duplicating exam:', error);
       message.error(t('exams.duplicateError'));
     } finally {
       setLoading(false);
@@ -228,7 +222,6 @@ const AIGeneratedExamsPage = () => {
       setPrintQuestions(fullExam.problems || []);
       setPrintModalVisible(true);
     } catch (error) {
-      console.error('Error loading exam for printing:', error);
       message.error(t('exams.printError'));
     } finally {
       setLoading(false);
@@ -271,7 +264,6 @@ const AIGeneratedExamsPage = () => {
         message.error(result.message || t('exams.aiGenerateError'));
       }
     } catch (error) {
-      console.error('Error generating AI exam:', error);
       message.error(t('exams.aiGenerateError'));
     } finally {
       setLoading(false);
