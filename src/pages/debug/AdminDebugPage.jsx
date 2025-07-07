@@ -24,7 +24,7 @@ const AdminDebugPage = () => {
           tokenInfo = JSON.parse(atob(parts[1]));
         }
       } catch (e) {
-        console.error('Error decoding token:', e);
+        // Error decoding token
       }
     }
 
