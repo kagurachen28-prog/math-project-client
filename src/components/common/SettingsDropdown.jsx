@@ -212,8 +212,9 @@ const SettingsDropdown = () => {
         items: menuItems,
         style: { minWidth: 280 }
       }}
-      trigger={['hover']}
+      trigger={['click']}
       placement="bottomRight"
+      getPopupContainer={(triggerNode) => triggerNode.parentNode}
       arrow
     >
       <div

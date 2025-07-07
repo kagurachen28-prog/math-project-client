@@ -125,3 +125,33 @@ html[data-theme='dark'] .ant-input-password-icon {
 html[data-theme='dark'] .ant-input-password-icon:hover {
   color: rgba(255, 255, 255, 0.85);
 }
+
+/* Fix dropdown positioning */
+.ant-dropdown {
+  position: absolute !important;
+}
+
+/* Ensure dropdowns are contained within viewport */
+.ant-dropdown-placement-bottomRight {
+  max-width: calc(100vw - 48px);
+}
+
+/* Settings dropdown specific styles */
+.settings-dropdown-trigger {
+  position: relative;
+}
+
+/* Ensure proper z-index for dropdowns */
+.ant-dropdown {
+  z-index: 1050;
+}
+
+/* Fix for ProLayout content area */
+.ant-pro-layout-content {
+  min-height: calc(100vh - 64px);
+  background: #f0f2f5;
+}
+
+html[data-theme='dark'] .ant-pro-layout-content {
+  background: #000000;
+}
