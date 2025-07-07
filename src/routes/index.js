@@ -88,6 +88,10 @@ export const errorRoutes = [
     component: lazy(() => import('../components/ErrorPages/404')),
   },
   {
+    path: '/429',
+    component: lazy(() => import('../components/ErrorPages/429')),
+  },
+  {
     path: '/500',
     component: lazy(() => import('../components/ErrorPages/500')),
   },
