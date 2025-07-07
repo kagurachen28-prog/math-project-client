@@ -6,8 +6,9 @@
  */
 
 import axios from 'axios';
-import { API_BASE_URL } from './config';
+import { getEnv } from '../utils/envHelper';
 
+const API_BASE_URL = getEnv('VITE_APP_API_BASE_URL', 'http://localhost:8888/api');
 const API_V2_BASE_URL = `${API_BASE_URL}/v2`;
 
 // Create a reusable axios instance with authentication

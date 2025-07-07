@@ -25,7 +25,9 @@ const mockKnowledgeService = {
     contentEn: 'Solve the equation $x^2 - 5x + 6 = 0$',
     solution: '使用公式 $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$',
     solutionEn: 'Use the formula $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$'
-  })
+  }),
+  getKnowledgePointsByCategory: jest.fn().mockResolvedValue([]),
+  getReadStatus: jest.fn().mockResolvedValue({})
 };
 
-module.exports = mockKnowledgeService;
+export default mockKnowledgeService;

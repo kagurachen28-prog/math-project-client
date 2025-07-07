@@ -58,24 +58,42 @@ jest.mock('antd', () => {
       'data-testid': 'password-strength',
       'data-percent': percent
     }),
-    Form: {
-      Item: ({ label, children }) => React.createElement('div', {
-        'data-label': label
+    Form: Object.assign(
+      ({ form, children, onFinish, ...props }) => React.createElement('form', {
+        onSubmit: (e) => {
+          e.preventDefault();
+          if (onFinish) onFinish();
+        },
+        ...props
       }, children),
-      useForm: jest.fn().mockReturnValue([{
-        getFieldValue: jest.fn(),
-        setFieldsValue: jest.fn(),
-        resetFields: jest.fn(),
-        validateFields: jest.fn(),
-      }]),
-    },
+      {
+        Item: ({ label, children, name }) => React.createElement('div', {
+          'data-label': label,
+          'data-name': name
+        }, 
+          label && React.createElement('label', {}, label),
+          children
+        ),
+        useForm: () => [{
+          getFieldValue: jest.fn(),
+          setFieldsValue: jest.fn(),
+          resetFields: jest.fn(),
+          validateFields: jest.fn().mockResolvedValue({}),
+        }]
+      }
+    ),
     Typography: {
       Title: ({ children }) => React.createElement('h1', {}, children),
       Paragraph: ({ children }) => React.createElement('p', {}, children),
       Text: ({ children }) => React.createElement('span', {}, children),
     },
-    Modal: ({ visible, onOk, onCancel, children, ...props }) => 
-      visible ? React.createElement('div', { 'data-testid': 'modal', ...props }, children) : null,
+    Modal: ({ visible, open, onOk, onCancel, children, footer, ...props }) => 
+      (visible || open) ? React.createElement('div', { 'data-testid': 'modal', ...props }, 
+        children,
+        footer && React.createElement('div', { 'data-testid': 'modal-footer' }, 
+          Array.isArray(footer) ? footer : [footer]
+        )
+      ) : null,
     Button: ({ children, onClick, ...props }) => 
       React.createElement('button', { onClick, ...props }, children),
     Space: ({ children }) => React.createElement('div', {}, children),
