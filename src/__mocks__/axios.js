@@ -15,7 +15,7 @@ const createMockInstance = () => {
 };
 
 const axios = {
-  create: jest.fn(createMockInstance),
+  create: jest.fn(() => createMockInstance()),
   defaults: { baseURL: '' },
   interceptors: {
     request: { use: jest.fn(), eject: jest.fn() },

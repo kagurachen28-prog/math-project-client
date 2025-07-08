@@ -456,8 +456,27 @@ export const getRandomExamQuestions = async (count) => {
 
 // Competition APIs
 export const getCompetitionCount = async () => {
-  const response = await apiClient.get(`/competitions/count`);
-  return response.data.count;
+  const cacheKey = 'competitionCount';
+  
+  if (isCacheValid(cacheKey)) {
+    console.log('Using cached competition count');
+    return apiCache[cacheKey];
+  }
+  
+  try {
+    const response = await apiClient.get(`/competitions/count`);
+    const count = response.data.count;
+    
+    // Cache the response
+    apiCache[cacheKey] = count;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + (2 * 60 * 60 * 1000); // 2 hours for static data
+    
+    console.log('Fetched and cached competition count');
+    return count;
+  } catch (error) {
+    console.error('Failed to fetch competition count:', error);
+    throw error;
+  }
 };
 
 export const getCompetitionList = async (lang) => {
@@ -484,7 +503,7 @@ export const getCompetitionList = async (lang) => {
       
       // 缓存响应数据
       apiCache[cacheKey] = response.data;
-      apiCache.cacheExpiry[cacheKey] = Date.now() + apiCache.CACHE_DURATION;
+      apiCache.cacheExpiry[cacheKey] = Date.now() + (2 * 60 * 60 * 1000); // 2 hours for competition list
       
       console.log('Fetched and cached competition list');
       return response.data;
@@ -508,7 +527,7 @@ export const getCompetitionDetail = async (abbr) => {
     
     // Cache the response data
     apiCache.competitions[abbr] = response.data;
-    apiCache.cacheExpiry.competitions = Date.now() + apiCache.CACHE_DURATION;
+    apiCache.cacheExpiry.competitions = Date.now() + (2 * 60 * 60 * 1000); // 2 hours for competition details
     
     console.log('Fetched and cached competition data');
     return response.data;
@@ -535,10 +554,28 @@ export const deleteCompetition = async (id) => {
 
 // Competition Rules APIs
 export const getCompetitionRules = async (competitionId, year) => {
-  const response = await apiClient.get(`/competitions/${competitionId}/rules`, {
-    params: { year }
-  });
-  return response.data;
+  const cacheKey = `competitionRules_${competitionId}_${year}`;
+  
+  if (isCacheValid(cacheKey)) {
+    console.log(`Using cached competition rules for ${competitionId}/${year}`);
+    return apiCache[cacheKey];
+  }
+  
+  try {
+    const response = await apiClient.get(`/competitions/${competitionId}/rules`, {
+      params: { year }
+    });
+    
+    // Cache the response
+    apiCache[cacheKey] = response.data;
+    apiCache.cacheExpiry[cacheKey] = Date.now() + (2 * 60 * 60 * 1000); // 2 hours for competition rules
+    
+    console.log(`Fetched and cached competition rules for ${competitionId}/${year}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Failed to fetch competition rules for ${competitionId}/${year}:`, error);
+    throw error;
+  }
 };
 
 export const createCompetitionRule = async (competitionId, ruleData) => {

@@ -161,11 +161,11 @@ describe('API Integration', () => {
         await expect(responseErrorInterceptor(error))
           .rejects.toMatchObject({
             isRateLimit: true,
-            retryAfter: 30000,
+            retryAfter: 30,
             message: '请求频率过高，请稍后再试'
           });
         
-        expect(showRateLimitModal).toHaveBeenCalledWith(30000);
+        expect(showRateLimitModal).toHaveBeenCalledWith(30);
       });
 
       it('should use default retry time for rate limit without header', async () => {
@@ -180,11 +180,11 @@ describe('API Integration', () => {
         await expect(responseErrorInterceptor(error))
           .rejects.toMatchObject({
             isRateLimit: true,
-            retryAfter: 60000,
+            retryAfter: 60,
             message: '请求频率过高，请稍后再试'
           });
         
-        expect(showRateLimitModal).toHaveBeenCalledWith(60000);
+        expect(showRateLimitModal).toHaveBeenCalledWith(60);
       });
 
       it('should handle other error status codes', async () => {
