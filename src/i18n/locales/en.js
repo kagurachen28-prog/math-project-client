@@ -629,6 +629,7 @@ const englishTranslations = {
     adminPanel: "Admin Debug",
     clearCache: "Clear Cache",
     clearCacheConfirm: "Clear all cached data?",
+    errorPages: "Error Pages Test",
     adminDebug: {
       title: "Admin Debug",
       showStatusPanel: "Show Status Panel",

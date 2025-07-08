@@ -181,6 +181,7 @@ const chineseTranslations = {
     adminPanel: "管理员调试",
     clearCache: "清除缓存",
     clearCacheConfirm: "确定要清除所有缓存数据吗？",
+    errorPages: "错误页面测试",
     adminDebug: {
       title: "管理员调试",
       showStatusPanel: "显示状态面板",
