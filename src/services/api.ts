@@ -9,6 +9,42 @@ import {
   UpdateReadStatusRequest
 } from '@iamtouchskyer/math-project-types';
 
+// Cache storage for user profile data
+interface UserProfileCache {
+  currentUser: User | null;
+  categories: string[] | null;
+  cacheExpiry: { [key: string]: number };
+  CACHE_DURATION: number;
+}
+
+const userCache: UserProfileCache = {
+  currentUser: null,
+  categories: null,
+  cacheExpiry: {},
+  CACHE_DURATION: 10 * 60 * 1000, // 10 minutes for user profile data
+};
+
+// Check if cache is valid
+const isCacheValid = (cacheKey: string): boolean => {
+  const expiryTime = userCache.cacheExpiry[cacheKey];
+  if (!expiryTime) return false;
+  
+  const now = Date.now();
+  return now < expiryTime;
+};
+
+// Set cache with expiry
+const setCache = (cacheKey: string, duration: number = userCache.CACHE_DURATION): void => {
+  userCache.cacheExpiry[cacheKey] = Date.now() + duration;
+};
+
+// Clear user cache
+const clearUserCache = (): void => {
+  userCache.currentUser = null;
+  userCache.categories = null;
+  userCache.cacheExpiry = {};
+};
+
 class ApiService {
   private client: AxiosInstance;
   
@@ -54,16 +90,44 @@ class ApiService {
   }
   
   async logout(): Promise<ApiResponse<void>> {
-    return this.client.post('/auth/logout');
+    const result = await this.client.post('/auth/logout');
+    // Clear cache on logout
+    clearUserCache();
+    console.log('Cleared user cache on logout');
+    return result;
   }
   
   // User endpoints
   async getCurrentUser(): Promise<ApiResponse<User>> {
-    return this.client.get('/users/me');
+    const cacheKey = 'currentUser';
+    
+    // Check cache first
+    if (isCacheValid(cacheKey) && userCache.currentUser) {
+      console.log('Using cached current user');
+      return Promise.resolve({ data: userCache.currentUser } as ApiResponse<User>);
+    }
+    
+    const response = await this.client.get('/users/me');
+    
+    // Cache the user data
+    userCache.currentUser = response.data;
+    setCache(cacheKey);
+    
+    console.log('Fetched and cached current user');
+    return response;
   }
   
   async updateUser(id: number, updates: Partial<User>): Promise<ApiResponse<User>> {
-    return this.client.put(`/users/${id}`, updates);
+    const response = await this.client.put(`/users/${id}`, updates);
+    
+    // Update cache with new user data
+    if (userCache.currentUser && userCache.currentUser.id === id) {
+      userCache.currentUser = { ...userCache.currentUser, ...response.data };
+      setCache('currentUser');
+      console.log('Updated cached user data');
+    }
+    
+    return response;
   }
   
   // Knowledge endpoints
@@ -103,7 +167,35 @@ class ApiService {
   
   // Category endpoints
   async getCategories(): Promise<ApiResponse<string[]>> {
-    return this.client.get('/knowledge/categories');
+    const cacheKey = 'categories';
+    
+    // Check cache first
+    if (isCacheValid(cacheKey) && userCache.categories) {
+      console.log('Using cached categories');
+      return Promise.resolve({ data: userCache.categories } as ApiResponse<string[]>);
+    }
+    
+    const response = await this.client.get('/knowledge/categories');
+    
+    // Cache the categories
+    userCache.categories = response.data;
+    setCache(cacheKey);
+    
+    console.log('Fetched and cached categories');
+    return response;
+  }
+
+  // Cache management methods
+  clearUserCache(): void {
+    clearUserCache();
+  }
+
+  getCacheInfo(): { currentUser: boolean; categories: boolean; expiryCount: number } {
+    return {
+      currentUser: !!userCache.currentUser,
+      categories: !!userCache.categories,
+      expiryCount: Object.keys(userCache.cacheExpiry).length
+    };
   }
 }
 
