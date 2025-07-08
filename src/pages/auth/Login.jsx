@@ -1,5 +1,5 @@
 import { 
-  Tabs, Form, Input, Button, Checkbox, message, ConfigProvider, 
+  Tabs, Form, Input, Button, Checkbox, ConfigProvider, 
   Space, Layout, Typography, Switch
 } from 'antd';
 import React, { useState } from 'react';
@@ -16,6 +16,7 @@ import UnifiedHeader from '../../components/common/UnifiedHeader';
 import { useI18n } from '../../i18n';
 import * as mathService from '../../api/mathService';
 import { useAuth } from '../../context/AuthContext';
+import { useMessage } from '../../hooks/useMessage';
 
 // Helper function to prefetch essential data
 const prefetchEssentialData = async () => {
@@ -51,6 +52,7 @@ const Login = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const { onLogin } = useAuth(); // Get onLogin from AuthContext
+  const message = useMessage();
 
   const handleLogin = async (values) => {
     console.log('Login attempt with:', values.username);
