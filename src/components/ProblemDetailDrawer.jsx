@@ -87,6 +87,10 @@ const ProblemDetailDrawer = ({ problem, onClose, open = false }) => {
         else if (content.core?.stem) {
           result.statement = await renderFormula(extractProblemText(content.core.stem));
         }
+        // 兼容新格式: content.problem.description
+        else if (content.problem?.description) {
+          result.statement = await renderFormula(content.problem.description);
+        }
         
         // 获取选项 (标准格式: core.response_components.options)
         if (content.core?.response_components?.options && 
@@ -138,6 +142,10 @@ const ProblemDetailDrawer = ({ problem, onClose, open = false }) => {
         else if (content.core?.answer) {
           result.answer = content.core.answer;
         }
+        // 兼容新格式: content.solution.answer
+        else if (content.solution?.answer) {
+          result.answer = content.solution.answer;
+        }
         
         // 获取解析 (标准格式: evaluation.solution.text_analysis)
         if (content.evaluation?.solution) {
@@ -163,8 +171,12 @@ const ProblemDetailDrawer = ({ problem, onClose, open = false }) => {
           }
         }
         // 兼容旧格式
-        else if (content.solution) {
+        else if (content.solution && typeof content.solution === 'string') {
           result.solution = await renderFormula(extractProblemText(content.solution));
+        }
+        // 兼容新格式: content.solution.explanation
+        else if (content.solution?.explanation) {
+          result.solution = await renderFormula(content.solution.explanation);
         }
         
         console.log("渲染后的题目内容:", result);
