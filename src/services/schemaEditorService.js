@@ -22,7 +22,6 @@ export const getSchemaList = async () => {
     });
     return response.data.schemas;
   } catch (error) {
-    console.error('获取Schema列表失败:', error);
     throw error;
   }
 };
@@ -41,7 +40,6 @@ export const getSchemaDetails = async (schemaName) => {
     });
     return response.data;
   } catch (error) {
-    console.error(`获取Schema ${schemaName} 详细信息失败:`, error);
     throw error;
   }
 };
@@ -66,7 +64,6 @@ export const updateSchemaRules = async (schemaName, fieldPath, rules) => {
     );
     return response.data;
   } catch (error) {
-    console.error(`更新Schema ${schemaName} 规则失败:`, error);
     throw error;
   }
 };
@@ -92,7 +89,6 @@ export const addSchemaRule = async (schemaName, fieldPath, ruleType, ruleValue) 
     );
     return response.data;
   } catch (error) {
-    console.error(`添加Schema ${schemaName} 规则失败:`, error);
     throw error;
   }
 };
@@ -117,7 +113,6 @@ export const deleteSchemaRule = async (schemaName, ruleId, fieldPath) => {
     );
     return response.data;
   } catch (error) {
-    console.error(`删除Schema ${schemaName} 规则失败:`, error);
     throw error;
   }
 };
@@ -135,7 +130,6 @@ export const getRuleTypes = async () => {
     });
     return response.data.ruleTypes;
   } catch (error) {
-    console.error('获取规则类型失败:', error);
     throw error;
   }
 };
@@ -159,7 +153,6 @@ export const validateData = async (schemaName, data) => {
     );
     return response.data;
   } catch (error) {
-    console.error(`验证数据失败:`, error);
     throw error;
   }
 };

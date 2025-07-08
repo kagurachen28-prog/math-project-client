@@ -39,7 +39,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/categories`);
       return response.data.categories;
     } catch (error) {
-      console.error('Error fetching categories:', error);
       throw error;
     }
   }
@@ -54,7 +53,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/categories/${categoryKey}`);
       return response.data.category;
     } catch (error) {
-      console.error(`Error fetching category '${categoryKey}':`, error);
       throw error;
     }
   }
@@ -69,7 +67,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/categories/${categoryKey}/subcategories`);
       return response.data.subcategories;
     } catch (error) {
-      console.error(`Error fetching subcategories for category '${categoryKey}':`, error);
       throw error;
     }
   }
@@ -84,7 +81,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/categories/${categoryKey}/knowledge-points`);
       return response.data.knowledgePoints;
     } catch (error) {
-      console.error(`Error fetching knowledge points for category '${categoryKey}':`, error);
       throw error;
     }
   }
@@ -102,10 +98,6 @@ class KnowledgePointsI18nService {
       );
       return response.data.knowledgePoints;
     } catch (error) {
-      console.error(
-        `Error fetching knowledge points for subcategory '${subcategoryKey}' in category '${categoryKey}':`,
-        error
-      );
       throw error;
     }
   }
@@ -120,7 +112,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/knowledge-points/${id}`);
       return response.data.knowledgePoint;
     } catch (error) {
-      console.error(`Error fetching knowledge point with ID ${id}:`, error);
       throw error;
     }
   }
@@ -135,7 +126,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/knowledge-points/content/${contentKey}`);
       return response.data.knowledgePoint;
     } catch (error) {
-      console.error(`Error fetching knowledge point with content key '${contentKey}':`, error);
       throw error;
     }
   }
@@ -149,7 +139,6 @@ class KnowledgePointsI18nService {
       const response = await authAxios.get(`/v2/aggregate`);
       return response.data;
     } catch (error) {
-      console.error('Error fetching aggregate data:', error);
       throw error;
     }
   }

@@ -42,7 +42,6 @@ const PastPapersPage = () => {
         });
         setCompetitions(processedData);
       } catch (error) {
-        console.error('Failed to fetch competitions:', error);
         message.error('获取竞赛列表失败');
       }
     };
@@ -86,7 +85,6 @@ const PastPapersPage = () => {
           }
         });
         const data = await response.json();
-        console.log('Raw past papers data:', data);
         
         const papersData = Array.isArray(data) ? data : (data.papers || []);
         setPapers(papersData);
@@ -99,7 +97,6 @@ const PastPapersPage = () => {
           setSelectedYear(uniqueYears[0]);
         }
       } catch (error) {
-        console.error('Failed to fetch paper years:', error);
         message.error('获取试卷年份失败');
       } finally {
         setLoading(false);
@@ -137,7 +134,6 @@ const PastPapersPage = () => {
       filtered = filtered.filter(paper => paper.competition_id === selectedCompetition);
     }
     
-    console.log('Filtered papers:', filtered);
     setFilteredPapers(filtered);
   }, [selectedYear, selectedCompetition, allPapers]);
 

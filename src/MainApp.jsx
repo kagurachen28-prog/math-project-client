@@ -17,7 +17,6 @@ import ServerErrorPage from './pages/errors/500';
 import PersonalSettingsPage from './pages/settings/PersonalSettingsPage';
 import CompetitionInfo from './pages/competitions/CompetitionInfo';
 import CompetitionInfoIndex from './pages/competitions/CompetitionsPage';
-import MockTestsPage from './components/MockTestsPage';
 import PastPapersPage from './pages/pastpapers/PastPapersPage';
 import PastPaperExam from './pages/pastpapers/PastPaperExam';
 import PastPaperHistory from './pages/pastpapers/PastPaperHistory';
@@ -61,7 +60,6 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/problems" element={<Navigate to="/problems/algebra" replace />} />
           <Route path="/problems/*" element={<ProblemsPage />} />
           <Route path="/online-exam" element={<Navigate to="/exams" replace />} />
-          <Route path="/mock-tests" element={<MockTestsPage />} />
           <Route path="/past-papers" element={<PastPapersPage />} />
           <Route path="/past-papers/exam/:paperId" element={<PastPaperExam />} />
           <Route path="/past-papers/history" element={<PastPaperHistory />} />

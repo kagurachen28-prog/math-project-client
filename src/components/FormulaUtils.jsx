@@ -526,6 +526,69 @@ export const renderFormula = async (formulaText) => {
     return formulaCache.get(formulaText);
   }
 
+  // 检查是否包含 user/assistant 标签格式
+  if (formulaText.includes('<user>') || formulaText.includes('<assistant>')) {
+    console.log('检测到 user/assistant 标签格式，进行预处理');
+    
+    // 提取 assistant 标签内的内容
+    const assistantMatch = formulaText.match(/<assistant>([\s\S]*?)<\/assistant>/);
+    if (assistantMatch) {
+      const assistantContent = assistantMatch[1];
+      console.log('提取到 assistant 内容:', assistantContent);
+      
+      // 检查是否包含 LaTeX 公式（\( ... \) 或 \[ ... \] 格式）
+      const inlineLatexPattern = /\\\(([^\\]+?)\\\)/g;
+      const displayLatexPattern = /\\\[([^\\]+?)\\\]/g;
+      
+      // 处理内联公式 - 将 \( ... \) 转换为 $ ... $
+      let processedContent = assistantContent.replace(inlineLatexPattern, (match, formula) => {
+        return `$${formula.trim()}$`;
+      });
+      
+      // 处理显示公式 - 将 \[ ... \] 转换为 $$ ... $$
+      processedContent = processedContent.replace(displayLatexPattern, (match, formula) => {
+        return `$$${formula.trim()}$$`;
+      });
+      
+      // 如果内容只包含文本描述和公式，直接渲染整个内容
+      if (processedContent.includes('$') || processedContent.includes('\\(') || processedContent.includes('\\[')) {
+        console.log('处理后的内容（包含公式）:', processedContent);
+        // 使用 unified 处理包含文本和公式的混合内容
+        const result = await unified()
+          .use(remarkParse)
+          .use(remarkMath)
+          .use(remarkRehype)
+          .use(rehypeKatex, { 
+            strict: false,
+            output: 'mathml',
+            trust: true,
+            throwOnError: false
+          })
+          .use(replaceRootParagraphWithSpan)
+          .use(rehypeStringify)
+          .process(processedContent);
+        
+        const htmlResult = result.toString();
+        console.log('最终渲染的HTML:', htmlResult);
+        formulaCache.set(formulaText, htmlResult);
+        return htmlResult;
+      }
+      
+      // 如果没有检测到公式，返回纯文本
+      formulaCache.set(formulaText, assistantContent);
+      return assistantContent;
+    }
+    
+    // 如果只有 user 标签，尝试提取 user 内容作为标题
+    const userMatch = formulaText.match(/<user>([\s\S]*?)<\/user>/);
+    if (userMatch) {
+      const userContent = userMatch[1];
+      const result = `<span style="font-weight: bold;">${userContent}</span>`;
+      formulaCache.set(formulaText, result);
+      return result;
+    }
+  }
+
   // 预处理输入文本，处理可能被错误转义的\left和\right命令
   let processedText = formulaText;
   
