@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Dropdown, Menu, message, Modal, Switch } from 'antd';
-import { BugOutlined, ClearOutlined, DashboardOutlined } from '@ant-design/icons';
+import { BugOutlined, ClearOutlined, DashboardOutlined, ExceptionOutlined } from '@ant-design/icons';
 import { useI18n } from '../../i18n';
 import LaTeXTestPanel from './LaTeXTestPanel';
 import CardsTestPanel from './CardsTestPanel';
 import CacheClearPanel from './CacheClearPanel';
 import AdminStatusDebugPanel from './AdminStatusDebugPanel';
+import ErrorPagesTestPanel from './ErrorPagesTestPanel';
 import { clearCache } from '../../api/mathService';
 
 /**
@@ -21,6 +22,7 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottom' 
   const [isCardsTestPanelVisible, setIsCardsTestPanelVisible] = useState(false);
   const [isCacheClearPanelVisible, setIsCacheClearPanelVisible] = useState(false);
   const [isAdminStatusPanelVisible, setIsAdminStatusPanelVisible] = useState(false);
+  const [isErrorPagesTestPanelVisible, setIsErrorPagesTestPanelVisible] = useState(false);
 
   const showTestPanel = () => {
     setIsTestPanelVisible(true);
@@ -54,6 +56,14 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottom' 
     setIsAdminStatusPanelVisible(false);
   };
 
+  const showErrorPagesTestPanel = () => {
+    setIsErrorPagesTestPanelVisible(true);
+  };
+
+  const hideErrorPagesTestPanel = () => {
+    setIsErrorPagesTestPanelVisible(false);
+  };
+
   // Quick clearAll handler for direct menu action
   const handleClearAllCache = () => {
     Modal.confirm({
@@ -84,6 +94,12 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottom' 
       label: t('debug.adminDebug.title'),
       icon: <DashboardOutlined />,
       onClick: showAdminStatusPanel,
+    },
+    {
+      key: 'errorPages',
+      label: t('debug.errorPages') || '错误页面测试',
+      icon: <ExceptionOutlined />,
+      onClick: showErrorPagesTestPanel,
     },
     {
       key: 'clearCache',
@@ -147,6 +163,11 @@ const DebugMenu = ({ iconOnly = false, style = {}, dropdownPlacement = 'bottom' 
       <AdminStatusDebugPanel
         visible={isAdminStatusPanelVisible}
         onClose={hideAdminStatusPanel}
+      />
+      
+      <ErrorPagesTestPanel
+        visible={isErrorPagesTestPanelVisible}
+        onClose={hideErrorPagesTestPanel}
       />
     </>
   );

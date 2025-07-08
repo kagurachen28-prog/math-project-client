@@ -121,6 +121,11 @@ const SettingsDropdown = () => {
       onClick: () => handleDebugClick('cards')
     },
     {
+      key: 'debug-error-pages',
+      label: t?.('debug.errorPages') || '错误页面测试',
+      onClick: () => handleDebugClick('error-pages')
+    },
+    {
       key: 'debug-admin',
       label: t?.('debug.adminPanel') || 'Admin Debug',
       onClick: () => handleDebugClick('admin')

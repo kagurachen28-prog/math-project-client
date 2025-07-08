@@ -33,6 +33,7 @@ import { SchemaList, SchemaEditor } from './components/schema-editor';
 import DebugLatexPage from './pages/debug/DebugLatexPage';
 import DebugCardsPage from './pages/debug/DebugCardsPage';
 import AdminDebugPage from './pages/debug/AdminDebugPage';
+import DebugErrorPagesPage from './pages/debug/DebugErrorPagesPage';
 
 /**
  * MainApp - Main application component that handles routing
@@ -97,6 +98,7 @@ const MainApp = ({ username, onLogout }) => {
             <>
               <Route path="/debug/latex" element={<DebugLatexPage />} />
               <Route path="/debug/cards" element={<DebugCardsPage />} />
+              <Route path="/debug/error-pages" element={<DebugErrorPagesPage />} />
             </>
           )}
           <Route index element={<Navigate to="/welcome" replace />} />
