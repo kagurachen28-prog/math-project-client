@@ -269,13 +269,13 @@ const SummaryPage = () => {
                 <Statistic
                   title={t('summary.problemsSolved') || "Problems Solved"}
                   value={userProgress.summary.problems_solved_correctly}
-                  suffix={`/ ${userProgress.summary.total_problems_attempted}`}
+                  suffix={`/ ${userProgress.summary.total_problems}`}
                   prefix={<CheckCircleOutlined />}
                   valueStyle={{ color: '#3f8600' }}
                 />
                 <Progress
-                  percent={userProgress.summary.total_problems_attempted > 0 
-                    ? Math.round((userProgress.summary.problems_solved_correctly / userProgress.summary.total_problems_attempted) * 100)
+                  percent={userProgress.summary.total_problems > 0 
+                    ? Math.round((userProgress.summary.problems_solved_correctly / userProgress.summary.total_problems) * 100)
                     : 0}
                   status="active"
                   style={{ marginTop: 'auto' }}
@@ -287,13 +287,13 @@ const SummaryPage = () => {
                 <Statistic
                   title={t('summary.knowledgePointsLearned') || "Knowledge Points Learned"}
                   value={userProgress.summary.knowledge_points_completed}
-                  suffix={`/ ${userProgress.summary.knowledge_points_started}`}
+                  suffix={`/ ${userProgress.summary.total_knowledge_points}`}
                   prefix={<BookOutlined />}
                   valueStyle={{ color: '#1890ff' }}
                 />
                 <Progress
-                  percent={userProgress.summary.knowledge_points_started > 0 
-                    ? Math.round((userProgress.summary.knowledge_points_completed / userProgress.summary.knowledge_points_started) * 100)
+                  percent={userProgress.summary.total_knowledge_points > 0 
+                    ? Math.round((userProgress.summary.knowledge_points_completed / userProgress.summary.total_knowledge_points) * 100)
                     : 0}
                   status="active"
                   style={{ marginTop: 'auto' }}
@@ -301,18 +301,25 @@ const SummaryPage = () => {
               </Card>
             </Col>
             <Col>
-              <Card style={{ width: '200px', height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Card style={{ width: '200px', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Statistic
-                  title={t('summary.averageExamScore') || "Average Exam Score"}
-                  value={Math.round(userProgress.summary.average_exam_score || 0)}
-                  suffix="%"
+                  title={t('summary.examsTaken') || "Exams Taken"}
+                  value={userProgress.summary.exams_completed}
+                  suffix={`/ ${userProgress.summary.total_exams_attempted}`}
                   prefix={<TrophyOutlined />}
                   valueStyle={{ color: '#cf1322' }}
+                />
+                <Progress
+                  percent={userProgress.summary.total_exams_attempted > 0 
+                    ? Math.round((userProgress.summary.exams_completed / userProgress.summary.total_exams_attempted) * 100)
+                    : 0}
+                  status="active"
+                  style={{ marginTop: 'auto' }}
                 />
               </Card>
             </Col>
             <Col>
-              <Card style={{ width: '200px', height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Card style={{ width: '200px', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Statistic
                   title={t('summary.totalStudyTime') || "Total Study Time"}
                   value={Math.round((userProgress.summary.total_knowledge_time_minutes || 0) / 60)}
