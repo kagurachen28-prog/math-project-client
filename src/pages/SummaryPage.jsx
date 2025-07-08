@@ -263,9 +263,9 @@ const SummaryPage = () => {
       children: (
         <>
           {/* Overall Progress Statistics */}
-          <Row gutter={[16, 16]} style={{ marginBottom: 24 }} justify="center">
-            <Col>
-              <Card style={{ width: '200px', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <Row gutter={[16, 16]} style={{ marginBottom: 24 }} justify="space-between" align="top">
+            <Col xs={24} sm={12} md={12} lg={6} xl={6}>
+              <Card style={{ width: '100%', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Statistic
                   title={t('summary.problemsSolved') || "Problems Solved"}
                   value={userProgress.summary.problems_solved_correctly}
@@ -282,8 +282,8 @@ const SummaryPage = () => {
                 />
               </Card>
             </Col>
-            <Col>
-              <Card style={{ width: '200px', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Col xs={24} sm={12} md={12} lg={6} xl={6}>
+              <Card style={{ width: '100%', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Statistic
                   title={t('summary.knowledgePointsLearned') || "Knowledge Points Learned"}
                   value={userProgress.summary.knowledge_points_completed}
@@ -300,8 +300,8 @@ const SummaryPage = () => {
                 />
               </Card>
             </Col>
-            <Col>
-              <Card style={{ width: '200px', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Col xs={24} sm={12} md={12} lg={6} xl={6}>
+              <Card style={{ width: '100%', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Statistic
                   title={t('summary.examsTaken') || "Exams Taken"}
                   value={userProgress.summary.exams_completed}
@@ -318,8 +318,8 @@ const SummaryPage = () => {
                 />
               </Card>
             </Col>
-            <Col>
-              <Card style={{ width: '200px', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Col xs={24} sm={12} md={12} lg={6} xl={6}>
+              <Card style={{ width: '100%', height: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Statistic
                   title={t('summary.totalStudyTime') || "Total Study Time"}
                   value={Math.round((userProgress.summary.total_knowledge_time_minutes || 0) / 60)}
