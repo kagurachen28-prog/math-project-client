@@ -205,11 +205,19 @@ jest.mock('antd', () => {
   MockLayout.Content = ({ children, style }) => <main data-testid="content" style={style}>{children}</main>;
   MockLayout.Sider = ({ children, style, width }) => <aside data-testid="sider" style={{ ...style, width }}>{children}</aside>;
 
-  const Modal = {
-    confirm: jest.fn(({ onOk }) => onOk && onOk()),
-    info: jest.fn(({ onOk }) => onOk && onOk()),
-    destroyAll: jest.fn(),
+  const Modal = ({ children, title, open, onCancel, onOk, okText, cancelText }) => {
+    return open ? (
+      <div data-testid="modal">
+        {title && <div data-testid="modal-title">{title}</div>}
+        {children}
+        <button onClick={onOk}>{okText || 'OK'}</button>
+        <button onClick={onCancel}>{cancelText || 'Cancel'}</button>
+      </div>
+    ) : null;
   };
+  Modal.confirm = jest.fn(({ onOk }) => onOk && onOk());
+  Modal.info = jest.fn(({ onOk }) => onOk && onOk());
+  Modal.destroyAll = jest.fn();
 
   return {
     Layout: MockLayout,
@@ -457,8 +465,15 @@ describe('OnlineExamSystem', () => {
     expect(screen.getByText(/exam contains 25 questions/i)).toBeInTheDocument();
   });
 
-  test.skip('starts exam when start button is clicked', async () => {
-    // Skip this test due to component rendering issues when exam starts
+  test('starts exam when start button is clicked', async () => {
+    // Mock fullscreen API
+    document.documentElement.requestFullscreen = jest.fn().mockResolvedValue(undefined);
+    document.exitFullscreen = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document, 'fullscreenElement', {
+      value: null,
+      writable: true
+    });
+    
     render(<OnlineExamSystem />);
     
     // Wait for loading to complete
@@ -470,9 +485,17 @@ describe('OnlineExamSystem', () => {
     const startButton = screen.getByText('Start Exam');
     fireEvent.click(startButton);
     
-    // Just verify the button click worked - don't check for rendering changes
-    // due to component rendering issues in the test environment
-    expect(startButton).toBeInTheDocument();
+    // Wait for exam to start and check for exam UI elements
+    await waitFor(() => {
+      // Check for timer display
+      expect(screen.getByText('1:15:00')).toBeInTheDocument();
+      // Check for navigation buttons
+      expect(screen.getByText('Next')).toBeInTheDocument();
+      // Check for answer options
+      expect(screen.getByText('Option A for question 1')).toBeInTheDocument();
+      // Check that we're no longer on the start screen
+      expect(screen.queryByText('Start Exam')).not.toBeInTheDocument();
+    });
   });
 
   test('displays exam header correctly', async () => {

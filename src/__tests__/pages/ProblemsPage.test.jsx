@@ -12,6 +12,13 @@ jest.mock('../../components/FormulaUtils', () => ({
   renderFormula: jest.fn((content) => `<div>Rendered: ${content}</div>`)
 }));
 
+// Mock react-router-dom
+const mockUseParams = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useParams: () => mockUseParams()
+}));
+
 // Mock antd components
 jest.mock('antd', () => ({
   ...jest.requireActual('antd'),
@@ -115,6 +122,9 @@ describe('ProblemsPage', () => {
   };
 
   beforeEach(() => {
+    // Default useParams return value
+    mockUseParams.mockReturnValue({ category: 'algebra' });
+    
     mathService.getProblems.mockClear();
     mathService.getProblems.mockResolvedValue(mockProblems);
     mathService.getProblemById.mockClear();
@@ -122,6 +132,10 @@ describe('ProblemsPage', () => {
   });
 
   const renderComponent = (pathname = '/problem/algebra') => {
+    // Extract category from pathname
+    const category = pathname.split('/').pop();
+    mockUseParams.mockReturnValue({ category });
+    
     return render(
       <MemoryRouter initialEntries={[pathname]}>
         <ProblemsPage />
@@ -184,13 +198,22 @@ describe('ProblemsPage', () => {
       });
     });
 
-    it.skip('should display problem tags', async () => {
+    it('should display problem tags', async () => {
       renderComponent();
       
       await waitFor(() => {
-        expect(screen.getByText('geometry')).toBeInTheDocument();
-        expect(screen.getByText('algebra')).toBeInTheDocument();
+        // Since we're using a simplified ProTable mock, we need to check if the tags are being rendered
+        // The ProTable mock should render the tags through the column render function
+        const table = screen.getByTestId('pro-table');
+        expect(table).toBeInTheDocument();
+        
+        // The tags are rendered inside the table cells
+        // Use getAllByText since tags can appear multiple times
+        expect(screen.getAllByText('geometry')).toHaveLength(2); // appears in 2 problems
         expect(screen.getByText('pythagorean')).toBeInTheDocument();
+        expect(screen.getByText('algebra')).toBeInTheDocument();
+        expect(screen.getByText('quadratic')).toBeInTheDocument();
+        expect(screen.getByText('circles')).toBeInTheDocument();
       });
     });
   });
@@ -235,14 +258,20 @@ describe('ProblemsPage', () => {
   });
 
   describe('Error Handling', () => {
-    it.skip('should handle API errors gracefully', async () => {
+    it('should handle API errors gracefully', async () => {
       mathService.getProblems.mockRejectedValue(new Error('Network error'));
       
       renderComponent();
 
+      // The component should still render the table even if the API fails
       await waitFor(() => {
-        expect(screen.getByText('Loading...')).toBeInTheDocument();
+        expect(screen.getByTestId('pro-table')).toBeInTheDocument();
       });
+      
+      // The table should be empty since the API failed
+      const table = screen.getByTestId('pro-table');
+      const tbody = table.querySelector('tbody');
+      expect(tbody.children.length).toBe(0);
     });
 
     it('should handle empty problem list', async () => {
@@ -262,8 +291,9 @@ describe('ProblemsPage', () => {
   });
 
   describe('Category Navigation', () => {
-    it.skip('should load problems for different category', async () => {
-      const { rerender } = renderComponent('/problem/geometry');
+    it('should load problems for different category', async () => {
+      // Test initial load with geometry category
+      renderComponent('/problem/geometry');
 
       await waitFor(() => {
         expect(mathService.getProblems).toHaveBeenCalledWith(
@@ -271,19 +301,19 @@ describe('ProblemsPage', () => {
         );
       });
 
-      jest.clearAllMocks();
-
-      rerender(
-        <MemoryRouter initialEntries={['/problem/algebra']}>
-          <ProblemsPage />
-        </MemoryRouter>
-      );
+      // Clean up
+      mathService.getProblems.mockClear();
+      
+      // Test a fresh render with algebra category
+      const { unmount } = renderComponent('/problem/algebra');
 
       await waitFor(() => {
         expect(mathService.getProblems).toHaveBeenCalledWith(
           expect.objectContaining({ tag: 'algebra' })
         );
       });
+      
+      unmount();
     });
   });
 
