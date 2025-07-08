@@ -5,7 +5,6 @@
 
 import React from 'react';
 
-console.log('ANTD MOCKS LOADED'); // Debug log
 
 // Form Mock with better functionality
 export const Form = ({ children, onFinish, form, ...props }) => {
@@ -398,9 +397,25 @@ export default {
   Row: ({ children, ...props }) => <div className="ant-row" {...props}>{children}</div>,
   Col: ({ children, ...props }) => <div className="ant-col" {...props}>{children}</div>,
   Space: ({ children, ...props }) => <div className="ant-space" {...props}>{children}</div>,
-  Progress: ({ percent }) => <div>Progress: {percent}%</div>,
+  Progress: ({ percent, type, strokeColor, ...props }) => (
+    <div className="ant-progress" data-percent={percent} {...props}>
+      <div className="ant-progress-inner">
+        <div className="ant-progress-bg" style={{ width: `${percent}%`, backgroundColor: strokeColor }} />
+      </div>
+      <span className="ant-progress-text">{percent}%</span>
+    </div>
+  ),
   Tag: ({ children, ...props }) => <span className="ant-tag" {...props}>{children}</span>,
   Divider: () => <hr className="ant-divider" />,
+  Result: ({ status, title, subTitle, extra, children, ...props }) => (
+    <div className="ant-result" {...props}>
+      {status && <div className="ant-result-icon">{status}</div>}
+      {title && <div className="ant-result-title">{title}</div>}
+      {subTitle && <div className="ant-result-subtitle">{subTitle}</div>}
+      {extra && <div className="ant-result-extra">{extra}</div>}
+      {children}
+    </div>
+  ),
   Layout: Layout,
   Typography: {
     Title: ({ children, level, ...props }) => {

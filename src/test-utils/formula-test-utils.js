@@ -226,20 +226,14 @@ export const createFormulaSnapshot = async (formula) => {
 
 // Debug utilities
 export const debugFormula = async (formula) => {
-  console.log('Input formula:', formula);
-  
   try {
     const result = await renderFormula(formula);
-    console.log('Rendered output:', result);
     
     // Extract math elements
     const mathElements = result.match(/<[^>]*class="[^"]*math[^"]*"[^>]*>.*?<\/[^>]+>/g) || [];
-    console.log('Math elements found:', mathElements.length);
-    mathElements.forEach((el, i) => console.log(`  ${i + 1}:`, el));
     
     return result;
   } catch (error) {
-    console.error('Rendering error:', error);
     throw error;
   }
 };

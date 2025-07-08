@@ -102,11 +102,9 @@ const OnlineExamSystem = () => {
         // Convert from URL format (ai-generated) to API format (ai_generated)
         const apiExamType = examType?.replace('-', '_');
         
-        console.log(`Fetching exam with ID: ${examId}, type: ${apiExamType}`);
         
         // Fetch exam details using new unified API
         const exam = await getExamById(examId, apiExamType);
-        console.log("Exam data received:", exam);
         setExamData(exam);
         
         // Set duration from exam data
@@ -126,11 +124,9 @@ const OnlineExamSystem = () => {
         
         // Process exam questions
         if (exam.problems && Array.isArray(exam.problems) && exam.problems.length > 0) {
-          console.log(`Processing ${exam.problems.length} problems from exam data`);
           
           const renderedQuestions = await Promise.all(exam.problems.map(async (p, index) => {
             try {
-              console.log(`Rendering problem ${index + 1}/${exam.problems.length}`, p);
               const rendered = await renderProblemContent(p);
               const { 
                 question = p.question || 'Question content unavailable', 
@@ -145,7 +141,6 @@ const OnlineExamSystem = () => {
                 correctAnswer: p.answer || p.correctAnswer || ''
               };
             } catch (renderError) {
-              console.error(`Error rendering problem ${index + 1}:`, renderError);
               return {
                 ...p,
                 question: p.question || 'Question content unavailable',
@@ -155,12 +150,10 @@ const OnlineExamSystem = () => {
             }
           }));
           
-          console.log("Rendered questions:", renderedQuestions);
           setQuestions(renderedQuestions);
           setAnswers(Array(renderedQuestions.length).fill(null));
         } else {
           // If no problems are found, try to fetch them separately
-          console.warn('No problems found in exam data, trying to fetch problems separately...');
           
           try {
             // Try to fetch problems directly if not included in the exam data
@@ -173,7 +166,6 @@ const OnlineExamSystem = () => {
             const problemsData = await response.json();
             
             if (Array.isArray(problemsData) && problemsData.length > 0) {
-              console.log(`Successfully fetched ${problemsData.length} problems separately`);
               
               const renderedQuestions = await Promise.all(problemsData.map(async (p, index) => {
                 try {
@@ -190,7 +182,6 @@ const OnlineExamSystem = () => {
                     correctAnswer: p.answer || p.correctAnswer || ''
                   };
                 } catch (renderError) {
-                  console.error(`Error rendering problem ${index + 1}:`, renderError);
                   return {
                     ...p,
                     question: p.question || 'Question content unavailable',
@@ -203,11 +194,9 @@ const OnlineExamSystem = () => {
               setQuestions(renderedQuestions);
               setAnswers(Array(renderedQuestions.length).fill(null));
             } else {
-              console.error('No problems found in the separate API call');
               throw new Error('No problems found for this exam');
             }
           } catch (problemFetchError) {
-            console.error('Error fetching problems separately:', problemFetchError);
             message.error(locale === 'zh' ? '获取考试题目失败' : 'Failed to load exam questions');
             // Set empty questions array to avoid infinite loading
             setQuestions([]);
@@ -221,11 +210,10 @@ const OnlineExamSystem = () => {
             const users = await response.json();
             setAvailableUsers(users);
           } catch (error) {
-            console.error('Error fetching available users:', error);
+            // Error fetching available users
           }
         }
       } catch (error) {
-        console.error('Error fetching exam:', error);
         message.error(locale === 'zh' ? '获取考试数据失败' : 'Failed to load exam data');
         // Set empty questions array to avoid infinite loading
         setQuestions([]);
@@ -296,7 +284,7 @@ const OnlineExamSystem = () => {
       try {
         localStorage.setItem('exam_results', JSON.stringify(examResult));
       } catch (e) {
-        console.error('Error saving exam results to localStorage:', e);
+        // Error saving exam results to localStorage
       }
       
       // Record exam attempt in database
@@ -314,13 +302,12 @@ const OnlineExamSystem = () => {
           answers: answers
         });
       } catch (error) {
-        console.error('Failed to record exam attempt:', error);
+        // Failed to record exam attempt
       }
       
       // 跳转到结果页面
       navigate(`/examresult?score=${score}`);
     } catch (error) {
-      console.error('Error during submission:', error);
       
       // 发生错误时，仍然尝试跳转到结果页面
       const correctCount = answers.filter((a, i) => 
@@ -384,7 +371,7 @@ const OnlineExamSystem = () => {
     try {
       localStorage.setItem('exam_results', JSON.stringify(examResult));
     } catch (e) {
-      console.error('Error saving exam results to localStorage:', e);
+      // Error saving exam results to localStorage
     }
     
     Modal.info({
@@ -461,9 +448,9 @@ const OnlineExamSystem = () => {
       try {
         document.documentElement.requestFullscreen()
           .then(() => setIsFullscreen(true))
-          .catch(err => console.error('Unable to enter fullscreen mode: ' + err.message));
+          .catch(err => {});
       } catch (error) {
-        console.error('Fullscreen API error:', error);
+        // Fullscreen API error
       }
     } else {
       setIsFullscreen(true);
@@ -503,7 +490,7 @@ const OnlineExamSystem = () => {
       try {
         localStorage.setItem('exam_autosave', JSON.stringify(saveData));
       } catch (error) {
-        console.error('Error saving to localStorage:', error);
+        // Error saving to localStorage
       }
     }
   }, [answers, timeLeft, loading, questions, examId, examType]);
@@ -577,7 +564,7 @@ const OnlineExamSystem = () => {
         setExamPermissions(permissions);
         setExamData(exam);
       } catch (error) {
-        console.error('Error updating exam permissions:', error);
+        // Error updating exam permissions
       }
     };
     

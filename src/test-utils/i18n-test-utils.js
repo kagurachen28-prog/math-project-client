@@ -115,7 +115,6 @@ export const mockT = jest.fn((key, options = {}) => {
   }
   
   if (value === undefined) {
-    console.warn(`Translation missing for key: ${key}`);
     return key;
   }
   

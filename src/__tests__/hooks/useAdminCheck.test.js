@@ -9,7 +9,7 @@ describe('useAdminCheck', () => {
     jest.clearAllMocks();
     fetch.mockClear();
     localStorage.clear();
-    // Reset console methods
+    // Reset methods
     jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
