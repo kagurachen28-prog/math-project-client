@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Dropdown, Menu, Switch, Radio, Space, Badge } from 'antd';
 import { 
   SettingOutlined,
@@ -12,12 +12,20 @@ import {
 import { useTheme, gradientPalette, colorThemes } from '../../context/ThemeContext';
 import { useI18n } from '../../i18n';
 import { useNavigate } from 'react-router-dom';
+import LaTeXTestPanel from '../debug/LaTeXTestPanel';
+import CardsTestPanel from '../debug/CardsTestPanel';
+import AdminStatusDebugPanel from '../debug/AdminStatusDebugPanel';
+import ErrorPagesTestPanel from '../debug/ErrorPagesTestPanel';
 
 const SettingsDropdown = () => {
   const { isDarkMode, toggleDarkMode, currentTheme, changeTheme } = useTheme();
   const { t, locale, setLocale } = useI18n();
   const navigate = useNavigate();
   const isDev = process.env.NODE_ENV === 'development';
+  const [isLatexPanelVisible, setIsLatexPanelVisible] = useState(false);
+  const [isCardsPanelVisible, setIsCardsPanelVisible] = useState(false);
+  const [isAdminPanelVisible, setIsAdminPanelVisible] = useState(false);
+  const [isErrorPagesPanelVisible, setIsErrorPagesPanelVisible] = useState(false);
 
   // Get the appropriate gradient palette based on dark/light mode
   const currentPalette = isDarkMode ? gradientPalette.dark : gradientPalette.light;
@@ -33,13 +41,16 @@ const SettingsDropdown = () => {
   const handleDebugClick = (key) => {
     switch (key) {
       case 'latex':
-        navigate('/debug/latex');
+        setIsLatexPanelVisible(true);
         break;
       case 'cards':
-        navigate('/debug/cards');
+        setIsCardsPanelVisible(true);
+        break;
+      case 'error-pages':
+        setIsErrorPagesPanelVisible(true);
         break;
       case 'admin':
-        navigate('/admin/debug');
+        setIsAdminPanelVisible(true);
         break;
       case 'cache':
         if (window.confirm(t?.('debug.clearCacheConfirm') || 'Clear all cached data?')) {
@@ -212,32 +223,54 @@ const SettingsDropdown = () => {
   }
 
   return (
-    <Dropdown 
-      menu={{ 
-        items: menuItems,
-        style: { minWidth: 280 }
-      }}
-      trigger={['click']}
-      placement="bottomRight"
-      getPopupContainer={(triggerNode) => triggerNode.parentNode}
-      arrow
-    >
-      <div
-        style={{
-          cursor: 'pointer',
-          height: 32,
-          width: 32,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 6,
-          transition: 'all 0.3s',
+    <>
+      <Dropdown 
+        menu={{ 
+          items: menuItems,
+          style: { minWidth: 280 }
         }}
-        className="settings-dropdown-trigger"
+        trigger={['click']}
+        placement="bottomRight"
+        getPopupContainer={(triggerNode) => triggerNode.parentNode}
+        arrow
       >
-        <SettingOutlined style={{ fontSize: 18 }} />
-      </div>
-    </Dropdown>
+        <div
+          style={{
+            cursor: 'pointer',
+            height: 32,
+            width: 32,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 6,
+            transition: 'all 0.3s',
+          }}
+          className="settings-dropdown-trigger"
+        >
+          <SettingOutlined style={{ fontSize: 18 }} />
+        </div>
+      </Dropdown>
+      
+      <LaTeXTestPanel
+        visible={isLatexPanelVisible}
+        onClose={() => setIsLatexPanelVisible(false)}
+      />
+      
+      <CardsTestPanel
+        visible={isCardsPanelVisible}
+        onClose={() => setIsCardsPanelVisible(false)}
+      />
+      
+      <AdminStatusDebugPanel
+        visible={isAdminPanelVisible}
+        onClose={() => setIsAdminPanelVisible(false)}
+      />
+      
+      <ErrorPagesTestPanel
+        visible={isErrorPagesPanelVisible}
+        onClose={() => setIsErrorPagesPanelVisible(false)}
+      />
+    </>
   );
 };
 
