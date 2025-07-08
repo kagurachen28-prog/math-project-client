@@ -240,7 +240,7 @@ const BasicLayout = React.memo(({
             fixSiderbar={true}
             menu={{
               type: 'sub',
-              defaultOpenAll: true
+              defaultOpenAll: false
             }}
             avatarProps={{
               src: 'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
