@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Card, Button, Space, Divider, InputNumber, Select, Typography, message, Modal } from 'antd';
+import { Card, Button, Space, Divider, InputNumber, Select, Typography, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
+import BaseDrawer from '../common/BaseDrawer';
 
 const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
@@ -146,15 +147,13 @@ const ErrorPagesTestPanel = ({ visible, onClose, embedded = false }) => {
     );
   }
 
-  // Modal模式
+  // Drawer模式
   return (
-    <Modal
+    <BaseDrawer
       title="错误页面测试面板"
       open={visible}
-      onCancel={onClose}
+      onClose={onClose}
       width={800}
-      footer={null}
-      destroyOnClose
     >
       <div style={{ padding: '24px 0' }}>
         <Paragraph>
@@ -234,7 +233,7 @@ const ErrorPagesTestPanel = ({ visible, onClose, embedded = false }) => {
           </Card>
         </Space>
       </div>
-    </Modal>
+    </BaseDrawer>
   );
 };
 

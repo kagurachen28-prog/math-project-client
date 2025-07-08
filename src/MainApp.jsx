@@ -23,17 +23,10 @@ import PastPaperExam from './pages/pastpapers/PastPaperExam';
 import PastPaperHistory from './pages/pastpapers/PastPaperHistory';
 import PastPaperResult from './pages/pastpapers/PastPaperResult';
 import AIGeneratedExamsPage from './components/AIGeneratedExamsPage';
-import ExamsManager from './pages/ExamsManager';
 import ExamBuilder from './pages/ExamBuilder';
 import ExamAnalytics from './pages/ExamAnalytics';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import { SchemaList, SchemaEditor } from './components/schema-editor';
-
-// Import debug pages
-import DebugLatexPage from './pages/debug/DebugLatexPage';
-import DebugCardsPage from './pages/debug/DebugCardsPage';
-import AdminDebugPage from './pages/debug/AdminDebugPage';
-import DebugErrorPagesPage from './pages/debug/DebugErrorPagesPage';
 
 /**
  * MainApp - Main application component that handles routing
@@ -91,16 +84,7 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/schema-editor" element={<SchemaList />} />
           <Route path="/admin/schema-editor/:schemaName" element={<SchemaEditor />} />
-          <Route path="/admin/debug" element={<AdminDebugPage />} />
           
-          {/* Debug routes (only in development) */}
-          {process.env.NODE_ENV === 'development' && (
-            <>
-              <Route path="/debug/latex" element={<DebugLatexPage />} />
-              <Route path="/debug/cards" element={<DebugCardsPage />} />
-              <Route path="/debug/error-pages" element={<DebugErrorPagesPage />} />
-            </>
-          )}
           <Route index element={<Navigate to="/welcome" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
