@@ -81,7 +81,8 @@ const FormulaPage = () => {
         const statusMap = {};
         if (statusResult.data) {
           statusResult.data.forEach(item => {
-            statusMap[item.knowledge_point_id] = item.is_read;
+            // Server returns knowledgePointId and isRead (camelCase)
+            statusMap[item.knowledgePointId] = item.isRead;
           });
         }
         setReadStatusMap(statusMap);
