@@ -20,10 +20,9 @@ const ExamsManager = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-  const [activeTab, setActiveTab] = useState('mock');
+  const [activeTab, setActiveTab] = useState('aiGenerated');
   const [competitions, setCompetitions] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [createModalVisible, setCreateModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [permissionModalVisible, setPermissionModalVisible] = useState(false);
@@ -36,10 +35,8 @@ const ExamsManager = () => {
   const [selectedRule, setSelectedRule] = useState(null);
   const [exams, setExams] = useState({
     official: [],
-    mock: [],
     aiGenerated: []
   });
-  const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
   const [aiGenerateForm] = Form.useForm();
 
@@ -209,36 +206,6 @@ const ExamsManager = () => {
     setActiveTab(key);
   };
 
-  const handleCreate = async () => {
-    try {
-      const values = await createForm.validateFields();
-      setLoading(true);
-      
-      const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      const examData = {
-        ...values,
-        type: examType,
-        user_id: user?.id
-      };
-      
-      const createdExam = await examService.createExam(examData);
-      
-      message.success(t('exams.createSuccess'));
-      
-      setExams(prev => ({
-        ...prev,
-        [activeTab]: [...prev[activeTab], createdExam]
-      }));
-      
-      setCreateModalVisible(false);
-      createForm.resetFields();
-    } catch (error) {
-      console.error('Error creating exam:', error);
-      message.error(t('exams.createError'));
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleEdit = async () => {
     try {
@@ -299,15 +266,6 @@ const ExamsManager = () => {
     }
   };
 
-  const handleOpenCreateModal = () => {
-    setSelectedExam(null);
-    createForm.resetFields();
-    createForm.setFieldsValue({
-      year: new Date().getFullYear(),
-      is_public: false
-    });
-    setCreateModalVisible(true);
-  };
 
   const handleOpenEditModal = async (exam) => {
     setSelectedExam(exam);
@@ -369,32 +327,6 @@ const ExamsManager = () => {
     navigate(`/exams/analytics/${exam.id}`);
   };
 
-  const handleCreateAndBuild = async () => {
-    try {
-      const values = await createForm.validateFields();
-      setLoading(true);
-      
-      const examType = activeTab === 'aiGenerated' ? 'ai_generated' : activeTab;
-      const examData = {
-        ...values,
-        type: examType,
-        user_id: user?.id
-      };
-      
-      const createdExam = await examService.createExam(examData);
-      
-      message.success(t('exams.createSuccess'));
-      navigate(`/exams/builder/${createdExam.id}`);
-      
-      setCreateModalVisible(false);
-      createForm.resetFields();
-    } catch (error) {
-      console.error('Error creating exam:', error);
-      message.error(t('exams.createError'));
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleDuplicateExam = async (exam) => {
     try {
@@ -513,7 +445,7 @@ const ExamsManager = () => {
     }
   ];
 
-  const getMockColumns = () => [
+  const getExamColumns = () => [
     ...getCommonColumns(),
     {
       title: t('exams.creator'),
@@ -619,7 +551,7 @@ const ExamsManager = () => {
     }
   ];
 
-  const getAIGeneratedColumns = () => getMockColumns();
+  const getAIGeneratedColumns = () => getExamColumns();
 
   const getPastPapersColumns = () => [
     {
@@ -676,54 +608,14 @@ const ExamsManager = () => {
   ];
 
   const renderExamForm = (form, isEdit = false) => {
-    const commonFields = (
+    return (
       <>
-        <Form.Item name="competition_id" label={t('exams.competition')} rules={[{ required: true }]}>
-          <Select placeholder={t('exams.selectCompetition')}>
-            {competitions && Array.isArray(competitions) && competitions.map(comp => (
-              <Option key={comp.id} value={comp.id}>{comp.name}</Option>
-            ))}
-          </Select>
-        </Form.Item>
-        
-        <Form.Item name="year" label={t('exams.year')} rules={[{ required: true }]}>
-          <InputNumber min={2000} max={2100} defaultValue={getCurrentYear()} />
-        </Form.Item>
-        
         <Form.Item name="title" label={t('exams.title')} rules={[{ required: true }]}>
           <Input />
         </Form.Item>
         
-        <Form.Item name="duration_minutes" label={t('exams.duration')} rules={[{ required: true }]}>
-          <InputNumber min={1} addonAfter={t('exams.minutes')} />
-        </Form.Item>
-        
         <Form.Item name="description" label={t('exams.description')}>
           <Input.TextArea rows={4} />
-        </Form.Item>
-      </>
-    );
-    
-    if (activeTab === 'mock') {
-      return (
-        <>
-          {commonFields}
-          <Form.Item name="is_public" label={t('exams.visibility')} valuePropName="checked">
-            <Switch checkedChildren={t('exams.public')} unCheckedChildren={t('exams.private')} />
-          </Form.Item>
-        </>
-      );
-    }
-    
-    return (
-      <>
-        {commonFields}
-        <Form.Item name="prompt" label={t('exams.aiPrompt')}>
-          <Input.TextArea rows={4} />
-        </Form.Item>
-        
-        <Form.Item name="model_version" label={t('exams.aiModel')}>
-          <Input placeholder="GPT-4" />
         </Form.Item>
         
         <Form.Item name="is_public" label={t('exams.visibility')} valuePropName="checked">
@@ -776,88 +668,6 @@ const ExamsManager = () => {
         onChange={handleTabChange}
         items={[
           {
-            key: 'mock',
-            label: t('exams.mockExams'),
-            children: (
-              <>
-                <div style={{ marginBottom: 16 }}>
-            {user && (
-              <Space>
-                <Button 
-                  type="primary" 
-                  icon={<PlusOutlined />} 
-                  onClick={handleOpenCreateModal}
-                >
-                  {t('exams.createMock')}
-                </Button>
-                <Tooltip title={t('exams.quickActions')}>
-                  <Dropdown
-                    menu={{
-                      items: [
-                        {
-                          key: 'amc8',
-                          label: t('exams.templates.amc8'),
-                          icon: <TrophyOutlined />,
-                          onClick: () => {
-                            createForm.setFieldsValue({
-                              competition_id: competitions && Array.isArray(competitions) ? competitions.find(c => c.abbreviation === 'AMC 8')?.id : null,
-                              duration_minutes: 40,
-                              year: new Date().getFullYear(),
-                              title: `AMC 8 Mock Exam - ${new Date().toLocaleDateString()}`
-                            });
-                            setCreateModalVisible(true);
-                          }
-                        },
-                        {
-                          key: 'amc10',
-                          label: t('exams.templates.amc10'),
-                          icon: <TrophyOutlined />,
-                          onClick: () => {
-                            createForm.setFieldsValue({
-                              competition_id: competitions && Array.isArray(competitions) ? competitions.find(c => c.abbreviation === 'AMC 10')?.id : null,
-                              duration_minutes: 75,
-                              year: new Date().getFullYear(),
-                              title: `AMC 10 Mock Exam - ${new Date().toLocaleDateString()}`
-                            });
-                            setCreateModalVisible(true);
-                          }
-                        },
-                        {
-                          key: 'amc12',
-                          label: t('exams.templates.amc12'),
-                          icon: <TrophyOutlined />,
-                          onClick: () => {
-                            createForm.setFieldsValue({
-                              competition_id: competitions && Array.isArray(competitions) ? competitions.find(c => c.abbreviation === 'AMC 12')?.id : null,
-                              duration_minutes: 75,
-                              year: new Date().getFullYear(),
-                              title: `AMC 12 Mock Exam - ${new Date().toLocaleDateString()}`
-                            });
-                            setCreateModalVisible(true);
-                          }
-                        }
-                      ]
-                    }}
-                  >
-                    <Button icon={<EllipsisOutlined />}>
-                      {t('exams.quickCreate')}
-                    </Button>
-                  </Dropdown>
-                </Tooltip>
-              </Space>
-            )}
-          </div>
-          
-                <Table 
-                  columns={getMockColumns()} 
-                  dataSource={exams.mock} 
-                  rowKey="id"
-                  loading={loading && activeTab === 'mock'}
-                />
-              </>
-            )
-          },
-          {
             key: 'aiGenerated',
             label: t('exams.aiGeneratedExams'),
             children: (
@@ -905,45 +715,6 @@ const ExamsManager = () => {
         ]}
       />
       
-      {/* Create Exam Modal */}
-      <Modal
-        title={t('exams.createExam')}
-        open={createModalVisible}
-        onCancel={() => setCreateModalVisible(false)}
-        footer={[
-          <Button key="cancel" onClick={() => setCreateModalVisible(false)}>
-            {t('common.cancel')}
-          </Button>,
-          <Button 
-            key="create" 
-            onClick={handleCreate}
-            loading={loading}
-          >
-            {t('common.create')}
-          </Button>,
-          <Button 
-            key="createAndBuild" 
-            type="primary" 
-            icon={<BuildOutlined />}
-            onClick={handleCreateAndBuild}
-            loading={loading}
-          >
-            {t('exams.createAndBuild')}
-          </Button>
-        ]}
-      >
-        <Form
-          form={createForm}
-          layout="vertical"
-          initialValues={{
-            year: getCurrentYear(),
-            is_public: false,
-            duration_minutes: 75
-          }}
-        >
-          {renderExamForm(createForm, false)}
-        </Form>
-      </Modal>
       
       {/* Edit Exam Modal */}
       <Modal

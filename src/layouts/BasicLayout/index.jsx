@@ -169,11 +169,6 @@ const BasicLayout = React.memo(({
         key: 'past-papers',
       },
       {
-        path: '/mock-tests',
-        name: t('menu.mockTests'),
-        key: 'mock-tests',
-      },
-      {
         path: '/ai-generated',
         name: t('menu.aiGenerated'),
         key: 'ai-generated',
