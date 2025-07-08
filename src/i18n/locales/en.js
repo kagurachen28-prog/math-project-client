@@ -359,6 +359,7 @@ const englishTranslations = {
     problemsSolved: "Problems Solved",
     knowledgePointsLearned: "Knowledge Points Learned",
     averageExamScore: "Average Exam Score",
+    examsTaken: "Exams Taken",
     totalStudyTime: "Total Study Time",
     hours: "hours",
     dailyActivity: "Daily Activity (Last 30 Days)",
