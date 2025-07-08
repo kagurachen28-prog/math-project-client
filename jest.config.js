@@ -71,6 +71,6 @@ module.exports = {
       lines: 8,       // Current: ~8.55%
     },
   },
-  coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
-  coverageDirectory: 'coverage-reports/coverage',
+  coverageReporters: ['text', 'lcov', 'html', 'json-summary', 'json'],
+  coverageDirectory: 'coverage-reports/jest-coverage',
 };
