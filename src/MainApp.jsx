@@ -14,6 +14,7 @@ import SignUpPage from './pages/auth/SignUpPage';
 import ForbiddenPage from './pages/errors/403';
 import NotFoundPage from './pages/errors/404';
 import ServerErrorPage from './pages/errors/500';
+import TooManyRequestsPage from './components/ErrorPages/429';
 import PersonalSettingsPage from './pages/settings/PersonalSettingsPage';
 import CompetitionInfo from './pages/competitions/CompetitionInfo';
 import CompetitionInfoIndex from './pages/competitions/CompetitionsPage';
@@ -68,6 +69,7 @@ const MainApp = ({ username, onLogout }) => {
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="/404" element={<NotFoundPage />} />
+          <Route path="/429" element={<TooManyRequestsPage />} />
           <Route path="/500" element={<ServerErrorPage />} />
           <Route path="/settings/profile" element={<PersonalSettingsPage />} />
           <Route path="/competitions" element={<CompetitionInfoIndex />} />
