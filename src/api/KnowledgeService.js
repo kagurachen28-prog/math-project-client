@@ -15,8 +15,21 @@ authAxios.interceptors.request.use((config) => {
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  console.log('KnowledgeService Request:', config.method?.toUpperCase(), config.url, config.data);
   return config;
 });
+
+// Add response interceptor for debugging
+authAxios.interceptors.response.use(
+  (response) => {
+    console.log('KnowledgeService Response:', response.config.url, response.data);
+    return response;
+  },
+  (error) => {
+    console.error('KnowledgeService Error:', error.config?.url, error.response?.data || error.message);
+    return Promise.reject(error);
+  }
+);
 
 /**
  * Knowledge Service

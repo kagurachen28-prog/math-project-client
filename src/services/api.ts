@@ -26,13 +26,18 @@ class ApiService {
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+      console.log('API Request:', config.method?.toUpperCase(), config.url, config.data);
       return config;
     });
     
     // Handle responses
     this.client.interceptors.response.use(
-      (response) => response.data,
+      (response) => {
+        console.log('API Response:', response.config.url, response.data);
+        return response.data;
+      },
       (error) => {
+        console.error('API Error:', error.config?.url, error.response?.data || error.message);
         if (error.response?.status === 401) {
           // Handle unauthorized
           localStorage.removeItem('authToken');
