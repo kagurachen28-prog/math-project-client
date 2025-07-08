@@ -38,7 +38,6 @@ import PastPaperExam from '../pages/pastpapers/PastPaperExam';
 import PastPaperHistory from '../pages/pastpapers/PastPaperHistory';
 import PastPaperResult from '../pages/pastpapers/PastPaperResult';
 import ExamsManager from '../pages/ExamsManager';
-import MockTestsPage from '../components/MockTestsPage';
 import AIGeneratedExamsPage from '../components/AIGeneratedExamsPage';
 import OnlineExam from '../pages/OnlineExam';
 import { SchemaList, SchemaEditor } from '../components/schema-editor';
@@ -175,7 +174,6 @@ const MainLayout = ({ username, onLogout }) => {
                   <Route path="/settings/profile" element={<PersonalSettingsPage />} />
                   <Route path="/competitions" element={<CompetitionInfoIndex />} />
                   <Route path="/competitions/:abbreviation" element={<CompetitionInfo />} />
-                  <Route path="/mock-tests" element={<MockTestsPage />} />
                   <Route path="/exams/ai-generated" element={<AIGeneratedExamsPage />} />
                   <Route path="/exams" element={<ExamsManager />} />
                   <Route path="/exams/:type/:id" element={<OnlineExam />} />
