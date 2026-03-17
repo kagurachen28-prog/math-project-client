@@ -23,3 +23,8 @@ coverage-dashboard.html
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Environment files (use .env.example as template)
+.env
+.env.development
+.env.production
